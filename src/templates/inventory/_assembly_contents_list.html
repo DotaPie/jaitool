@@ -1,0 +1,10 @@
+{% load i18n formatting %}
+<li class="tree-asm">
+  <span class="tree-label">{% include "icons/lucide/assembly.html" %}{{ node.assembly.display_name }}</span>
+  {% if node.items or node.piles %}
+  <ul>
+    {% for it in node.items %}<li class="tree-item">{% include "icons/lucide/item.html" %}{{ it.display_name }}</li>{% endfor %}
+    {% for p in node.piles %}<li class="tree-item{% if p.item_id in short_ids %} tree-short{% endif %}">{% include "icons/lucide/split.html" %}{{ p.item.display_name }} <span class="muted">× {{ p.quantity|qty }}</span></li>{% endfor %}
+  </ul>
+  {% endif %}
+</li>

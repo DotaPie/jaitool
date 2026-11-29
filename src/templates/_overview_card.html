@@ -1,0 +1,22 @@
+{% load i18n %}
+{% if g.pending %}<div hidden hx-get="{{ g.url }}" hx-trigger="load" hx-swap="outerHTML"></div>{% else %}
+<a class="chart-card ov-card tone-{{ g.tone }}" href="{{ g.link }}"{% if g.external %} target="_blank" rel="noopener"{% endif %}>
+  <header class="ov-head">
+    <span class="ov-ico">{% include g.icon %}</span>
+    <div class="ov-titles"><span class="ov-kicker">{{ g.group }}</span><h2>{{ g.title }}</h2></div>
+    <span class="ov-count">{{ g.count }}</span>
+  </header>
+  {% for t in g.lines %}<p class="ov-line">{{ t }}</p>{% endfor %}
+  {% if g.rows %}
+  <div class="entity-list">
+    {% for r in g.rows %}
+    <div class="entity-row">
+      <span class="entity-name">{{ r.label }}</span>
+      {% if r.value %}<span class="entity-total">{{ r.value }}</span>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if g.more %}<p class="ov-more">{% blocktrans count n=g.more %}... and {{ n }} more{% plural %}... and {{ n }} more{% endblocktrans %}</p>{% endif %}
+</a>
+{% endif %}

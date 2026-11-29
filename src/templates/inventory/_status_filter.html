@@ -1,0 +1,146 @@
+{% load i18n %}
+{% with seed=seed_id|default:"status-initial" %}
+{% with bpsfx=cf_rows_sig|stringformat:"s" %}
+{% with pid="show-"|add:seed|add:"-"|add:bpsfx %}
+{{ status_initial|json_script:seed }}
+<div class="dropdown sf-{{ seed }}" id="{{ pid }}" hx-preserve="true"
+     x-data="statusFilter('{{ path }}', { seed: '{{ seed }}', target: '{{ sf_target|default:"#table-region" }}', param: '{{ sf_param|default:"states" }}', include: '{{ sf_include|default:"[name=q]" }},.sf-{{ seed }} .filter-input', bpInclude: '{{ bp_include|escapejs }}', open: {{ cf_rows_open|yesno:"true,false,false" }}, dateOn: '{% for d in dates %}{% if d.open %}{{ d.field|escapejs }}{% endif %}{% endfor %}' })"
+     @click.outside="open=false">
+  <button type="button" class="btn" :class="{ 'filter-on': filtering }" @click="open=!open"
+          :aria-expanded="open ? 'true' : 'false'">
+    <span class="btn-badge" :class="{ 'is-on': cfOn }">{% include "icons/lucide/filter.html" %}</span>{% trans "Filter rows" %}<span class="caret" aria-hidden="true"></span></button>
+  <div class="dropdown-panel" x-show="open" x-cloak>
+    {% regroup status_options by switch as status_parts %}
+    {% for part in status_parts %}
+    {% regroup part.list by group as status_groups %}
+    {% if part.grouper %}
+    <div class="dropdown-item">
+      <div class="mode-switch">
+        {% for sg in status_groups %}<label class="icon-btn wide"><input type="radio" class="visually-hidden" name="{{ pid }}-switch" value="{{ forloop.counter }}" data-switch="{% for s in sg.list %}{{ s.key }}{% if not forloop.last %},{% endif %}{% endfor %}" x-model="switchOn">{% if sg.list.0.switch_icon %}<span class="state-icon">{% with ico="icons/lucide/"|add:sg.list.0.switch_icon|add:".html" %}{% include ico %}{% endwith %}</span>{% endif %}<span class="btn-badge" :class="{ 'is-on': groupFiltering($el.closest('label').querySelector('[data-switch]').dataset.switch) }">{{ sg.grouper }}</span></label>{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    {% for sg in status_groups %}
+    {% if part.grouper %}<div x-show="switchOn === '{{ forloop.counter }}'" x-cloak>
+    {% elif sg.grouper or dates %}
+    <label class="dropdown-head with-box">
+      <input type="checkbox" data-keys="{% for s in sg.list %}{{ s.key }}{% if not forloop.last %},{% endif %}{% endfor %}"
+             :checked="groupAll($el.dataset.keys)" @change="groupSet($el.dataset.keys, $event.target.checked)">
+      - {% if sg.grouper %}{{ sg.grouper }}{% else %}{% trans "General" %}{% endif %} -
+    </label>
+    {% endif %}
+    {% for s in sg.list %}
+    <label class="dropdown-item">
+      <input type="checkbox" data-gkey="{{ s.key }}"{% if s.off %} data-off{% endif %} x-model="checked['{{ s.key|escapejs }}']"
+             @change="apply()">
+      {% if s.icon %}<span class="state-icon">{% with ico="icons/lucide/"|add:s.icon|add:".html" %}{% include ico %}{% endwith %}</span>
+      {% elif not s.plain %}<span class="swatch state-{{ s.key }}" aria-hidden="true"></span>{% endif %}
+      <span>{{ s.label }}</span>
+    </label>
+    {% endfor %}
+    {% if part.grouper %}</div>{% endif %}
+    {% endfor %}
+    {% endfor %}
+
+    {% if dates %}
+    <div class="dropdown-item">
+      <div class="mode-switch">
+        {% for d in dates %}<label class="icon-btn wide"><input type="radio" class="visually-hidden" name="{{ pid }}-date" value="{{ d.field }}" x-model="dateOn"{% if d.open %} checked{% endif %}><span class="btn-badge" :class="{ 'is-on': dateSet['{{ d.field|escapejs }}'] }">{{ d.label }}</span></label>{% endfor %}
+      </div>
+    </div>
+    {% for d in dates %}
+    <div x-show="dateOn === '{{ d.field|escapejs }}'"{% if not d.open %} x-cloak{% endif %}>
+      <div class="dropdown-item">
+        <label class="date-toggle">
+          <input type="checkbox" {% if d.from %}checked{% endif %} @change="toggleDate($event.target)">
+          <span>{% trans "From" %}</span>
+        </label>
+        {% if d.time %}<input type="text" class="filter-input date-input" data-time data-field="{{ d.field }}" name="{{ d.param_from }}"
+               value="{{ d.from }}" {% if not d.from %}disabled{% endif %} @change="apply()">
+        {% else %}<input type="text" class="filter-input date-input" data-date data-field="{{ d.field }}" name="{{ d.param_from }}"
+               value="{{ d.from }}" {% if not d.from %}disabled{% endif %} @change="apply()">{% endif %}
+      </div>
+      <div class="dropdown-item">
+        <label class="date-toggle">
+          <input type="checkbox" {% if d.to %}checked{% endif %} @change="toggleDate($event.target)">
+          <span>{% trans "To" %}</span>
+        </label>
+        {% if d.time %}<input type="text" class="filter-input date-input" data-time data-field="{{ d.field }}" name="{{ d.param_to }}"
+               value="{{ d.to }}" {% if not d.to %}disabled{% endif %} @change="apply()">
+        {% else %}<input type="text" class="filter-input date-input" data-date data-field="{{ d.field }}" name="{{ d.param_to }}"
+               value="{{ d.to }}" {% if not d.to %}disabled{% endif %} @change="apply()">{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if cf_filterable or cf_filters %}
+    {% if cf_filterable %}
+    {% include "inventory/_cf_field_box.html" with bp_param="cf_add_r" bp_drop="cf_drop_r" bp_seed="cf-vocab" bp_picked=cf_rows_sig bp_rows=True %}
+    {% endif %}
+    {% if cf_filters %}
+    <label class="dropdown-head with-box">
+      <input type="checkbox" data-keys="{% for g in cf_filters %}{{ g.on_key }}{% if not forloop.last %},{% endif %}{% endfor %}"
+             :checked="groupAll($el.dataset.keys)" @change="groupSet($el.dataset.keys, $event.target.checked)">
+      - {% trans "Custom fields" %} -
+    </label>
+    {% else %}
+    <div class="dropdown-head">- {% trans "Custom fields" %} -</div>
+    {% endif %}
+
+    <div>
+    {% for g in cf_filters %}
+    <div>
+      <div class="dropdown-item cf-filter-head">
+        <input type="checkbox" x-model="checked['{{ g.on_key|escapejs }}']" aria-label="{{ g.label }}"
+               @change="cfEnable('{{ g.key|escapejs }}', $event.target.checked)">
+        <button type="button" class="cf-filter-toggle"{% if g.of_all %} title="{{ g.of_all }}"{% endif %}
+                @click="cfOnly(cfOpen['{{ g.key|escapejs }}'] ? '' : '{{ g.key|escapejs }}')"
+                :aria-expanded="cfOpen['{{ g.key|escapejs }}'] ? 'true' : 'false'">
+          <span>{{ g.label }}{% if g.of %} ({{ g.of }}){% endif %}</span>
+          <span class="muted small" x-show="cfAny('{{ g.key|escapejs }}')" x-cloak
+                x-text="cfCount('{{ g.key|escapejs }}')"></span>
+          <span class="caret cf-filter-caret" aria-hidden="true"></span>
+        </button>
+        {% if cf_vocab %}
+        <button type="button" class="cf-find-clear cf-filter-drop"
+                @click="dropField('cf_drop_r', '{{ g.key|escapejs }}')"
+                aria-label="{% trans 'Remove this field' %}">{% include "icons/lucide/close.html" %}</button>
+        {% endif %}
+      </div>
+      <div class="cf-filter-list" x-show="cfOpen['{{ g.key|escapejs }}']" x-cloak>
+        {% if g.date %}
+        <div class="dropdown-item">
+          <label class="date-toggle">
+            <input type="checkbox" {% if g.from %}checked{% endif %} @change="toggleDate($event.target)">
+            <span>{% trans "From" %}</span>
+          </label>
+          <input type="text" class="filter-input date-input" data-date data-cf name="{{ g.param_from }}"
+                 value="{{ g.from }}" {% if not g.from %}disabled{% endif %} @change="apply()">
+        </div>
+        <div class="dropdown-item">
+          <label class="date-toggle">
+            <input type="checkbox" {% if g.to %}checked{% endif %} @change="toggleDate($event.target)">
+            <span>{% trans "To" %}</span>
+          </label>
+          <input type="text" class="filter-input date-input" data-date data-cf name="{{ g.param_to }}"
+                 value="{{ g.to }}" {% if not g.to %}disabled{% endif %} @change="apply()">
+        </div>
+        {% else %}
+        {% for o in g.options %}
+        <label class="dropdown-item">
+          <input type="checkbox" x-model="checked['{{ o.key|escapejs }}']" @change="apply()">
+          <span{% if o.blank %} class="cf-blank"{% endif %}>{{ o.label }}</span>
+        </label>
+        {% endfor %}
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  {% if status_options or cf_filters %}<input type="hidden" name="{{ sf_param|default:"states" }}" :value="csv">{% endif %}
+  {% if dates or cf_filters %}<input type="hidden" class="filter-input" name="dates" value="1">{% endif %}
+</div>
+{% endwith %}{% endwith %}{% endwith %}

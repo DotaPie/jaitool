@@ -1,0 +1,60 @@
+{% load i18n %}
+{% trans "Schedule" as schedule_label %}
+{% trans "Summary schedule" as summary_heading %}
+<label for="{{ form.email_enabled.id_for_label }}">{% trans 'Enable email' %}</label>
+<div class="field">
+  {{ form.email_enabled }}
+  {% for e in form.email_enabled.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+</div>
+
+<div class="form-rows form-rows--sub{% if not form.email_enabled.value %} is-folded{% endif %}" :class="{ 'is-folded': !mail }">
+  {% include "_schedule_field.html" with prefix="summary" label=schedule_label heading=summary_heading state=schedules.summary weekdays=weekdays rep=form.summary_repeat wd=form.summary_weekdays n=form.summary_every_n unit=form.summary_every_unit time=form.summary_time only %}
+
+  <label for="{{ form.smtp_host.id_for_label }}">{% trans 'SMTP host' %}<span class="req">*</span></label>
+  <div class="field">
+    {{ form.smtp_host }}
+    {% for e in form.smtp_host.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+  </div>
+
+  <label for="{{ form.smtp_port.id_for_label }}">{% trans 'SMTP port' %}<span class="req">*</span></label>
+  <div class="field">
+    {{ form.smtp_port }}
+    {% for e in form.smtp_port.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+  </div>
+
+  <label for="{{ form.smtp_security.id_for_label }}">{% trans 'Security' %}</label>
+  <div class="field">
+    {{ form.smtp_security }}
+    {% for e in form.smtp_security.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+  </div>
+
+  <label for="{{ form.smtp_username.id_for_label }}">{% trans 'Username' %}</label>
+  <div class="field">
+    {{ form.smtp_username }}
+    {% for e in form.smtp_username.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+  </div>
+
+  <label for="{{ form.smtp_password.id_for_label }}">{% trans 'Password' %}</label>
+  <div class="field">
+    {{ form.smtp_password }}
+    {% for e in form.smtp_password.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+  </div>
+
+  <label for="{{ form.email_from.id_for_label }}">{% trans 'From address' %}<span class="req">*</span></label>
+  <div class="field">
+    {{ form.email_from }}
+    {% for e in form.email_from.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+  </div>
+  {% if send_row %}
+
+  <label for="email-send">{% trans 'Send email' %}</label>
+  <div class="field multi-btn">
+    <button type="button" id="email-send" class="btn" @click="send = 'test'">{% include "icons/lucide/mail.html" %}{% trans "Test email" %}</button>
+    {% if summary_users %}
+    <button type="button" class="btn" @click="send = 'summary'">{% include "icons/lucide/overview.html" %}{% trans "Summary" %}</button>
+    {% else %}
+    <span class="btn is-off" aria-disabled="true">{% include "icons/lucide/overview.html" %}{% trans "Summary" %}</span>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load i18n formatting %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+{% include "inventory/_subpage_head.html" %}
+
+<div x-data="invoiceAdd('{{ line_kind }}')">
+<div>
+  <div class="toolbar is-start">
+    <h2>{% trans "Add menu" %}</h2>
+    <div class="mode-switch">
+      <button type="button" class="icon-btn wide{% if line_kind == 'new' %} active{% endif %}"
+              :class="{ active: kind === 'new' }" :aria-pressed="kind === 'new'"
+              @click="kind = 'new'">{% trans "Create" %}</button>
+      <button type="button" class="icon-btn wide{% if line_kind == 'existing' %} active{% endif %}"
+              :class="{ active: kind === 'existing' }" :aria-pressed="kind === 'existing'"
+              @click="kind = 'existing'">{% trans "Link existing individual items" %}</button>
+      <button type="button" class="icon-btn wide{% if line_kind == 'lot' %} active{% endif %}"
+              :class="{ active: kind === 'lot' }" :aria-pressed="kind === 'lot'"
+              @click="kind = 'lot'">{% trans "Link existing lot items" %}</button>
+    </div>
+  </div>
+
+  <div id="bp-region" x-show="kind === 'new'"{% if line_kind != 'new' %} x-cloak{% endif %}>
+    {% include "inventory/_invoice_blueprint_picker.html" %}
+  </div>
+
+  <div id="pick-region" x-show="kind === 'existing'"{% if line_kind != 'existing' %} x-cloak{% endif %}>
+    {% include "inventory/_invoice_line_picker.html" %}
+  </div>
+
+  <div id="lot-region" x-show="kind === 'lot'"{% if line_kind != 'lot' %} x-cloak{% endif %}>
+    {% include "inventory/_invoice_lot_picker.html" %}
+  </div>
+</div>
+
+<div class="toolbar is-next">
+  <h2>{% trans "Items on this invoice" %}</h2>
+</div>
+<div id="lines-region">{% include "inventory/_invoice_lines_table.html" %}</div>
+</div>
+<div id="tree-modal"></div>
+{% include "inventory/_row_delete_modal.html" with place=1 %}
+{% endblock %}

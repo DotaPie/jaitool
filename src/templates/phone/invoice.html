@@ -1,0 +1,15 @@
+{% extends "phone/base.html" %}
+{% load static i18n %}
+
+{% block scripts %}<script defer src="{% static 'js/jsQR.js' %}"></script>{% endblock %}
+
+{% block bar %}
+<h1>{{ obj.display_name }}</h1>
+{% url 'phone_invoice_list' as back_url %}{% include "_back_button.html" with fallback=back_url %}
+{% endblock %}
+
+{% block content %}
+{% include "phone/_scan.html" %}
+<div class="phone-region" id="phone-region">{% include "phone/_invoice_region.html" %}</div>
+{% include "inventory/_row_delete_modal.html" %}
+{% endblock %}

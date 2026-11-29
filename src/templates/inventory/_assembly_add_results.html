@@ -1,0 +1,75 @@
+{% load i18n formatting %}
+{% url 'inventory:assembly_add_candidates' assembly.id as pick_base %}
+{% if blueprint %}{% trans "Auto add from stock" as assign_label %}{% trans "Auto create missing items" as create_label %}
+{% else %}{% trans "Auto add all from stock" as assign_label %}{% trans "Auto create all missing items" as create_label %}{% endif %}
+<input type="hidden" id="pick-blueprint" name="blueprint" value="{{ blueprint.pk }}">
+{% with page_param="ppage" size_param="psize" search_param="pq" search_value=pq search_include="#pick-blueprint" extra_qs=pick_extra size_extra=pick_extra hx_target="#add-results" hx_base=pick_base sort=pick_sort csv_export=1 %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+  <div class="toolbar-actions">
+    {% trans "Add items on phone" as phone_label %}{% include "inventory/_phone_qr.html" with label=phone_label %}
+    {% if not can.edit or not pick_addable %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/item_plus.html" label=_("Add selected items") %}
+    {% else %}<button type="submit" form="add-items-form" class="btn">{% include "icons/lucide/item_plus.html" %}{% trans "Add selected items" %}</button>{% endif %}
+    {% if not can.edit or not assign_plan %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/item_plus.html" label=assign_label %}
+    {% else %}<button type="button" class="btn" @click="assignOpen = true">{% include "icons/lucide/item_plus.html" %}{{ assign_label }}</button>{% endif %}
+    {% if not can.edit or not create_plan %}{% include "inventory/_off_btn.html" with cls="btn primary" icon="icons/lucide/plus.html" label=create_label %}
+    {% else %}<button type="button" class="btn primary" @click="createOpen = true">{% include "icons/lucide/plus.html" %}{{ create_label }}</button>{% endif %}
+  </div>
+</div>
+<form method="post" action="{% url 'inventory:assembly_add_item' assembly.id %}" id="add-items-form" class="pick-form" novalidate x-data="pickAll()">
+  {% csrf_token %}
+  <input type="hidden" name="pick" value="{{ blueprint.pk }}">
+  <div class="table-scroll">
+  <table class="table">
+    <thead>
+      <tr>
+        <th class="col-sel"><input type="checkbox" class="sel-all" @change="toggleAll($event.target.checked)"
+            aria-label="{% trans 'Select all' %}"></th>
+        {% include "inventory/_thead.html" with columns=pick_columns sort=pick_sort %}<th class="col-actions"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in results %}
+      {% with it=r.item %}
+      <tr class="row-link" data-href="{% url 'inventory:item_preview' it.id %}">
+        <td class="col-sel" data-no-row><input type="checkbox" class="sel-box" name="sel" value="{{ it.id }}"
+                                                                     @change="syncHead()"></td>
+        <td class="col-id muted">#{{ it.id }}</td>
+        <td class="col-thumb">{% include "inventory/_thumb.html" with image=it.image %}</td>
+        <td class="col-name">
+          {% if it.is_individual %}<span class="assign-ico">{% include "icons/lucide/item.html" %}</span>
+          {% else %}<span class="assign-ico">{% include "icons/lucide/lot.html" %}</span>{% endif %}
+          {% if it.faulty %}<span class="state-icon">{% include "icons/lucide/faulty.html" %}</span>{% endif %}
+          {% if it.retired %}<span class="state-icon">{% include "icons/lucide/retired.html" %}</span>{% endif %}
+          {% if it.reserved %}<span class="state-icon">{% include "icons/lucide/reserved.html" %}</span>{% endif %}
+          {{ it.display_name }}
+        </td>
+        <td class="col-name"><a class="ref-link" href="{% url 'inventory:item_blueprint_preview' it.blueprint.id %}" data-no-row><span class="assign-ico">{% include it.blueprint.kind_icon %}</span>{{ it.blueprint.name }}</a></td>
+        <td class="col-num muted">{% if r.individual %}<span>{% trans "N/A" %}</span>{% else %}{{ r.free|qty }} {{ it.blueprint.unit }}{% endif %}</td>
+        <td class="muted">{% if it.blueprint.category %}<a class="ref-link" href="{% url 'inventory:category_preview' it.blueprint.category.id %}" data-no-row>{{ it.blueprint.category.name }}</a>{% endif %}</td>
+        <td class="muted">{% if it.customer %}{{ it.customer.name }}{% endif %}</td>
+        <td class="muted">{% include "inventory/_assigned_to.html" with location=it.assigned_location assigned_user=it.assigned_user assembly=it.assembly stop=1 %}</td>
+        <td class="col-actions">
+          <div class="add-form">
+            {% if not r.individual %}
+            <input type="number" name="amount-{{ it.id }}" min="0" step="any" class="amount-input" inputmode="decimal"
+                   value="{{ r.suggest }}" placeholder="{% trans 'Amount' %}" aria-label="{% trans 'Amount' %}" data-no-row>
+            {% endif %}
+            {% if not can.edit or not pick_addable %}{% include "inventory/_off_btn.html" with cls="icon-btn" icon="icons/lucide/item_plus.html" aria=_("Add") only %}
+            {% else %}<button type="button" class="icon-btn" value="{{ it.id }}" @click="only($el.value)" data-no-row
+                    aria-label="{% trans 'Add' %}">{% include "icons/lucide/item_plus.html" %}</button>{% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endwith %}
+      {% endfor %}
+      {% if not results %}
+        {% include "inventory/_empty_row.html" %}
+      {% endif %}
+    </tbody>
+  </table>
+  </div>
+</form>
+{% include "inventory/_pager.html" %}
+{% endwith %}
+{% if create_plan %}{% include "inventory/_assembly_fill_modals.html" %}{% endif %}

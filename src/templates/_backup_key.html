@@ -1,0 +1,10 @@
+{% load i18n %}
+{% trans "Backup key" as key_label %}
+<div class="modal-key" id="{{ seed }}-keyrow" hidden>
+  <input type="hidden" name="name" id="{{ seed }}-of">
+  <input type="password" name="key" id="{{ seed }}-key" class="table-filter" autocomplete="off" disabled
+         placeholder="{{ key_label }}" aria-label="{{ key_label }}"{% if arms %} data-enter-arms="{{ seed }}"{% endif %}
+         hx-post="{% url 'backup_key_check' %}" hx-trigger="input delay:300ms"
+         hx-target="#{{ seed }}-note" hx-sync="this:replace">
+  <div id="{{ seed }}-note"></div>
+</div>

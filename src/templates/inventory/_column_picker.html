@@ -1,0 +1,58 @@
+{% load i18n %}
+{% with seed=cp_seed|default:"column-initial" %}
+{% with bpsfx=cf_cols_sig|stringformat:"s" %}
+{% with pid="cols-"|add:seed|add:"-"|add:bpsfx %}
+{{ column_initial|json_script:seed }}
+<div class="dropdown" id="{{ pid }}" hx-preserve="true"
+     x-data="columnPicker('{{ path }}', { seed: '{{ seed }}', target: '{{ cp_target|default:"#table-region" }}', param: '{{ cp_param|default:"cols" }}', include: '{{ cp_include|default:"[name=q]" }}', bpInclude: '{{ bp_include|escapejs }}', tint: '{{ column_tint_keys|escapejs }}', custom: '{{ column_custom_keys|escapejs }}', open: {{ cf_cols_open|yesno:"true,false,false" }} })"
+     @click.outside="open=false">
+  <button type="button" class="btn" :class="{ 'filter-on': filtering }" @click="open=!open"
+          :aria-expanded="open ? 'true' : 'false'">
+    <span class="btn-badge" :class="{ 'is-on': hasCustom }">{% include "icons/lucide/columns.html" %}</span>{% trans "Show columns" %}<span class="caret" aria-hidden="true"></span></button>
+  <div class="dropdown-panel" x-show="open" x-cloak>
+    {% for g in column_groups %}
+    {% if not forloop.first %}<hr class="nav-rule">{% endif %}
+    {% if g.custom and cf_vocab %}
+    {% include "inventory/_cf_field_box.html" with bp_param="cf_add" bp_drop="cf_drop" bp_seed="cf-vocab" bp_picked=column_custom_keys %}
+    {% endif %}
+    {% if g.options %}
+    <label class="dropdown-head with-box">
+      <input type="checkbox" data-keys="{% for co in g.options %}{{ co.key }}{% if not forloop.last %},{% endif %}{% endfor %}"
+             :checked="groupAll($el.dataset.keys)" @change="groupSet($el.dataset.keys, $event.target.checked)">
+      - {{ g.label }} -
+    </label>
+    {% else %}
+    <div class="dropdown-head">- {{ g.label }} -</div>
+    {% endif %}
+    <div>
+      {% for co in g.options %}
+      {% if g.custom and cf_vocab %}
+      <div class="dropdown-item cf-row">
+        <label class="cf-row-label"{% if co.of_all %} title="{{ co.of_all }}"{% endif %}>
+          <input type="checkbox" x-model="checked['{{ co.key|escapejs }}']"
+                 @change="apply()">
+          <span>{{ co.label }}{% if co.of %} ({{ co.of }}){% endif %}</span>
+        </label>
+        <button type="button" class="cf-find-clear" @click="dropField('cf_drop', '{{ co.key|escapejs }}')"
+                aria-label="{% trans 'Remove this field' %}">{% include "icons/lucide/close.html" %}</button>
+      </div>
+      {% else %}
+      <label class="dropdown-item">
+        <input type="checkbox" x-model="checked['{{ co.key|escapejs }}']"
+               @change="apply()">
+        <span>{{ co.label }}</span>
+      </label>
+      {% endif %}
+      {% empty %}
+      {% if not g.custom or not cf_vocab %}
+      <span class="dropdown-item muted small">{% trans "None" %}</span>
+      {% endif %}
+      {% endfor %}
+    </div>
+    {% empty %}
+    <span class="dropdown-item muted small">{% trans "This table has no columns to choose from." %}</span>
+    {% endfor %}
+  </div>
+  <input type="hidden" name="{{ cp_param|default:"cols" }}" :value="csv">
+</div>
+{% endwith %}{% endwith %}{% endwith %}

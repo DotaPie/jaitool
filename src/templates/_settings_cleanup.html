@@ -1,0 +1,19 @@
+{% load i18n %}
+{% trans "Schedule" as schedule_label %}
+{% trans "Cleanup schedule" as cleanup_heading %}
+<label for="{{ form.cleanup_auto_enabled.id_for_label }}">{% trans 'Enable automatic cleanup' %}</label>
+<div class="field">
+  {{ form.cleanup_auto_enabled }}
+  {% for e in form.cleanup_auto_enabled.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+</div>
+
+{% include "_schedule_field.html" with prefix="cleanup" show="cleanup" label=schedule_label heading=cleanup_heading state=schedules.cleanup weekdays=weekdays rep=form.cleanup_repeat wd=form.cleanup_weekdays n=form.cleanup_every_n unit=form.cleanup_every_unit time=form.cleanup_time only %}
+
+<div class="contents" x-show="cleanup" x-cloak>
+  <label for="{{ form.cleanup_after_n.id_for_label }}">{% trans 'Delete after' %}<span class="req">*</span></label>
+  <div class="field multi-count">
+    {{ form.cleanup_after_n }}
+    {{ form.cleanup_after_unit }}
+    {% for e in form.cleanup_after_n.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+  </div>
+</div>

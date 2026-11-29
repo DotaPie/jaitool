@@ -1,0 +1,73 @@
+{% load i18n formatting counts %}
+{% count_forms "remove_items" as remove_ask %}
+{% trans "Yes" as lbl_yes %}
+{% trans "No" as lbl_no %}
+{% with search_param="mq" search_value=mq search_extra="frag=members" extra_qs=member_extra_qs size_param="msize" size_extra=member_extra_qs status_options=member_status_options status_initial=member_status_initial seed_id="members-status" sf_target="#table-region" sf_param="mstates" sf_include="#members-frag,[name=mq]" %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+  <div class="toolbar-actions">
+    {% if has_labels %}<button type="button" class="btn" hx-get="{% url 'inventory:assembly_labels' assembly.id %}" hx-target="#tree-modal" hx-swap="innerHTML">{% include "icons/lucide/qr.html" %}{% trans "Generate labels" %}</button>
+    {% else %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/qr.html" label=_("Generate labels") %}{% endif %}
+    {% if can.edit %}<button type="submit" form="members-form" class="btn">{% include "icons/lucide/close.html" %}{% trans "Remove selected items" %}</button>
+    {% else %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/close.html" label=_("Remove selected items") %}{% endif %}
+  </div>
+</div>
+<input type="hidden" id="members-frag" name="frag" value="members">
+<form method="post" action="{% url 'inventory:assembly_remove_item' assembly.id %}" id="members-form" class="pick-form" novalidate x-data="pickAll()"
+      data-stamp-pick data-hold="remove" data-ask-one="{% trans 'Remove {name}?' %}"
+      data-ask-many="{{ remove_ask }}" data-go="{% trans 'Remove' %}" data-go-class="primary">
+  {% csrf_token %}
+  <input type="hidden" name="pick" value="">
+  <input type="hidden" name="view" value="added">
+  <div class="table-scroll">
+  <table class="table">
+    <thead>
+      <tr>
+        <th class="col-sel"><input type="checkbox" class="sel-all" @change="toggleAll($event.target.checked)"
+            aria-label="{% trans 'Select all' %}"></th>
+        {% include "inventory/_thead.html" %}<th class="col-actions"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in page_obj %}
+      {% with it=m.item %}
+      <tr class="row-link" data-href="{% url 'inventory:item_preview' it.id %}">
+        <td class="col-sel" data-no-row><input type="checkbox" class="sel-box" name="sel" value="{{ m.token }}"
+                                                                     data-name="{{ it.display_name }}" @change="syncHead()"></td>
+        <td class="col-id muted">#{{ it.id }}</td>
+        <td class="col-thumb">{% include "inventory/_thumb.html" with image=it.image %}</td>
+        <td class="col-name">
+          {% if m.kind == "placement" %}<span class="assign-ico">{% include "icons/lucide/lot.html" %}</span><span class="assign-ico">{% include "icons/lucide/split.html" %}</span>{% else %}<span class="assign-ico">{% include "icons/lucide/item.html" %}</span>{% endif %}
+          {% if it.faulty %}<span class="state-icon">{% include "icons/lucide/faulty.html" %}</span>{% endif %}
+          {% if it.retired %}<span class="state-icon">{% include "icons/lucide/retired.html" %}</span>{% endif %}
+          {% if it.reserved %}<span class="state-icon">{% include "icons/lucide/reserved.html" %}</span>{% endif %}
+          {{ it.display_name }}
+        </td>
+        <td class="col-num muted">
+          {% if m.kind == "placement" %}{{ m.quantity|qty }} {{ it.blueprint.unit }}
+          {% else %}<span>{% trans "N/A" %}</span>{% endif %}
+        </td>
+        <td class="muted"><a class="ref-link" href="{% url 'inventory:item_blueprint_preview' it.blueprint.id %}" data-no-row>{{ it.blueprint.name }}</a></td>
+        <td class="muted">{% if it.blueprint.category %}<a class="ref-link" href="{% url 'inventory:category_preview' it.blueprint.category.id %}" data-no-row>{{ it.blueprint.category.name }}</a>{% endif %}</td>
+        <td class="muted">{% if m.customer %}<a class="ref-link" href="{% url 'inventory:customer_preview' m.customer.id %}" data-no-row>{{ m.customer.name }}</a>{% endif %}</td>
+        <td class="muted">{% include "inventory/_assigned_to.html" with location=m.location assigned_user=m.user stop=1 %}</td>
+        <td class="col-status"><span class="state-pill state-{{ m.fit }}">{% if m.fit == "on_blueprint" %}{{ lbl_yes }}{% else %}{{ lbl_no }}{% endif %}</span></td>
+        <td class="col-actions">
+          <div class="actions-cell">
+            {% if can.edit %}<button type="button" class="icon-btn" value="{{ m.token }}" @click.stop="only($el.value)"
+                    aria-label="{% trans 'Remove from assembly' %}">{% include "icons/lucide/close.html" %}</button>
+            {% else %}{% include "inventory/_off_btn.html" with cls="icon-btn" icon="icons/lucide/close.html" aria=_("Remove from assembly") only %}{% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endwith %}
+      {% endfor %}
+      {% if not page_obj.paginator.count %}
+        {% include "inventory/_empty_row.html" %}
+      {% endif %}
+    </tbody>
+  </table>
+  </div>
+</form>
+{% include "inventory/_pager.html" %}
+{% endwith %}

@@ -1,0 +1,16 @@
+{% load i18n %}
+{% trans "Backup key" as key_label %}
+<div class="modal-overlay" id="backup-reencrypt-modal" style="display: none" data-dismiss>
+  <div class="modal-card">
+    <h2>{% trans "Re-encrypt backups" %}</h2>
+    <form id="backup-reencrypt-form" hx-post="{% url 'backup_reencrypt' %}" hx-target="#backup-reencrypt-body">
+      <div class="modal-key" id="backup-reencrypt-keyrow" hidden>
+        <input type="password" name="key" id="backup-reencrypt-key" class="table-filter" autocomplete="off" disabled
+               placeholder="{{ key_label }}" aria-label="{{ key_label }}"
+               hx-post="{% url 'backup_reencrypt_check' %}" hx-trigger="input delay:300ms"
+               hx-target="#backup-reencrypt-body" hx-sync="this:replace">
+      </div>
+      <div id="backup-reencrypt-body">{% include "_backup_reencrypt_body.html" %}</div>
+    </form>
+  </div>
+</div>

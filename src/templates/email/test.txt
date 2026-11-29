@@ -1,0 +1,6 @@
+{% load i18n %}{% autoescape off %}{% blocktrans %}Dear {{ name }},{% endblocktrans %}
+
+{% trans "This is a test email." %}
+
+{% blocktrans %}Sent by JAI Tool at {{ site }} because {{ why }}{% endblocktrans %}
+{% endautoescape %}

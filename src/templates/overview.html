@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+<div class="list-page" x-data="tabbed('{{ open_tab }}')">
+  <div class="toolbar">
+    {% include "_page_title.html" %}
+  </div>
+
+  <nav class="entity-tabs" aria-label="{% trans 'Sections' %}">
+    <button type="button" class="entity-tab" :class="{ active: tab === 'summary' }"
+            @click="tab = 'summary'">{% include "icons/lucide/list.html" %}{% include "_tab_label.html" with label=_("Summary") only %}</button>
+    <button type="button" class="entity-tab" :class="{ active: tab === 'attention' }"
+            @click="tab = 'attention'">{% include "icons/lucide/warning.html" %}{% include "_overview_tab_label.html" with tab="attention" count=attention_count only %}</button>
+    <button type="button" class="entity-tab" :class="{ active: tab === 'ongoing' }"
+            @click="tab = 'ongoing'">{% include "icons/lucide/activity.html" %}{% include "_overview_tab_label.html" with tab="ongoing" count=ongoing_count only %}</button>
+    {% if user.is_superuser %}
+    <button type="button" class="entity-tab" :class="{ active: tab === 'history' }"
+            @click="tab = 'history'">{% include "icons/lucide/history.html" %}{% include "_tab_label.html" with label=_("History") only %}</button>
+    {% endif %}
+  </nav>
+
+  <div x-show="tab === 'attention'" x-cloak>
+    {% if not attention_count %}
+    <p class="ov-empty" id="ov-clear-attention">{% trans "Nothing requires your attention" %}</p>
+    {% endif %}
+    {% if attention %}
+    <div class="ov-grid">
+      {% for g in attention %}{% include "_overview_card.html" with g=g only %}{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div x-show="tab === 'ongoing'" x-cloak>
+    {% if ongoing_empty %}
+    <p class="ov-empty" id="ov-clear-ongoing">{% trans "Nothing is going on" %}</p>
+    {% endif %}
+    {% if ongoing %}
+    <div class="ov-grid">
+      {% for g in ongoing %}{% include "_overview_card.html" with g=g only %}{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div x-show="tab === 'summary'" x-cloak>
+    {% if not summary and not system %}
+    <p class="ov-empty">{% trans "Nothing to show" %}</p>
+    {% else %}
+    <div class="ov-grid">
+      {% for c in summary %}
+      <section class="chart-card ov-card tone-info">
+        <header class="ov-head">
+          <span class="ov-ico">{% include c.icon %}</span>
+          <h2>{{ c.label }}</h2>
+        </header>
+        <div class="ov-facts">
+          {% for f in c.facts %}
+          <a class="ov-fact{% if not f.value %} is-zero{% endif %}"{% if f.url %} href="{{ f.url }}"{% endif %}><span>{{ f.label }}</span><span>{{ f.value }}</span></a>
+          {% endfor %}
+        </div>
+      </section>
+      {% endfor %}
+      {% if system %}
+      <section class="chart-card ov-card tone-info">
+        <header class="ov-head">
+          <span class="ov-ico">{% include "icons/lucide/settings.html" %}</span>
+          <h2>{% trans "System" %}</h2>
+        </header>
+        <div class="ov-facts">
+          {% for f in system %}
+          <div class="ov-fact"><span>{{ f.label }}</span><span>{{ f.value }}</span></div>
+          {% if forloop.first and update_check %}
+          <div class="ov-fact"><span>{% trans "Latest release" %}</span><span hx-get="{% url 'overview_version' %}" hx-trigger="intersect once" hx-swap="innerHTML"><span class="muted">{% trans "Checking..." %}</span></span></div>
+          {% endif %}
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if user.is_superuser %}
+  <div x-show="tab === 'history'" x-cloak>
+    <div id="history-region" hx-get="{% url 'inventory:activity_feed' %}" hx-trigger="intersect once"
+         hx-swap="innerHTML">
+      {{ history_loading }}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

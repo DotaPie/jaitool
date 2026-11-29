@@ -1,0 +1,38 @@
+{% load i18n %}
+{% trans "Change this field on every selected row" as pick_hint %}
+{% for f in cf_fields %}
+{% if single or not f.unique %}
+<div class="contents">
+  <label class="bulk-pick">
+    <input type="checkbox" name="apply_cf_{{ f.key }}"
+           @change="pick['cf_{{ f.key|escapejs }}'] = $event.target.checked"
+           aria-label="{{ pick_hint }}">
+    <span>{{ f.label }}</span>
+    {% if f.unique %}<span class="label-ico">{% include "icons/lucide/unique.html" %}</span>{% endif %}
+  </label>
+  <div class="field">
+    {% if f.type == "checkbox" %}
+    <input type="checkbox" name="cf_{{ f.key }}" :disabled="!pick['cf_{{ f.key|escapejs }}']">
+    {% elif f.type == "date" %}
+    <input type="text" name="cf_{{ f.key }}" data-date :disabled="!pick['cf_{{ f.key|escapejs }}']">
+    {% elif f.type == "radio" %}
+    <div class="mode-switch">
+      <label class="icon-btn wide"><input type="radio" class="visually-hidden" name="cf_{{ f.key }}" value="" checked :disabled="!pick['cf_{{ f.key|escapejs }}']"><span class="cf-blank">{% trans "None" %}</span></label>
+      {% for opt in f.options %}
+      <label class="icon-btn wide"><input type="radio" class="visually-hidden" name="cf_{{ f.key }}" value="{{ opt }}" :disabled="!pick['cf_{{ f.key|escapejs }}']">{{ opt }}</label>
+      {% endfor %}
+    </div>
+    {% elif f.type == "dropdown" %}
+    <select name="cf_{{ f.key }}" :disabled="!pick['cf_{{ f.key|escapejs }}']"
+            :class="{ 'is-unset': !cfValue['cf_{{ f.key|escapejs }}'] }"
+            @change="cfValue['cf_{{ f.key|escapejs }}'] = $event.target.value">
+      <option value="" selected>-</option>
+      {% for opt in f.options %}<option value="{{ opt }}">{{ opt }}</option>{% endfor %}
+    </select>
+    {% else %}
+    <input type="text" name="cf_{{ f.key }}" :disabled="!pick['cf_{{ f.key|escapejs }}']">
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endfor %}

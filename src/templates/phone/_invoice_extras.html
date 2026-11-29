@@ -1,0 +1,64 @@
+{% load i18n formatting %}
+<p class="muted small phone-or">{% trans "or" %}</p>
+<div class="phone-pair">
+  {% if has_shipping %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/plus.html" label=_("Add shipping") %}
+  {% else %}
+  <form method="post" action="{{ add_url }}" class="contents" novalidate x-data="formPopup()">
+    {% csrf_token %}
+    <input type="hidden" name="kind" value="shipping">
+    <button type="button" class="btn" @click="show()">{% include "icons/lucide/plus.html" %}{% trans "Add shipping" %}</button>
+    <div class="modal-overlay" x-show="open" x-cloak @click.self="open = false" @keydown.escape.window="open = false">
+      <div class="modal-card">
+        <h2>{% trans "Add shipping" %}</h2>
+        <div class="form-rows form-rows--stacked">
+          <label for="shipping-price">{% trans "Shipping price" %} ({% currency %})<span class="req">*</span></label>
+          <div class="field">
+            <input id="shipping-price" type="number" name="unit_price" min="0" step="{% money_step %}" inputmode="decimal"
+                   class="amount-input" data-price x-ref="n">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" @click="open = false">{% trans "Cancel" %}</button>
+          <button type="submit" class="btn primary">{% trans "Add" %}</button>
+        </div>
+      </div>
+    </div>
+  </form>
+  {% endif %}
+
+  {% if has_vat %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/plus.html" label=_("Add VAT") %}
+  {% else %}
+  <form method="post" action="{{ add_url }}" class="contents" novalidate x-data="formPopup({ calculated: false })">
+    {% csrf_token %}
+    <input type="hidden" name="kind" value="vat">
+    <button type="button" class="btn" @click="show()">{% include "icons/lucide/plus.html" %}{% trans "Add VAT" %}</button>
+    <div class="modal-overlay" x-show="open" x-cloak @click.self="open = false" @keydown.escape.window="open = false">
+      <div class="modal-card">
+        <h2>{% trans "Add VAT" %}</h2>
+        <div class="form-rows form-rows--stacked">
+          <label for="vat-calculated">{% trans "Calculate from price" %}</label>
+          <div class="field">
+            <input id="vat-calculated" type="checkbox" name="calculated" x-model="calculated">
+          </div>
+
+          <label for="vat-price" x-show="!calculated">{% trans "VAT amount" %} ({% currency %})<span class="req">*</span></label>
+          <div class="field" x-show="!calculated">
+            <input id="vat-price" type="number" name="unit_price" min="0" step="{% money_step %}" inputmode="decimal"
+                   class="amount-input" data-price x-ref="n">
+          </div>
+
+          <label for="vat-rate" x-show="calculated" x-cloak>{% trans "VAT rate (%)" %}<span class="req">*</span></label>
+          <div class="field" x-show="calculated" x-cloak>
+            <input id="vat-rate" type="number" name="vat_rate" min="0" max="100" step="0.01" inputmode="decimal"
+                   class="amount-input" value="{{ default_vat_rate|plain_qty }}">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" @click="open = false">{% trans "Cancel" %}</button>
+          <button type="submit" class="btn primary">{% trans "Add" %}</button>
+        </div>
+      </div>
+    </div>
+  </form>
+  {% endif %}
+</div>

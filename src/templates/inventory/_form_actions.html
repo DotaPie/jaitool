@@ -1,0 +1,8 @@
+{% load i18n %}
+<div class="card-top">
+  <button type="button" class="btn{% if not form.errors and not started_dirty and 'copy' not in request.GET %} is-off{% endif %}" data-discard
+          {% if not form.errors and not started_dirty and 'copy' not in request.GET %}aria-disabled="true"{% endif %}>{% include "icons/lucide/undo.html" %}{% if creating %}{% trans "Clear form" %}{% else %}{% trans "Discard changes" %}{% endif %}</button>
+  <div class="form-actions">
+    <button type="submit" class="btn primary">{% include "icons/lucide/save.html" %}{% trans "Save" %}</button>
+  </div>
+</div>

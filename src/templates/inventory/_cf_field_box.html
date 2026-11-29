@@ -1,0 +1,16 @@
+{% load i18n %}
+<div class="cf-find" x-data="cfFields({ path: '{{ bp_path }}', param: '{{ bp_param }}', drop: '{{ bp_drop }}', seed: '{{ bp_seed }}', include: '{{ bp_include|escapejs }}', picked: '{{ bp_picked|escapejs }}', rows: {{ bp_rows|yesno:"true,false,false" }} })">
+  <div class="dropdown-item cf-find-search">
+    <input type="search" class="cf-find-input" x-ref="input" x-model="q" @input="place()"
+           autocomplete="off"
+           placeholder="{% trans 'Find a custom field...' %}"
+           aria-label="{% trans 'Find a custom field' %}">
+  </div>
+  <div class="cf-find-results" x-ref="out" x-show="q.trim()" x-cloak>
+    <template x-for="h in hits" :key="h.key">
+      <button type="button" class="cf-find-hit" @click="add(h.key)" x-text="h.text" :title="h.all"></button>
+    </template>
+    <span class="cf-find-none muted small" x-show="!hits.length">
+      {% trans "No field matches." %}</span>
+  </div>
+</div>

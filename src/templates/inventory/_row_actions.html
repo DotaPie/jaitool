@@ -1,0 +1,77 @@
+{% load i18n %}
+<td class="col-actions">
+  <div class="actions-cell">
+    {% if adjust_id and not can.edit %}
+    <div class="adjust-form" data-no-row>
+      <div class="adjust-group is-off">
+        <input type="number" class="amount-input" placeholder="{% trans 'Amount' %}" aria-label="{% trans 'Amount to add or remove' %}" disabled>
+        <button type="button" class="adjust-btn" value="add" aria-label="{% trans 'Add on hand' %}" disabled>{% include "icons/lucide/plus.html" %}</button>
+        <button type="button" class="adjust-btn" value="remove" aria-label="{% trans 'Remove on hand' %}" disabled>{% include "icons/lucide/minus.html" %}</button>
+      </div>
+    </div>
+    {% elif adjust_id %}
+    <form method="post" action="{% url 'inventory:item_adjust' adjust_id %}" data-no-row class="adjust-form">
+      {% csrf_token %}
+      <div class="adjust-group">
+        <input type="number" name="amount" min="0" step="any" class="amount-input" placeholder="{% trans 'Amount' %}" aria-label="{% trans 'Amount to add or remove' %}">
+        <button type="submit" name="action" value="add" class="adjust-btn" aria-label="{% trans 'Add on hand' %}">{% include "icons/lucide/plus.html" %}</button>
+        <button type="submit" name="action" value="remove" class="adjust-btn" aria-label="{% trans 'Remove on hand' %}">{% include "icons/lucide/minus.html" %}</button>
+      </div>
+    </form>
+    {% endif %}
+    {% if maintenance_url %}
+    <a class="icon-btn" href="{{ maintenance_url }}" data-no-row
+       aria-label="{% trans 'Maintenance' %}">{% include "icons/lucide/wrench.html" %}</a>
+    {% endif %}
+    {% if suppliers_url %}
+    <a class="icon-btn" href="{{ suppliers_url }}" data-no-row
+       aria-label="{% trans 'Suppliers & Pricing' %}">{% include "icons/lucide/partner.html" %}</a>
+    {% endif %}
+    {% if blueprint_items_url %}
+    <a class="icon-btn" href="{{ blueprint_items_url }}" data-no-row
+       aria-label="{% trans 'Add blueprints' %}">{% include "icons/lucide/template_plus.html" %}</a>
+    {% endif %}
+    {% if items_url %}
+    <a class="icon-btn" href="{{ items_url }}" data-no-row
+       aria-label="{% trans 'Add items' %}">{% include "icons/lucide/item_plus.html" %}</a>
+    {% endif %}
+    {% if bom_url %}
+    <a class="icon-btn" href="{{ bom_url }}" data-no-row
+       aria-label="{% trans 'Available to build' %}">{% include "icons/lucide/hammer.html" %}</a>
+    {% endif %}
+    {% if fields_url %}
+    <a class="icon-btn" href="{{ fields_url }}" data-no-row
+       aria-label="{% trans 'Custom fields' %}">{% include "icons/lucide/fields.html" %}</a>
+    {% endif %}
+    {% if checklist_url %}
+    <a class="icon-btn" href="{{ checklist_url }}" data-no-row
+       aria-label="{% trans 'Checklist' %}">{% include "icons/lucide/checklist.html" %}</a>
+    {% endif %}
+    {% if perms_url %}
+    <a class="icon-btn" href="{{ perms_url }}" data-no-row
+       aria-label="{% trans 'Permissions' %}">{% include "icons/lucide/lock.html" %}</a>
+    {% endif %}
+    {% if actions_url %}
+    <a class="icon-btn" href="{{ actions_url }}" data-no-row
+       aria-label="{% trans 'Actions' %}">{% include "icons/lucide/bolt.html" %}</a>
+    {% endif %}
+    {% if map_url %}
+    <a class="icon-btn" href="{{ map_url }}" data-no-row
+       aria-label="{% if maps %}{% trans 'Show on map' %}{% else %}{% trans 'Stock' %}{% endif %}">{% include "icons/lucide/stock_map.html" %}</a>
+    {% endif %}
+    {% if download_off %}
+    <span class="icon-btn is-off" aria-disabled="true"
+          aria-label="{% trans 'Download' %}">{% include "icons/lucide/download.html" %}</span>
+    {% elif download_url %}
+    <a class="icon-btn" href="{{ download_url }}" data-no-row aria-label="{% trans 'Download' %}">{% include "icons/lucide/download.html" %}</a>
+    {% endif %}
+    {% if move and not can.edit or move_off %}
+    <span class="icon-btn is-off" aria-disabled="true"
+          aria-label="{% trans 'Assign' %}">{% include "icons/lucide/move.html" %}</span>
+    {% elif move %}
+    <button type="button" class="icon-btn" aria-label="{% trans 'Assign' %}"
+            data-token="item:{{ move_id }}" @click.stop="openRowMove($el.dataset.token)">{% include "icons/lucide/move.html" %}</button>
+    {% endif %}
+    {% include "inventory/_entity_ops.html" %}
+  </div>
+</td>

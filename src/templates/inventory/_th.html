@@ -1,0 +1,13 @@
+{% load i18n %}
+<th class="{{ c.css }}"{% if c.sort %} aria-sort="{{ c.aria }}"{% endif %}>
+  {% if c.sort %}
+  <button type="button" class="th-sort{% if c.is_sorted %} is-sorted{% endif %}"
+          hx-get="{{ s.base|default:request.path }}?{{ s.param|default:"sort" }}={{ c.next }}{% if s.extra %}&{{ s.extra }}{% endif %}"
+          hx-target="{{ s.target|default:"#table-region" }}" hx-swap="innerHTML"
+          hx-include="{{ s.include|default:"[name=q],[name=states],[name=cols],.sf-status-initial .filter-input" }}">
+    <span>{{ c.label }}</span><span class="sort-ico">{% include c.ico %}</span>
+  </button>
+  {% else %}
+  {{ c.label }}
+  {% endif %}
+</th>

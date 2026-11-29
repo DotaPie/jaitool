@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -8 112 101">
+  <defs>
+    <clipPath id="eyeL"><path d="M29.84 39.25Q38.48 25.96 47.12 39.25Q38.48 52.54 29.84 39.25Z"/></clipPath>
+    <clipPath id="eyeR"><path d="M52.88 39.25Q61.52 25.96 70.16 39.25Q61.52 52.54 52.88 39.25Z"/></clipPath>
+    <clipPath id="openL"><rect x="20" y="34.2" width="40" height="30" transform="rotate(-16 38.48 39.25)"/></clipPath>
+    <clipPath id="openR"><rect x="42" y="34.2" width="40" height="30" transform="rotate(16 61.52 39.25)"/></clipPath>
+  </defs>
+  <ellipse cx="52" cy="87.5" rx="47" ry="4" fill="#000" opacity="0.16"/>
+  <g transform="rotate(-4 50 40)">
+    <rect x="5" y="18.75" width="90" height="62.5" rx="2.5" fill="#c48d4c"/>
+    <rect x="5" y="72" width="90" height="9.25" rx="2.5" fill="#b07c3f"/>
+    <rect x="21.2" y="28.17" width="57.6" height="22.15" rx="11.08" fill="#17191e"/>
+    <g transform="rotate(7 38.48 39.25)">
+      <g clip-path="url(#eyeL)"><g clip-path="url(#openL)">
+        <rect x="25" y="25" width="30" height="30" fill="#ffd23f"/>
+        <ellipse cx="33.6" cy="38.9" rx="1.55" ry="4.3" fill="#17191e"/>
+        <circle cx="32.6" cy="37.4" r="0.9" fill="#fff"/>
+      </g></g>
+    </g>
+    <g transform="rotate(-7 61.52 39.25)">
+      <g clip-path="url(#eyeR)"><g clip-path="url(#openR)">
+        <rect x="48" y="25" width="30" height="30" fill="#ffd23f"/>
+        <ellipse cx="56.6" cy="38.9" rx="1.55" ry="4.3" fill="#17191e"/>
+        <circle cx="55.6" cy="37.4" r="0.9" fill="#fff"/>
+      </g></g>
+    </g>
+    <rect width="100" height="21.25" rx="3" fill="#e2b57a"/>
+    <rect x="45" width="10" height="21.25" fill="#2563eb"/>
+    <g transform="translate(87 27)">
+      <path d="M0 -6.5C2.4 -2.6 4.2 0 4.2 2.4A4.2 4.2 0 0 1 -4.2 2.4C-4.2 0 -2.4 -2.6 0 -6.5Z" fill="#9ad6ff" stroke="#4f9fd8" stroke-width="0.6"/>
+      <ellipse cx="-1.4" cy="1.8" rx="0.9" ry="1.5" fill="#fff" opacity="0.85"/>
+    </g>
+  </g>
+</svg>

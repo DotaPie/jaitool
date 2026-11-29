@@ -1,0 +1,70 @@
+{% extends "setup/base.html" %}
+{% load i18n %}
+
+{% block body %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="form-rows">
+    <label for="{{ form.time_zone.id_for_label }}">{% trans 'Time zone' %}</label>
+    <div class="field">
+      {{ form.time_zone }}
+      {% for e in form.time_zone.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    </div>
+
+    <label for="{{ form.date_format.id_for_label }}">{% trans 'Date format' %}</label>
+    <div class="field">
+      {{ form.date_format }}
+      {% for e in form.date_format.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    </div>
+
+    <label for="{{ form.time_format.id_for_label }}">{% trans 'Time format' %}</label>
+    <div class="field">
+      {{ form.time_format }}
+      {% for e in form.time_format.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    </div>
+
+    <label for="{{ form.decimal_separator.id_for_label }}">{% trans 'Decimal separator' %}</label>
+    <div class="field">
+      {{ form.decimal_separator }}
+      {% for e in form.decimal_separator.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    </div>
+
+    <label for="{{ form.price_decimals.id_for_label }}">{% trans 'Price decimals' %}</label>
+    <div class="field">
+      {{ form.price_decimals }}
+      {% for e in form.price_decimals.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    </div>
+
+    <label for="{{ form.currency_symbol.id_for_label }}">{% trans 'Currency symbol' %}<span class="req">*</span></label>
+    <div class="field">
+      {{ form.currency_symbol }}
+      {% for e in form.currency_symbol.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    </div>
+
+    <label for="{{ form.default_vat_rate.id_for_label }}">{% trans 'Default VAT rate (%)' %}</label>
+    <div class="field">
+      {{ form.default_vat_rate }}
+      {% for e in form.default_vat_rate.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    </div>
+
+    <label for="{{ form.location_name.id_for_label }}">{% trans 'First warehouse' %}<span class="req">*</span></label>
+    <div class="field">
+      {{ form.location_name }}
+      {% for e in form.location_name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    </div>
+
+    <label for="{{ form.location_maps_enabled.id_for_label }}">{% trans 'Enable location maps' %}</label>
+    <div class="field">
+      {{ form.location_maps_enabled }}
+      {% for e in form.location_maps_enabled.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    </div>
+
+    <label for="{{ form.update_check_enabled.id_for_label }}">{% trans 'Enable update check' %}</label>
+    <div class="field">
+      {{ form.update_check_enabled }}
+      {% for e in form.update_check_enabled.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    </div>
+  </div>
+  {% include "setup/_actions.html" %}
+</form>
+{% endblock %}

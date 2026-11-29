@@ -1,0 +1,80 @@
+{% load i18n formatting people %}
+{% trans "Download" as lbl_download %}
+{% trans "Restore" as lbl_restore %}
+{% trans "Delete" as lbl_delete %}
+<div class="table-scroll">
+<table class="table">
+  <thead>
+    <tr>
+      <th>{% trans "Backed up on" %}</th>
+      <th>{% trans "Name" %}</th>
+      <th class="col-num">{% trans "Database" %}</th>
+      <th class="col-num">{% trans "Files" %}</th>
+      <th class="col-num">{% trans "Total" %}</th>
+      <th>{% trans "Source" %}</th>
+      <th>{% trans "Created by" %}</th>
+      <th class="col-status">{% trans "Status" %}</th>
+      <th class="col-actions"></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in rows %}
+    <tr>
+      <td class="col-ts">{{ row.created_at|stamp }}</td>
+      <td class="col-file">{{ row.name }}</td>
+      <td class="col-num muted">{{ row.db_bytes|filesizeformat }}</td>
+      <td class="col-num muted">{{ row.media_bytes|filesizeformat }}</td>
+      <td class="col-num muted">{{ row.total|filesizeformat }}</td>
+      <td>{{ row.source_label }}</td>
+      <td class="muted">{% user_link row.creator %}</td>
+      <td class="col-status"><span class="state-pill state-{{ row.state_key }}">{{ row.state_label }}</span></td>
+      <td class="col-actions">
+        <div class="actions-cell">
+          {% if row.broken %}
+          <span class="icon-btn is-off" aria-disabled="true"
+                aria-label="{{ lbl_download }}">{% include "icons/lucide/download.html" %}</span>
+          <span class="icon-btn is-off" aria-disabled="true"
+                aria-label="{{ lbl_restore }}">{% include "icons/lucide/restore.html" %}</span>
+          {% else %}
+          {% if row.needs_key %}
+          <button type="button" class="icon-btn" aria-label="{{ lbl_download }}"
+                  data-url="{% url 'backup_download' row.name %}" data-name="{{ row.name }}"
+                  data-created="{{ row.created_at|stamp }}" data-size="{{ row.total|filesizeformat }}"
+                  data-database="{{ row.db_bytes|filesizeformat }}"
+                  data-files="{{ row.media_bytes|filesizeformat }} ({{ row.media_files }})"
+                  data-source="{{ row.source_label }}"
+                  data-by="{{ row.creator }}"
+                  data-needs-key="1"
+                  data-backup-dialog="backup-download">{% include "icons/lucide/download.html" %}</button>
+          {% else %}
+          <a class="icon-btn" href="{% url 'backup_download' row.name %}"
+             aria-label="{{ lbl_download }}">{% include "icons/lucide/download.html" %}</a>
+          {% endif %}
+          <button type="button" class="icon-btn" aria-label="{{ lbl_restore }}"
+                  data-url="{% url 'backup_restore' row.name %}" data-name="{{ row.name }}"
+                  data-created="{{ row.created_at|stamp }}" data-size="{{ row.total|filesizeformat }}"
+                  data-database="{{ row.db_bytes|filesizeformat }}"
+                  data-files="{{ row.media_bytes|filesizeformat }} ({{ row.media_files }})"
+                  data-source="{{ row.source_label }}"
+                  data-by="{{ row.creator }}"{% if row.needs_key %}
+                  data-needs-key="1"{% endif %}
+                  data-backup-dialog="backup-restore">{% include "icons/lucide/restore.html" %}</button>
+          {% endif %}
+          <button type="button" class="icon-btn danger" aria-label="{{ lbl_delete }}"
+                  data-url="{% url 'backup_delete' row.name %}" data-name="{{ row.name }}"
+                  data-created="{{ row.created_at|stamp }}" data-size="{{ row.total|filesizeformat }}"
+                  data-database="{{ row.db_bytes|filesizeformat }}"
+                  data-files="{{ row.media_bytes|filesizeformat }} ({{ row.media_files }})"
+                  data-source="{{ row.source_label }}"
+                  data-by="{{ row.creator }}"
+                  data-backup-dialog="backup-delete">{% include "icons/lucide/trash.html" %}</button>
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+    {% if not rows %}
+      {% include "inventory/_empty_row.html" %}
+    {% endif %}
+  </tbody>
+</table>
+</div>

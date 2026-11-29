@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+{% trans "New assembly blueprint" as head_new %}
+<div class="page-head">
+  {% include "_page_title.html" with title=head_new %}
+  {% url 'inventory:assembly_blueprint_list' as back_url %}{% include "_back_button.html" with fallback=back_to|default:back_url %}
+</div>
+{% if tabs %}{% include "inventory/_entity_tabs.html" with guard=1 %}{% endif %}
+<div class="edit-layout">
+<form class="edit-main card" method="post" enctype="multipart/form-data" novalidate data-guard
+      x-data="{ alarm: {{ form.alarm_on|yesno:'true,false' }} }">
+  {% csrf_token %}
+  {% if copy_from %}<input type="hidden" name="copy_from" value="{{ copy_from }}">{% endif %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  {% if instance %}{% include "inventory/_form_actions.html" %}
+  {% else %}{% include "inventory/_form_actions.html" with creating=1 %}{% endif %}
+
+  <div class="card-scroll">
+  <div class="form-body">
+    <div class="form-rows form-rows--fixed">
+      <label for="{{ form.name.id_for_label }}">{% trans "Name" %}<span class="req">*</span><span class="label-ico">{% include "icons/lucide/unique.html" %}</span></label>
+      <div class="field">
+        {{ form.name }}
+        {% for e in form.name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+
+      {% include "inventory/_image_field.html" with image=form.image.value %}
+
+      <label for="id_alarm">{% trans "Availability alarm" %}</label>
+      <div class="field"><input type="checkbox" id="id_alarm" name="alarm" x-model="alarm"></div>
+
+      <div class="contents" x-show="alarm" x-cloak>
+        <label for="{{ form.min_buildable.id_for_label }}">{% trans "Min. available to build" %}<span class="req">*</span></label>
+        <div class="field">
+          {{ form.min_buildable }}
+          {% for e in form.min_buildable.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+      </div>
+
+      <label for="{{ form.note.id_for_label }}">{% trans "Note" %}</label>
+      <div class="field">
+        {{ form.note }}
+        {% for e in form.note.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+  </div>
+
+</form>
+</div>
+{% endblock %}

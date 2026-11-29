@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+{% trans "Unlock account" as lbl_locked %}
+{% trans "Unlock" as lbl_unlock %}
+{% trans "Remove 2FA" as lbl_remove %}
+{% include "inventory/_subpage_head.html" %}
+
+<div class="edit-layout" x-data="{ unlockOpen: false, removeOpen: false }">
+<form class="edit-main card" method="post" novalidate data-guard>
+  {% csrf_token %}
+  {% include "inventory/_form_actions.html" %}
+  <div class="card-scroll">
+  <div class="form-body">
+    <div class="form-rows">
+
+      {% for field in form %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      <div class="field">
+        {{ field }}
+      </div>
+      {% endfor %}
+
+      <label for="perm-unlock">{{ lbl_locked }}</label>
+      <div class="field">
+        {% if lock_minutes %}
+        <button type="button" id="perm-unlock" class="btn primary" @click="unlockOpen = true">{% include "icons/lucide/unlock.html" %}{{ lbl_unlock }}</button>
+        {% else %}
+        <span id="perm-unlock" class="btn primary is-off" aria-disabled="true">{% include "icons/lucide/unlock.html" %}{{ lbl_unlock }}</span>
+        {% endif %}
+      </div>
+
+      {% if two_factor != "off" %}
+      <label for="perm-two-factor">{% trans "Remove two-factor authentication" %}</label>
+      <div class="field">
+        {% if obj.two_factor_secret %}
+        <button type="button" id="perm-two-factor" class="btn primary" @click="removeOpen = true">{% include "icons/lucide/two_factor.html" %}{{ lbl_remove }}</button>
+        {% else %}
+        <span id="perm-two-factor" class="btn primary is-off" aria-disabled="true">{% include "icons/lucide/two_factor.html" %}{{ lbl_remove }}</span>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <label for="perm-link">{% trans "Change/Set password link" %}</label>
+      {% include "inventory/_password_link.html" %}
+
+    </div>
+  </div>
+  </div>
+</form>
+
+{% if lock_minutes %}
+<div class="modal-overlay" x-show="unlockOpen" x-cloak @click.self="unlockOpen = false" @keydown.escape.window="unlockOpen = false">
+  <div class="modal-card">
+    <h2>{% blocktrans with who=obj.email %}Unlock {{ who }}?{% endblocktrans %}</h2>
+    <form method="post" action="{% url 'inventory:user_unlock' obj.pk %}">
+      {% csrf_token %}
+      <div class="modal-actions">
+        <button type="button" class="btn" @click="unlockOpen = false">{% trans "Cancel" %}</button>
+        <button type="submit" class="btn primary">{{ lbl_unlock }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+{% if two_factor != "off" and obj.two_factor_secret %}
+<div class="modal-overlay" x-show="removeOpen" x-cloak @click.self="removeOpen = false" @keydown.escape.window="removeOpen = false">
+  <div class="modal-card">
+    <h2>{% trans "Remove two-factor authentication?" %}</h2>
+    <form method="post" action="{% url 'inventory:user_two_factor_remove' obj.pk %}">
+      {% csrf_token %}
+      <div class="modal-actions">
+        <button type="button" class="btn" @click="removeOpen = false">{% trans "Cancel" %}</button>
+        <button type="submit" class="btn primary">{{ lbl_remove }}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+</div>
+{% endblock %}

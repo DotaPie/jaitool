@@ -1,0 +1,47 @@
+{% load i18n formatting counts %}
+{% count_forms "create_items" as create_ask %}
+{% with page_obj=bp_page search_param="bq" search_value=bq search_extra="frag=blueprints" hx_target="#bp-region" hx_base=lines_url page_param="bpage" size_param="bsize" extra_qs="frag=blueprints" size_extra="frag=blueprints" sort=bp_sort %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+</div>
+<div class="table-scroll">
+<table class="table">
+  <thead>
+    <tr>
+      {% include "inventory/_thead.html" with columns=bp_columns sort=bp_sort %}<th class="col-actions"></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for b in bp_page %}
+    <tr class="row-link" data-href="{% url 'inventory:item_blueprint_preview' b.id %}">
+      <td class="col-id muted">#{{ b.id }}</td>
+      <td class="col-thumb">{% include "inventory/_thumb.html" with image=b.image %}</td>
+      <td class="col-name">{% if b.is_individual %}<span class="assign-ico">{% include "icons/lucide/item.html" %}</span>{% else %}<span class="assign-ico">{% include "icons/lucide/lot.html" %}</span>{% endif %}{{ b.name }}</td>
+      <td class="muted">{% if b.category %}<a class="ref-link" href="{% url 'inventory:category_preview' b.category.id %}" data-no-row>{{ b.category.name }}</a>{% endif %}</td>
+      <td class="muted">{% if b.base_price is not None %}{{ b.base_price|money }}{% endif %}</td>
+      <td class="muted">{{ b.total|qty }}{% if not b.is_individual %} {{ b.unit }}{% endif %}</td>
+      <td class="muted">{{ b.stock|qty }}{% if not b.is_individual %} {{ b.unit }}{% endif %}</td>
+      <td class="col-actions">
+        <form method="post" action="{{ add_url }}" class="add-form" novalidate data-hold="create" data-name="{{ b.name }}"
+              {% if b.is_individual %}data-ask-many="{{ create_ask }}" data-go="{% trans 'Create' %}"
+              {% else %}data-ask-one="{% blocktrans with unit=b.unit %}Add {n} {{ unit }}?{% endblocktrans %}" data-go="{% trans 'Add' %}"{% endif %}>
+          {% csrf_token %}
+          <input type="hidden" name="kind" value="new">
+          <input type="hidden" name="blueprint" value="{{ b.id }}">
+          <input type="hidden" name="warehouse_location">
+          <input type="number" name="qty" min="0" step="any" class="amount-input" inputmode="decimal"
+                 placeholder="{% trans 'Amount' %}" aria-label="{% trans 'Quantity' %}" data-no-row>
+          {% if can.edit %}<button type="submit" class="icon-btn" aria-label="{% trans 'Create' %}" data-no-row>{% include "icons/lucide/plus.html" %}</button>
+          {% else %}{% include "inventory/_off_btn.html" with cls="icon-btn" icon="icons/lucide/plus.html" aria=_("Create") only %}{% endif %}
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    {% if not bp_page.paginator.count %}
+      {% include "inventory/_empty_row.html" %}
+    {% endif %}
+  </tbody>
+</table>
+</div>
+{% include "inventory/_pager.html" %}
+{% endwith %}

@@ -1,0 +1,9 @@
+{% load i18n %}
+<div class="slide-confirm" id="{{ seed }}-confirm"{% if not shown %} hidden{% endif %}>
+  {% if warning %}<p class="slide-confirm-warning">{{ warning }}</p>{% endif %}
+  <div class="slide-confirm-track">
+    <span class="slide-confirm-label">{% trans "Slide to confirm" %}</span>
+    <input type="range" min="0" max="100" step="1" value="0" class="slide-confirm-range"
+           id="{{ seed }}-slider" aria-label="{% trans 'Slide to confirm' %}">
+  </div>
+</div>

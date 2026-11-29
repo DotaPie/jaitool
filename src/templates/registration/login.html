@@ -1,0 +1,40 @@
+{% load static i18n %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}" data-theme="porcelain" data-corners="round">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JAI Tool</title>
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+  <script src="{% static 'js/theme.js' %}"></script>
+  <style>html{visibility:hidden}</style>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script defer src="{% static 'js/app.js' %}"></script>
+</head>
+<body class="centered">
+  <form class="auth-card" method="post" action="{{ request.path }}" novalidate>
+    {% csrf_token %}
+    <h1 class="brand">
+      {% include "_logo.html" %}
+    </h1>
+
+    <label for="id_username">{% trans 'Email' %}</label>
+    {{ form.username }}
+    {% for error in form.username.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+
+    <label for="id_password">{% trans 'Password' %}</label>
+    {{ form.password }}
+    {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+
+    <label class="modal-check">
+      <span>{% trans 'Remember me' %}</span>
+      {{ form.remember }}
+    </label>
+
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn primary">{% trans 'Sign in' %}</button>
+    {% if email_on %}<a class="auth-link" href="{% url 'password_forgot' %}">{% trans 'Forgot password?' %}</a>{% endif %}
+  </form>
+  {% include "_toasts.html" %}
+</body>
+</html>

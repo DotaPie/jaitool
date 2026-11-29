@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+{{ spec|json_script:"label-spec" }}
+<div class="page-head">
+  {% include "_page_title.html" %}
+</div>
+<form id="label-form" class="edit-main is-wide card" method="post" novalidate data-guard
+      x-data="specForm('label-spec')">
+  {% csrf_token %}
+  {% include "inventory/_form_actions.html" %}
+
+  <div class="card-scroll">
+  <div class="form-body">
+    <div class="label-controls">
+      <div class="form-rows form-rows--fixed">
+        <label for="lb-show">{% trans "It carries" %}</label>
+        <div class="field">
+          <select id="lb-show" name="show" x-model="f.show">
+            {% for value, label in choices.show %}
+            <option value="{{ value }}"{% if value == spec.show %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="contents" x-show="f.show === 'both'" x-cloak>
+          <label for="lb-place">{% trans "ID goes" %}</label>
+          <div class="field">
+            <select id="lb-place" name="place" x-model="f.place">
+              {% for value, label in choices.place %}
+              <option value="{{ value }}"{% if value == spec.place %} selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <label for="lb-margin">{% trans "Inner margin" %}</label>
+        <div class="field slider-row">
+          <input id="lb-margin" type="range" name="margin" min="0" max="100" step="1"
+                 value="{{ spec.margin }}" x-model.number="f.margin">
+          <span class="muted small" x-text="f.margin + '%'">{{ spec.margin }}%</span>
+        </div>
+
+        <label for="lb-frame">{% trans "Frame" %}</label>
+        <div class="field">
+          <input type="hidden" name="frame" value="0">
+          <input id="lb-frame" type="checkbox" name="frame" value="1"
+                 {% if spec.frame %}checked{% endif %} x-model="f.frame">
+        </div>
+
+        <div class="contents" x-show="f.frame" x-cloak>
+          <label for="lb-outer">{% trans "Outer margin" %}</label>
+          <div class="field slider-row">
+            <input id="lb-outer" type="range" name="outer" min="0" max="100" step="1"
+                   value="{{ spec.outer }}" x-model.number="f.outer">
+            <span class="muted small" x-text="f.outer + '%'">{{ spec.outer }}%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-side label-stage" id="label-preview"
+         hx-get="{% url 'label_preview' %}"
+         hx-trigger="change from:#label-form, input from:#label-form"
+         hx-include="#label-form" hx-params="not csrfmiddlewaretoken"
+         hx-target="this" hx-swap="innerHTML" hx-sync="this:queue last">
+      {% include "inventory/_label_preview.html" %}
+    </div>
+  </div>
+  </div>
+</form>
+{% endblock %}

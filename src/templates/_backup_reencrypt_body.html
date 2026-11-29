@@ -1,0 +1,16 @@
+{% load i18n %}
+{% if left %}
+<p class="muted small">{% blocktrans with done=done count total=total %}{{ done }} of {{ total }} backup re-encrypted.{% plural %}{{ done }} of {{ total }} backups re-encrypted.{% endblocktrans %}</p>
+<div class="progress-bar is-measured" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+     aria-valuenow="{{ percent }}" style="--done: {{ percent }}%"></div>
+<input type="hidden" name="total" value="{{ total }}">
+<div hx-post="{% url 'backup_reencrypt' %}" hx-trigger="load" hx-include="#backup-reencrypt-form"
+     hx-target="#backup-reencrypt-body"></div>
+{% else %}
+<p id="backup-reencrypt-note" class="field-error{% if tone %} {{ tone }}{% endif %}">{{ note }}</p>
+{% if ready %}<input type="hidden" name="total" value="{{ total }}">{% endif %}
+<div class="modal-actions">
+  <button type="button" class="btn" data-dismiss>{% trans "Cancel" %}</button>
+  <button type="submit" class="btn primary" id="backup-reencrypt-go" name="start" value="1"{% if not ready %} disabled{% endif %}>{% trans "Re-encrypt" %}</button>
+</div>
+{% endif %}

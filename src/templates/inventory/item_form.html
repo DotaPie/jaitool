@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% load i18n formatting people %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+{% if lot %}{% trans "New lot item" as head_new %}{% else %}{% trans "New individual item" as head_new %}{% endif %}
+{{ blueprints_json|json_script:"blueprints-data" }}
+{{ field_values_data|json_script:"values-data" }}
+
+<div class="page-head">
+  {% include "_page_title.html" with title=head_new %}
+  {% if head %}{% url head.list_url as back_url %}{% else %}{% url list_url as back_url %}{% endif %}{% include "_back_button.html" with fallback=back_to|default:back_url %}
+</div>
+{% if tabs %}{% include "inventory/_entity_tabs.html" with guard=1 %}{% endif %}
+<div class="edit-layout">
+<form class="edit-main card" method="post" enctype="multipart/form-data" novalidate data-guard
+      x-data="itemForm('{{ selected_blueprint_id|escapejs }}', '{{ form.assign_mode.value|default:"location"|escapejs }}', {{ form.next_id|default:"null" }})" x-init="init()">
+  {% csrf_token %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  {% if instance %}{% include "inventory/_form_actions.html" %}
+  {% else %}{% include "inventory/_form_actions.html" with creating=1 %}{% endif %}
+
+  <div class="card-scroll">
+  <div class="form-body">
+    <div class="form-rows form-rows--fixed">
+      {% if not instance %}
+      <label for="create_multiple">{% trans "Create multiple at once" %}</label>
+      <div class="field">
+        <input type="checkbox" id="create_multiple" name="create_multiple" x-model="multiple">
+      </div>
+      <div class="contents" x-show="multiple" x-cloak>
+        <label for="create_count">{% trans "Amount" %}</label>
+        <div class="field">
+          <input type="number" id="create_count" name="create_count" class="amount-input" min="1" max="500"
+                 x-model="count">
+        </div>
+      </div>
+      {% endif %}
+
+      <label for="{{ form.blueprint.id_for_label }}">{% trans "Blueprint" %}<span class="req">*</span>{% if instance %}<span class="label-ico">{% include "icons/lucide/lock.html" %}</span>{% endif %}</label>
+      <div class="field">
+        {% if locked_blueprint %}<a class="ref-link" href="{% url 'inventory:item_blueprint_preview' locked_blueprint.id %}">{{ locked_blueprint.name }}</a>
+        {% else %}{{ form.blueprint }}{% endif %}
+        {% for e in form.blueprint.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+
+      <label for="{{ form.name.id_for_label }}">{% trans "Name" %}<span class="label-ico">{% include "icons/lucide/unique.html" %}</span></label>
+      <div class="field">
+        {{ form.name }}
+        {% for e in form.name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+
+      {% include "inventory/_image_field.html" with image=form.image.value %}
+
+      <div class="contents" x-show="isIndividual" x-cloak>
+        <label>{% trans "State" %}</label>
+        <div class="field">
+          <div class="radio-group stacked">
+            <label class="inline"><span class="state-icon">{% include "icons/lucide/faulty.html" %}</span>{% trans "Faulty" %}{{ form.faulty }}</label>
+            <label class="inline"><span class="state-icon">{% include "icons/lucide/reserved.html" %}</span>{% trans "Reserved" %}{{ form.reserved }}</label>
+            <label class="inline"><span class="state-icon">{% include "icons/lucide/retired.html" %}</span>{% trans "Retired" %}{{ form.retired }}</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="contents" x-show="!isIndividual" x-cloak>
+        {% if instance %}
+        <label>{% trans "Quantity" %}</label>
+        <div class="field qty-edit">
+          <strong>{{ onhand|qty }}</strong>
+          <div class="adjust-group">
+            <input type="number" name="amount" min="0" step="any" class="amount-input" placeholder="{% trans 'Amount' %}" aria-label="{% trans 'Amount to add or remove' %}">
+            <button type="submit" formaction="{% url 'inventory:item_adjust' instance.id %}" formnovalidate name="action" value="add" class="adjust-btn" aria-label="{% trans 'Add to quantity' %}">{% include "icons/lucide/plus.html" %}</button>
+            <button type="submit" formaction="{% url 'inventory:item_adjust' instance.id %}" formnovalidate name="action" value="remove" class="adjust-btn" aria-label="{% trans 'Remove from quantity' %}">{% include "icons/lucide/minus.html" %}</button>
+          </div>
+        </div>
+        {% else %}
+        <label for="{{ form.quantity.id_for_label }}">{% trans "Quantity" %}<span class="req">*</span></label>
+        <div class="field">
+          {{ form.quantity }}
+          {% for e in form.quantity.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="contents">
+        {% if instance.assembly %}
+        <label>{% trans "Customer" %}<span class="label-ico">{% include "icons/lucide/lock.html" %}</span></label>
+        <div class="field">
+          <div class="field-text">{% with cust=instance.assembly.customer %}{% if cust %}<a class="ref-link" href="{% url 'inventory:customer_preview' cust.id %}">{{ cust.name }}</a>{% else %}-{% endif %}{% endwith %} <a class="ref-link" href="{% url 'inventory:assembly_preview' instance.assembly.id %}"><span class="state-icon via-ico">{% include "icons/lucide/link.html" %}</span>{{ instance.assembly.display_name }}</a></div>
+        </div>
+        {% else %}
+        <label for="{{ form.customer.id_for_label }}">{% trans "Customer" %}</label>
+        <div class="field">
+          {{ form.customer }}
+          {% for e in form.customer.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      {% if not instance.assembly %}
+      <label>{% trans "Assigned to" %}<span class="req">*</span></label>
+      <div class="field">
+        <template x-if="isIndividual">
+          <div class="mode-switch">
+            <label class="icon-btn wide"><input type="radio" class="visually-hidden" name="assign_mode" value="location" x-model="assignMode">{% trans "Location" %}</label>
+            <label class="icon-btn wide"><input type="radio" class="visually-hidden" name="assign_mode" value="user" x-model="assignMode">{% trans "User" %}</label>
+          </div>
+        </template>
+        <div x-show="isIndividual && assignMode === 'location'" x-cloak>
+          {{ form.assigned_location }}
+          {% for e in form.assigned_location.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+        <div x-show="!isIndividual" x-cloak>
+          <select name="assigned_location" data-search :disabled="isIndividual">
+            {% for loc in warehouse_locations %}
+            <option value="{{ loc.pk }}" data-icons="{{ loc.select_icons }}" {% if loc.pk|stringformat:'s' == form.assigned_location.value|stringformat:'s' %}selected{% endif %}>{{ loc.name }}</option>
+            {% endfor %}
+          </select>
+          {% for e in form.assigned_location.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+        <div x-show="isIndividual && assignMode === 'user'" x-cloak>
+          {{ form.assigned_user }}
+          {% for e in form.assigned_user.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+      </div>
+
+      <div class="contents" x-show="isIndividual && dueShown" x-cloak>
+        <label for="{{ form.due_date.id_for_label }}">{% trans "Due date" %}</label>
+        <div class="field">
+          {{ form.due_date }}
+          {% for e in form.due_date.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+      </div>
+      {% else %}
+      <label>{% trans "Assigned to" %}<span class="req">*</span><span class="label-ico">{% include "icons/lucide/lock.html" %}</span></label>
+      <div class="field">
+        <div class="field-text">{% with loc=instance.assembly.assigned_location usr=instance.assembly.assigned_user %}{% if loc %}<a class="ref-link" href="{% url 'inventory:location_preview' loc.id %}"><span class="state-icon">{% include "icons/lucide/location.html" %}</span>{{ loc.name }}</a>{% elif usr %}<span class="state-icon">{% include "icons/lucide/user.html" %}</span>{% user_link usr %}{% else %}-{% endif %}{% endwith %} <a class="ref-link" href="{% url 'inventory:assembly_preview' instance.assembly.id %}"><span class="state-icon via-ico">{% include "icons/lucide/link.html" %}</span>{{ instance.assembly.display_name }}</a></div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="form-body">
+    <div class="form-rows form-rows--fixed">
+      <label for="{{ form.note.id_for_label }}">{% trans "Note" %}</label>
+      <div class="field">
+        {{ form.note }}
+        {% for e in form.note.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+
+      {% include "inventory/_custom_field_inputs.html" %}
+    </div>
+  </div>
+  </div>
+
+  <input type="hidden" name="field_values_json" :value="valuesJson">
+
+</form>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% load i18n formatting %}
+<div class="modal-overlay" data-dismiss>
+  <div class="modal-card modal-wide">
+    <h2>{% blocktrans count n=batch_n|default:1 %}Create {{ n }} assembly?{% plural %}Create {{ n }} assemblies?{% endblocktrans %}</h2>
+    <ul class="tree">
+      {% for m in bp_tree.materials %}
+      <li class="tree-item{% if m.blueprint.id in short_ids %} tree-short{% endif %}">
+        {% include "icons/lucide/template.html" %}{{ m.blueprint.name }}
+        <span class="muted">× {{ m.qty|qty }}{% if m.unit %} {{ m.unit }}{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <label class="switch copy-toggle">
+      <input type="checkbox" name="fill_contents" value="1">
+      <span>{% trans "Create & assign automatically everything above." %}</span>
+    </label>
+    <input type="hidden" name="confirm_contents" value="1">
+    <div class="modal-actions">
+      <button type="button" class="btn" data-dismiss>{% trans "Cancel" %}</button>
+      <button type="submit" class="btn primary">{% trans "Create" %}</button>
+    </div>
+  </div>
+</div>

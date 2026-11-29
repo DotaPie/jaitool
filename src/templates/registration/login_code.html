@@ -1,0 +1,38 @@
+{% load static i18n %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}" data-theme="porcelain" data-corners="round">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JAI Tool</title>
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+  <script src="{% static 'js/theme.js' %}"></script>
+  <style>html{visibility:hidden}</style>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script defer src="{% static 'js/app.js' %}"></script>
+  <script defer src="{% static 'js/alpine-csp.min.js' %}"></script>
+</head>
+<body class="centered">
+  <form class="auth-card" method="post" action="{{ request.path }}" novalidate>
+    {% csrf_token %}
+    <h1 class="brand">
+      {% include "_logo.html" %}
+    </h1>
+
+    {% if qr %}
+    <div class="phone-qr">{{ qr }}</div>
+    <div class="contents" x-data="copyLink()" data-url="{{ key }}">
+      <button type="button" class="btn" x-show="canCopy" @click="copy()">{% include "icons/lucide/copy.html" %}<span x-show="!copied">{% trans "Copy key" %}</span><span x-show="copied" x-cloak>{% trans "Copied" %}</span></button>
+      <input type="text" readonly value="{{ key }}" aria-label="{% trans 'Key' %}" x-show="!canCopy" x-cloak @focus="$el.select()">
+    </div>
+    {% endif %}
+
+    <label for="two-factor-code">{% trans 'Code' %}</label>
+    <input type="text" id="two-factor-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" autofocus>
+
+    <button type="submit" class="btn primary">{% trans 'Sign in' %}</button>
+    <a class="auth-link" href="{% url 'login' %}">{% trans 'Back to sign in' %}</a>
+  </form>
+  {% include "_toasts.html" %}
+</body>
+</html>

@@ -1,0 +1,13 @@
+{% load i18n %}
+<nav class="entity-tabs{% if guard %} is-guarded{% endif %}" aria-label="{% trans 'Sections' %}">
+  {% for t in tabs %}
+  {% if t.rule %}<span class="tab-rule" aria-hidden="true"></span>{% endif %}
+  {% if t.off %}
+  <span class="entity-tab is-off{% if t.active %} active{% endif %}" aria-disabled="true">{% include t.icon %}{% include "_tab_label.html" with label=t.label count=t.count only %}</span>
+  {% else %}
+  <a href="{{ t.url }}" class="entity-tab{% if t.active %} active{% endif %}"
+     {% if t.active %}aria-current="page"{% endif %}>{% include t.icon %}{% include "_tab_label.html" with label=t.label count=t.count count_id=t.count_id only %}</a>
+  {% endif %}
+  {% endfor %}
+</nav>
+{% if guard %}{% include "inventory/_unsaved_modal.html" %}{% endif %}

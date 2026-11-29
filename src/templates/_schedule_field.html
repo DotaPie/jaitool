@@ -1,0 +1,52 @@
+{% load i18n %}
+<div class="contents" x-data="scheduleField('{{ prefix }}')"{% if show %} x-show="{{ show }}" x-cloak{% endif %}>
+  <label for="{{ prefix }}-schedule">{{ label }}<span class="req">*</span></label>
+  <div class="field">
+    <button type="button" id="{{ prefix }}-schedule" class="btn" @click="edit()">{% include "icons/lucide/pencil.html" %}<span x-text="summary"></span></button>
+    {% for e in rep.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    {% for e in wd.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    {% for e in n.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    {% for e in unit.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    {% for e in time.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+  </div>
+
+  <div class="modal-overlay" x-show="modalOpen" x-cloak
+       @click.self="cancel()" @keydown.escape.window="modalOpen && cancel()">
+    <div class="modal-card modal-form">
+      <h2>{{ heading }}</h2>
+      <div class="form-rows form-rows--fixed">
+        <label>{% trans "Repeat" %}</label>
+        <div class="field">
+          <div class="mode-switch">
+            <label class="icon-btn wide"><input type="radio" class="visually-hidden" name="{{ prefix }}_repeat" value="on" x-model="repeat"{% if state.repeat == "on" %} checked{% endif %}>{% trans "Run on" %}</label>
+            <label class="icon-btn wide"><input type="radio" class="visually-hidden" name="{{ prefix }}_repeat" value="every" x-model="repeat"{% if state.repeat == "every" %} checked{% endif %}>{% trans "Run every" %}</label>
+          </div>
+        </div>
+
+        <div class="contents" x-show="repeat === 'on'" x-cloak>
+          <label>{% trans "On days" %}<span class="req">*</span></label>
+          <div class="radio-group">
+            {% for value, name in weekdays %}<label class="inline"><input type="checkbox" name="{{ prefix }}_weekdays" value="{{ value }}" x-model.number="days"{% if value in state.days %} checked{% endif %}>{{ name }}</label>{% endfor %}
+          </div>
+        </div>
+
+        <div class="contents" x-show="repeat === 'every'" x-cloak>
+          <label for="{{ n.id_for_label }}">{% trans "Run every" %}<span class="req">*</span></label>
+          <div class="field multi-count">
+            {{ n }}
+            {{ unit }}
+          </div>
+        </div>
+
+        <label for="{{ time.id_for_label }}">{% trans "Time" %}<span class="req">*</span></label>
+        <div class="field">
+          {{ time }}
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" @click="cancel()">{% trans "Cancel" %}</button>
+        <button type="button" class="btn primary" :disabled="repeat === 'on' && !days.length" @click="save()">{% trans "Save" %}</button>
+      </div>
+    </div>
+  </div>
+</div>

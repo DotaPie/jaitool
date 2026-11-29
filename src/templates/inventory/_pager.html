@@ -1,0 +1,48 @@
+{% load i18n formatting %}
+{% with tgt=hx_target|default:"#table-region" base=hx_base|default:request.path pp=page_param|default:"page" sp=size_param|default:"size" cs=page_obj.paginator.per_page sq=search_param|default:"q" n=page_obj.paginator.count %}
+{% with sortp=sort.param|default:"sort" sfseed=seed_id|default:"status-initial" %}
+{% with row_state="[name="|add:sortp|add:"],.sf-"|add:sfseed|add:" .filter-input" %}
+{% with page_inc="[name='"|add:sq|add:"'],[name='states'],[name='cols'],"|add:row_state %}
+<div class="pager" data-region="{{ tgt }}"{% if user.sync_page_size %} data-sync="1"{% endif %}>
+  <div class="pager-left">
+    {% trans "Rows per page" as size_label %}
+    <select class="pager-size" name="{{ sp }}" aria-label="{{ size_label }}" data-fit
+            hx-get="{{ base }}{% if size_extra %}?{{ size_extra }}{% endif %}" hx-trigger="change" hx-target="{{ tgt }}"
+            hx-swap="innerHTML" {% if not size_no_include %}hx-include="[name='{{ sq }}'],[name='states'],[name='cols'],{{ row_state }}"{% elif sort %}hx-include="[name='{{ sortp }}']"{% endif %}>
+      <option value="10" {% if cs == 10 %}selected{% endif %}>10</option>
+      <option value="20" {% if cs == 20 %}selected{% endif %}>20</option>
+      <option value="50" {% if cs == 50 %}selected{% endif %}>50</option>
+      <option value="100" {% if cs == 100 %}selected{% endif %}>100</option>
+      <option value="200" {% if cs == 200 %}selected{% endif %}>200</option>
+      <option value="500" {% if cs == 500 %}selected{% endif %}>500</option>
+      <option value="1000" {% if cs == 1000 %}selected{% endif %}>1000</option>
+    </select>
+    <span class="pager-info">
+      {% blocktrans with start=page_obj.start_index end=page_obj.end_index total=n %}{{ start }}-{{ end }} of {{ total }}{% endblocktrans %}
+    </span>
+  </div>
+
+  {% if page_obj.paginator.num_pages > 1 %}
+  <nav class="pager-nav" aria-label="{% trans 'Pagination' %}">
+    {% trans "Previous page" as prev_label %}
+    {% if page_obj.has_previous %}
+    <a class="btn" aria-label="{{ prev_label }}" hx-get="{{ base }}?{{ pp }}={{ page_obj.previous_page_number }}{% if extra_qs %}&{{ extra_qs }}{% endif %}"
+       hx-include="{{ page_inc }}" hx-target="{{ tgt }}" hx-swap="innerHTML">{% include "icons/lucide/chevron_left.html" %}</a>
+    {% else %}<span class="btn disabled" aria-label="{{ prev_label }}">{% include "icons/lucide/chevron_left.html" %}</span>{% endif %}
+
+    {% for pn in page_obj|elided_range %}
+      {% if pn == page_obj.paginator.ELLIPSIS %}<span class="pager-gap">{{ pn }}</span>
+      {% elif pn == page_obj.number %}<span class="btn current">{{ pn }}</span>
+      {% else %}<a class="btn" hx-get="{{ base }}?{{ pp }}={{ pn }}{% if extra_qs %}&{{ extra_qs }}{% endif %}"
+                   hx-include="{{ page_inc }}" hx-target="{{ tgt }}" hx-swap="innerHTML">{{ pn }}</a>{% endif %}
+    {% endfor %}
+
+    {% trans "Next page" as next_label %}
+    {% if page_obj.has_next %}
+    <a class="btn" aria-label="{{ next_label }}" hx-get="{{ base }}?{{ pp }}={{ page_obj.next_page_number }}{% if extra_qs %}&{{ extra_qs }}{% endif %}"
+       hx-include="{{ page_inc }}" hx-target="{{ tgt }}" hx-swap="innerHTML">{% include "icons/lucide/chevron_right.html" %}</a>
+    {% else %}<span class="btn disabled" aria-label="{{ next_label }}">{% include "icons/lucide/chevron_right.html" %}</span>{% endif %}
+  </nav>
+  {% endif %}
+</div>
+{% endwith %}{% endwith %}{% endwith %}{% endwith %}

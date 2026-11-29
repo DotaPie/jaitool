@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+{% include "inventory/_subpage_head.html" %}
+
+<div class="gallery-page" x-data="galleryPage()" x-cloak
+     @dragenter.window.prevent="dragIn($event)" @dragover.window.prevent
+     @dragleave.window.prevent="dragOut()" @drop.window.prevent="dropped($event)"
+     @keydown.escape.window="close()"
+     @keydown.arrow-left.window="prev()" @keydown.arrow-right.window="next()"
+     @htmx:after-swap="sync()">
+
+  <form class="gal-form" hx-post="{{ upload_url }}" hx-target="#gallery-region" hx-swap="innerHTML"
+        hx-encoding="multipart/form-data" enctype="multipart/form-data" method="post"
+        @htmx:xhr:progress="onProgress($event)" @htmx:after-request="done()">
+    {% csrf_token %}
+    <input type="file" name="files" multiple accept="image/*" class="drop-input gal-input"
+           @change="picked()" aria-label="{% trans 'Images to upload' %}">
+  </form>
+
+  <div class="list-page" x-data="tableTools(null, '{{ csrf_token }}', null, null, '{{ delete_url }}')">
+
+    <div class="toolbar">
+      <label class="inline gal-selall">
+        <input type="checkbox" class="sel-all" @change="toggleAll($event.target.checked)">
+        <span>{% trans "Select all" %}</span>
+      </label>
+      <div class="toolbar-actions">
+        <button type="button" class="btn" @click="openBulkDownload('{{ zip_url }}')">
+          {% include "icons/lucide/download.html" %}<span>{% trans "Download multiple" %}</span>
+        </button>
+        {% if can.edit %}
+        <button type="button" class="btn danger-icon" @click="openBulkDelete()">
+          {% include "icons/lucide/trash.html" %}<span>{% trans "Delete multiple" %}</span>
+        </button>
+        {% else %}
+        {% include "inventory/_off_btn.html" with cls="btn danger-icon" icon="icons/lucide/trash.html" label=_("Delete multiple") %}
+        {% endif %}
+      </div>
+    </div>
+
+    <div id="gallery-region">
+      {% include "inventory/_gallery_grid.html" %}
+    </div>
+
+    {% include "inventory/_delete_modal.html" with ask_many_key="delete_images" %}
+  </div>
+
+  <div class="lightbox" x-show="viewing" x-cloak @click="close()"
+       role="dialog" aria-modal="true" :aria-label="item.name">
+    <div class="lb-bar" @click.stop>
+      <span class="lb-name" x-text="item.name"></span>
+      <span class="lb-count" x-text="(index + 1) + ' / ' + count"></span>
+      <span class="lb-actions">
+        <a class="icon-btn" :href="item.download"
+           aria-label="{% trans 'Download' %}">{% include "icons/lucide/download.html" %}</a>
+        <button type="button" class="icon-btn" @click="close()"
+                aria-label="{% trans 'Close' %}">{% include "icons/lucide/close.html" %}</button>
+      </span>
+    </div>
+    <button type="button" class="icon-btn lb-arrow lb-prev" @click.stop="prev()"
+            :class="{ 'is-off': count < 2 }" :aria-disabled="count < 2"
+            aria-label="{% trans 'Previous' %}">
+      {% include "icons/lucide/chevron_left.html" %}
+    </button>
+    <figure class="lb-stage" :class="{ 'is-loading': loading }" @click.stop>
+      <img :src="src || null" :alt="item.name" @load="loaded()" @error="loaded()">
+    </figure>
+    <button type="button" class="icon-btn lb-arrow lb-next" @click.stop="next()"
+            :class="{ 'is-off': count < 2 }" :aria-disabled="count < 2"
+            aria-label="{% trans 'Next' %}">
+      {% include "icons/lucide/chevron_right.html" %}
+    </button>
+    <div class="spinner lb-spinner" x-show="loading" x-cloak aria-hidden="true"></div>
+  </div>
+
+  <div class="busy-overlay" x-show="busy" x-cloak>
+    <div class="gal-drop-face">
+      <span class="spinner" aria-hidden="true"></span>
+      <span class="drop-lead">{% trans "Uploading" %}</span>
+      <span class="drop-hint" x-show="pct" x-text="pct + '%'"></span>
+    </div>
+  </div>
+
+  <div class="gal-drop" x-show="over" x-cloak>
+    <div class="gal-drop-face">
+      <span class="drop-ico">{% include "icons/lucide/upload.html" %}</span>
+      <span class="drop-lead">{% trans "Drop the images anywhere" %}</span>
+      <span class="drop-hint">
+        {% blocktrans with mb=max_mb count max=max_files %}Up to {{ max }} image at once, {{ mb }} MB each.{% plural %}Up to {{ max }} images at once, {{ mb }} MB each.{% endblocktrans %}
+      </span>
+    </div>
+  </div>
+</div>
+
+{{ drop_rules|json_script:"gallery-rules" }}
+{% include "inventory/_table_tools.html" %}
+{% endblock %}

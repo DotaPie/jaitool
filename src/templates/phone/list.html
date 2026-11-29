@@ -1,0 +1,24 @@
+{% extends "phone/base.html" %}
+{% load static i18n %}
+
+{% block scripts %}{% if open_url %}<script defer src="{% static 'js/jsQR.js' %}"></script>{% endif %}{% endblock %}
+
+{% block bar %}
+<h1>{{ title }}</h1>
+{% url 'phone_home' as back_url %}{% include "_back_button.html" with fallback=back_url %}
+{% endblock %}
+
+{% block content %}
+{% if open_url %}
+{% include "phone/_scan.html" %}
+{% else %}
+<input type="search" class="table-filter" name="q" value="{{ q }}" inputmode="numeric" autocomplete="off"
+       autocapitalize="off"
+       hx-get="{{ request.path }}" hx-trigger="keyup changed delay:300ms, search"
+       hx-target="#phone-region" hx-swap="innerHTML"
+       placeholder="{{ placeholder }}" aria-label="{{ placeholder }}">
+<section class="chart-card phone-found" id="phone-region">
+  {% include "phone/_rows.html" %}
+</section>
+{% endif %}
+{% endblock %}

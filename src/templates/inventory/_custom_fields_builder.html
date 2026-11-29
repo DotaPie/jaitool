@@ -1,0 +1,55 @@
+{% load i18n %}
+<div class="builder cf-builder">
+  <template x-for="(f, i) in fields" :key="i">
+    <div class="builder-row">
+      <select x-model="f.type" class="cf-type">
+        <option value="text">{% trans "Text" %}</option>
+        <option value="radio">{% trans "Radio" %}</option>
+        <option value="dropdown">{% trans "Dropdown" %}</option>
+        <option value="checkbox">{% trans "Checkbox" %}</option>
+        <option value="date">{% trans "Date" %}</option>
+      </select>
+      <input type="text" x-model="f.label" placeholder="{% trans 'Field label' %}" class="cf-label">
+      <div class="cf-mid">
+        {% trans "Edit options as a list" as list_options %}
+        <div class="cf-options-wrap" x-show="hasOptions(f)" x-cloak>
+          <input type="text" x-model="f.optionsText" placeholder="{% trans 'Options, comma-separated' %}"
+                 class="cf-options">
+          <button type="button" class="cf-options-expand" @click="editOptions(i)"
+                  aria-label="{{ list_options }}">{% include "icons/lucide/expand.html" %}</button>
+        </div>
+        <label class="inline cf-flag" x-show="f.type === 'text'" x-cloak>{% trans "Unique" %}<input type="checkbox" class="switch" x-model="f.unique"></label>
+      </div>
+      <div class="cf-tail">
+        {% trans "Move up" as move_up %}
+        {% trans "Move down" as move_down %}
+        {% trans "Remove field" as drop_field %}
+        <button type="button" class="icon-btn" @click="moveField(i, -1)" :disabled="i === 0"
+                aria-label="{{ move_up }}">{% include "icons/lucide/arrow_up.html" %}</button>
+        <button type="button" class="icon-btn" @click="moveField(i, 1)" :disabled="i === fields.length - 1"
+                aria-label="{{ move_down }}">{% include "icons/lucide/arrow_down.html" %}</button>
+        <button type="button" class="icon-btn danger" @click="removeField(i)"
+                aria-label="{{ drop_field }}">{% include "icons/lucide/trash.html" %}</button>
+      </div>
+    </div>
+  </template>
+  <div><button type="button" class="btn" @click="addField()">{% include "icons/lucide/plus.html" %}{% trans "Add field" %}</button></div>
+</div>
+
+<input type="hidden" name="custom_fields_json" :value="fieldsJson">
+<input type="hidden" name="confirm_fields" :value="fieldsConfirmed ? '1' : ''">
+
+<div class="modal-overlay" x-show="optionsAt >= 0" x-cloak
+     @click.self="optionsAt = -1" @keydown.escape.window="optionsAt = -1">
+  <div class="modal-card modal-wide">
+    <h2>{% trans "Options" %}</h2>
+    <div class="stack">
+      <textarea class="cf-options-list" x-ref="optionsList" x-model="optionsDraft"
+                aria-label="{% trans 'Options' %}"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" @click="optionsAt = -1">{% trans "Cancel" %}</button>
+      <button type="button" class="btn primary" @click="saveOptions()">{% trans "Save" %}</button>
+    </div>
+  </div>
+</div>

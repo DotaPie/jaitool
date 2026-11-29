@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+{% include "inventory/_subpage_head.html" %}
+
+<div class="edit-layout">
+<form class="edit-main card" method="post" novalidate data-guard x-data="userAccess()">
+  {% csrf_token %}
+  {% include "inventory/_form_actions.html" %}
+  <div class="card-scroll">
+  <div class="form-body">
+    <div class="form-rows">
+      {% for field in form %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      <div class="field">
+        {{ field }}
+        {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  </div>
+</form>
+</div>
+{% endblock %}

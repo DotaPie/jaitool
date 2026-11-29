@@ -1,0 +1,49 @@
+{% load i18n %}
+<div class="modal-overlay" data-dismiss>
+  <div class="modal-card modal-form">
+    <form method="post" action="{{ action }}" enctype="multipart/form-data" novalidate
+          hx-post="{{ action }}" hx-encoding="multipart/form-data" hx-target="#csv-import-body" hx-swap="outerHTML"
+          x-data="csvDrop()" @submit="busy = true" @htmx:after-request="busy = false">
+      {% csrf_token %}
+      <input type="file" name="file" accept=".csv,text/csv" x-ref="file" class="visually-hidden"
+             @change="take($event.target.files)">
+      <h2>{% trans "Import" %}</h2>
+      <div class="form-rows">
+        {% if parts %}
+        <label for="csv-what">{% trans "Select template" %}<span class="req">*</span></label>
+        <div class="field">
+          <select id="csv-what" name="what"
+                  hx-get="{{ action }}" hx-trigger="change" hx-target="#tree-modal" hx-swap="innerHTML">
+            {% for value, label in parts %}<option value="{{ value }}"{% if value == what %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        {% endif %}
+        <div class="image-drop wide" :class="{ 'is-over': over }" role="button" tabindex="0"
+             @click="$refs.file.click()" @keydown.enter.prevent="$refs.file.click()"
+             @dragenter.prevent="dragIn($event)" @dragover.prevent
+             @dragleave.prevent="dragOut()" @drop.prevent="dropped($event)">
+          <span class="image-drop-hint">{% include "icons/lucide/upload.html" %}<span x-show="!name">{% trans "Drag a CSV file here or click to choose one from your computer." %}</span><span x-show="name" x-text="name" x-cloak></span></span>
+        </div>
+        {% if blueprints is not None %}
+        <label for="csv-blueprint">{% trans "Template for" %}</label>
+        <div class="field">
+          <select id="csv-blueprint" name="blueprint" data-search
+                  hx-get="{{ action }}" hx-trigger="change" hx-target="#tree-modal" hx-swap="innerHTML">
+            {% for bp in blueprints %}<option value="{{ bp.pk }}"{% if bp == blueprint %} selected{% endif %}>{{ bp.name }}</option>{% endfor %}
+          </select>
+        </div>
+        {% endif %}
+        {% if variants %}
+        <label for="csv-variant">{% trans "Template for" %}</label>
+        <div class="field">
+          <select id="csv-variant" name="variant" hx-include="#csv-what"
+                  hx-get="{{ action }}" hx-trigger="change" hx-target="#tree-modal" hx-swap="innerHTML">
+            {% for value, label in variants %}<option value="{{ value }}"{% if value == variant %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        {% endif %}
+      </div>
+      {% include "inventory/_csv_import_body.html" %}
+    </form>
+  </div>
+</div>

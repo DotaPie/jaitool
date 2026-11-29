@@ -1,0 +1,6 @@
+{% load i18n imaging %}
+{% if image %}
+<img class="thumb" src="{{ image|thumb_url }}" alt="" loading="lazy">
+{% else %}
+<span class="thumb thumb-empty" aria-label="{% trans 'No image' %}">{% include "icons/lucide/image_off.html" %}</span>
+{% endif %}

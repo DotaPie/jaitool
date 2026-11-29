@@ -1,0 +1,10 @@
+{% load i18n %}
+<div class="mode-switch">
+  <button type="button" class="icon-btn wide{% if mode == 'assembly' %} active{% endif %}"
+          :class="{ active: target === 'assembly' }" :aria-pressed="target === 'assembly'"
+          @click="target = 'assembly'"{% if lock %} :disabled="{{ lock }}"{% endif %}>{% trans "Assembly" %}</button>
+  <button type="button" class="icon-btn wide{% if mode == 'item' %} active{% endif %}"
+          :class="{ active: target === 'item' }" :aria-pressed="target === 'item'"
+          @click="target = 'item'"{% if lock %} :disabled="{{ lock }}"{% endif %}>{% trans "Individual item" %}</button>
+</div>
+<input type="hidden" name="target_mode" value="{{ mode }}" :value="target"{% if lock %} :disabled="{{ lock }}"{% endif %}>

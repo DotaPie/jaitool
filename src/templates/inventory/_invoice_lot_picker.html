@@ -1,0 +1,48 @@
+{% load i18n formatting %}
+{% with page_obj=lot_page page_param="lotpage" size_param="lotsize" hx_target="#lot-region" hx_base=lines_url extra_qs="frag=lots" size_extra="frag=lots" search_param="lotq" search_value=lotq search_extra="frag=lots" sort=lot_sort %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+  <div class="toolbar-actions">
+    {% trans "Add items on phone" as phone_label %}{% include "inventory/_phone_qr.html" with label=phone_label %}
+  </div>
+</div>
+<div class="table-scroll">
+<table class="table">
+  <thead>
+    <tr>
+      {% include "inventory/_thead.html" with columns=lot_columns sort=lot_sort %}<th class="col-actions"></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for it in lot_page %}
+    <tr class="row-link" data-href="{% url 'inventory:item_preview' it.id %}">
+      <td class="col-id muted">#{{ it.id }}</td>
+      <td class="col-thumb">{% include "inventory/_thumb.html" with image=it.image %}</td>
+      <td>{{ it.display_name }}</td>
+      <td class="muted"><a class="ref-link" href="{% url 'inventory:item_blueprint_preview' it.blueprint.id %}" data-no-row>{{ it.blueprint.name }}</a></td>
+      <td class="muted">{% if it.blueprint.category %}<a class="ref-link" href="{% url 'inventory:category_preview' it.blueprint.category.id %}" data-no-row>{{ it.blueprint.category.name }}</a>{% endif %}</td>
+      <td class="muted">{% if it.base_price is not None %}{{ it.base_price|money }}{% endif %}</td>
+      <td class="muted">{{ it.total|qty }} {{ it.blueprint.unit }}</td>
+      <td class="muted">{{ it.stock|qty }} {{ it.blueprint.unit }}</td>
+      <td class="muted">{{ it.invoiced|qty }} {{ it.blueprint.unit }}</td>
+      <td class="col-actions">
+        <form method="post" action="{{ add_url }}" class="add-form" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="kind" value="lot">
+          <input type="hidden" name="lot" value="{{ it.id }}">
+          <input type="number" name="qty" min="0" step="any" class="amount-input" inputmode="decimal"
+                 placeholder="{% trans 'Amount' %}" aria-label="{% trans 'Quantity' %}" data-no-row>
+          {% if can.edit %}<button type="submit" class="icon-btn" aria-label="{% trans 'Add' %}" data-no-row>{% include "icons/lucide/item_plus.html" %}</button>
+          {% else %}{% include "inventory/_off_btn.html" with cls="icon-btn" icon="icons/lucide/item_plus.html" aria=_("Add") only %}{% endif %}
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    {% if not lot_page.paginator.count %}
+      {% include "inventory/_empty_row.html" %}
+    {% endif %}
+  </tbody>
+</table>
+</div>
+{% include "inventory/_pager.html" %}
+{% endwith %}

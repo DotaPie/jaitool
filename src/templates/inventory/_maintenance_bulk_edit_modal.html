@@ -1,0 +1,98 @@
+{% load i18n %}
+{% trans "Change this field on every selected row" as pick_hint %}
+<div class="modal-overlay" data-dismiss>
+  <div class="modal-card modal-form">
+    <h2>{{ heading }}</h2>
+    <form method="post" action="{{ action }}" novalidate x-data="maintenanceBulkEdit({{ all_users|length }})">
+      {% csrf_token %}
+      {% for token in tokens %}<input type="hidden" name="sel" value="{{ token }}">{% endfor %}
+      <div class="bulk-body">
+        <div class="form-rows">
+
+          {% if single %}
+          <label class="bulk-pick">
+            <input type="checkbox" name="apply_name" @change="pick.name = $event.target.checked" aria-label="{{ pick_hint }}">
+            <span>{% trans "Name" %}</span>
+            <span class="label-ico">{% include "icons/lucide/unique.html" %}</span>
+          </label>
+          <div class="field"><input type="text" name="name" maxlength="200" :disabled="!pick.name"></div>
+          {% endif %}
+
+          <label class="bulk-pick">
+            <input type="checkbox" name="apply_target" @change="pick.target = $event.target.checked" aria-label="{{ pick_hint }}">
+            <span>{% trans "Serviced" %}<span class="req">*</span></span>
+          </label>
+          <div class="field">
+            {% include "inventory/_serviced_switch.html" with mode="assembly" lock="!pick.target" %}
+            <div x-show="target === 'assembly'" x-cloak>
+              <select name="serviced_assembly" data-search :disabled="!pick.target"
+                      :class="{ 'is-unset': !cfValue.serviced_assembly }" @change="cfValue.serviced_assembly = $event.target.value">
+                <option value="" disabled selected>{% trans "- Choose an assembly -" %}</option>
+                {% for a in assemblies %}<option value="{{ a.pk }}">{{ a }}</option>{% endfor %}
+              </select>
+            </div>
+            <div x-show="target === 'item'" x-cloak>
+              <select name="serviced_item" data-search :disabled="!pick.target"
+                      :class="{ 'is-unset': !cfValue.serviced_item }" @change="cfValue.serviced_item = $event.target.value">
+                <option value="" disabled selected>{% trans "- Choose an item -" %}</option>
+                {% for it in items %}<option value="{{ it.pk }}">{{ it }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <label class="bulk-pick">
+            <input type="checkbox" name="apply_status" @change="pick.status = $event.target.checked" aria-label="{{ pick_hint }}">
+            <span>{% trans "Status" %}<span class="req">*</span></span>
+          </label>
+          <div class="field">
+            <select name="status" :disabled="!pick.status"
+                    :class="{ 'is-unset': !cfValue.status }" @change="cfValue.status = $event.target.value">
+              <option value="" disabled selected>{% trans "- Choose a status -" %}</option>
+              {% for value, label in statuses %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+
+          <label class="bulk-pick">
+            <input type="checkbox" name="apply_completed_on" @change="pick.completed_on = $event.target.checked" aria-label="{{ pick_hint }}">
+            <span>{% trans "Completed on" %}<span class="req">*</span></span>
+          </label>
+          <div class="field"><input type="text" name="completed_on" data-date :disabled="!pick.completed_on"></div>
+
+          <label class="bulk-pick">
+            <input type="checkbox" name="apply_maintainer" @change="pick.maintainer = $event.target.checked" aria-label="{{ pick_hint }}">
+            <span>{% trans "Maintainer" %}<span class="req">*</span></span>
+          </label>
+          <div class="field">
+            {% include "inventory/_maintainer_switch.html" with mode="users" lock="!pick.maintainer" %}
+            {% include "inventory/_user_rows.html" with lock="!pick.maintainer" %}
+            <div x-show="maintainer === 'partner'" x-cloak>
+              <select name="maintainer_partner" data-search :disabled="!pick.maintainer"
+                      :class="{ 'is-unset': !cfValue.maintainer_partner }" @change="cfValue.maintainer_partner = $event.target.value">
+                <option value="" disabled selected>{% trans "- Choose a partner -" %}</option>
+                {% for p in partners %}<option value="{{ p.pk }}">{{ p.name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div x-show="maintainer === 'other'" x-cloak>
+              <input type="text" name="maintainer_other" maxlength="200" :disabled="!pick.maintainer">
+            </div>
+          </div>
+
+          <label class="bulk-pick">
+            <input type="checkbox" name="apply_note" @change="pick.note = $event.target.checked" aria-label="{{ pick_hint }}">
+            <span>{% trans "Note" %}</span>
+          </label>
+          <div class="field"><textarea name="note" rows="3" :disabled="!pick.note"></textarea></div>
+
+          {% include "inventory/_bulk_cf_rows.html" %}
+
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-dismiss>{% trans "Cancel" %}</button>
+        <button type="submit" class="btn primary" :class="{ 'is-off': !anyPicked }"
+                :aria-disabled="!anyPicked"
+                @click="refuseEmpty($event)">{% trans "Apply" %}</button>
+      </div>
+    </form>
+  </div>
+</div>

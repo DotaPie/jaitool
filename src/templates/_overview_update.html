@@ -1,0 +1,3 @@
+{% if card %}{% include "_overview_card.html" with g=card only %}
+{% if clear %}<div id="{% if card.tone == 'info' %}ov-clear-ongoing{% else %}ov-clear-attention{% endif %}" hx-swap-oob="delete"></div>{% endif %}
+{% if card.tone == 'info' %}{% include "_overview_tab_label.html" with tab="ongoing" count=count oob=True only %}{% else %}{% include "_overview_tab_label.html" with tab="attention" count=count oob=True only %}{% endif %}{% endif %}

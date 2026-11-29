@@ -1,0 +1,46 @@
+# Postgres + the Django app, started by the image's own entrypoint.sh and gunicorn, in dev and prod alike.
+# The dev-only differences are the `DEV_` switches in `.env`.
+# Usage:  docker compose up -d --build
+# App:    http://localhost:8000   (the setup wizard on first run)
+
+services:
+  db:
+    # Bumping this major means bumping `PG_MAJOR` in the Dockerfile with it: pg_dump and pg_restore
+    # refuse to work across a major-version gap. It also means the pgdata volume needs a `down -v`.
+    image: postgres:16
+    # Security: the app connects as jaitool, never this superuser, or a restored dump could run shell commands.
+    # db-init/ makes jaitool with DATABASE_PASSWORD from .env, and runs only on an empty volume.
+    # The superuser password is only for that first start: db-init removes it, leaving the local socket.
+    environment:
+      POSTGRES_DB: jaitool
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db-init:/docker-entrypoint-initdb.d:ro
+
+  # The db service above, unless .env sets DATABASE_URL to a Postgres elsewhere.
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgres://jaitool:${DATABASE_PASSWORD:-}@db:5432/jaitool}
+    depends_on: [db]
+    volumes:
+      - ./src:/app/src                          # the code on disk; Python changes need `restart web`
+      - ./storage/media:/app/storage/media      # uploads
+      - ./storage/backups:/app/storage/backups  # dumps
+      - ./certs:/app/certs:ro                   # fullchain.pem + privkey.pem, for HTTPS_ENABLED
+    ports:
+      - "8000:8000"                   # it speaks https when HTTPS_ENABLED is true
+    restart: unless-stopped
+    # Docker keeps logs forever by default: rotated at 10 MB, 20 files, 200 MB at most.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "20"
+
+volumes:
+  pgdata:

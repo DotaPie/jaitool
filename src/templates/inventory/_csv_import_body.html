@@ -1,0 +1,40 @@
+{% load i18n %}
+<div id="csv-import-body" x-init="armed = {{ warning|yesno:'true,false' }}">
+  <div class="bulk-body flush">
+    {% if errors %}
+    <div class="notice-danger">
+      <ul>
+        {% for row, col, msg in errors %}
+        <li>{% if row %}<strong>{% blocktrans %}Row {{ row }}{% endblocktrans %}{% if col %}, {{ col }}{% endif %}:</strong> {% endif %}{{ msg }}</li>
+        {% endfor %}
+      </ul>
+      {% if more %}<p class="small">{% blocktrans count n=more %}And {{ n }} more problem.{% plural %}And {{ n }} more problems.{% endblocktrans %}</p>{% endif %}
+    </div>
+    {% endif %}
+    <table class="table import-guide">
+      <thead>
+        <tr><th>{% trans "CSV column" %}</th><th>{% trans "Note" %}</th></tr>
+      </thead>
+      <tbody>
+        {% for c in columns %}
+        <tr>
+          <td>{{ c.name }}{% if c.required %}<span class="req">*</span>{% endif %}{% if c.unique %}<span class="label-ico">{% include "icons/lucide/unique.html" %}</span>{% endif %}</td>
+          <td class="col-hint">{{ c.hint }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="modal-actions">
+    <button type="button" class="btn" data-dismiss>{% trans "Cancel" %}</button>
+    <a class="btn" href="{{ template_url }}">{% include "icons/lucide/download.html" %}{% trans "Download template" %}</a>
+    <button type="submit" class="btn primary" :disabled="!name || busy || armed">{% include "icons/lucide/upload.html" %}{% trans "Import" %}</button>
+  </div>
+  {% if warning %}
+  <div x-show="armed">
+    {% include "_slide_confirm.html" with seed="csv-import" warning=warning shown=True %}
+    <input type="hidden" name="confirm" value="1" :disabled="!armed">
+  </div>
+  {% endif %}
+</div>
+{% include "_toasts_oob.html" %}

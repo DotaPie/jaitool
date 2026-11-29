@@ -1,0 +1,6 @@
+{% load i18n %}
+{% if csv_import_off %}
+<span class="btn is-off" aria-disabled="true">{% include "icons/lucide/upload.html" %}{% trans "Import" %}</span>
+{% elif csv_import_url %}
+<button type="button" class="btn" hx-get="{{ csv_import_url }}" hx-target="#tree-modal" hx-swap="innerHTML">{% include "icons/lucide/upload.html" %}{% trans "Import" %}</button>
+{% endif %}
