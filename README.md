@@ -1,21 +1,16 @@
-## Phone pages over https (dev)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="logo/jai-tool-logo-on-dark.svg">
+    <img src="logo/jai-tool-logo-on-light.svg" alt="JAI Tool" width="420">
+  </picture>
+</p>
 
-The camera scanner on the phone pages (`/m/`) needs https. A Cloudflare quick tunnel gives the local
-stack a temporary https address, with no account and no domain.
+<p align="center">Just Another Inventory Tool (JAI Tool) is a simple, self-hosted app for small teams.
+Plenty of features without the complexity of ERP software.</p>
 
-1. Install `cloudflared` once, then open a new PowerShell so it is on PATH:
-   ```powershell
-   winget install --id Cloudflare.cloudflared
-   ```
-2. Start the stack (`docker compose up`) and check that http://localhost:8000 opens.
-3. Start the tunnel:
-   ```powershell
-   cloudflared tunnel --url http://localhost:8000
-   ```
-   It prints an address like `https://<random>.trycloudflare.com`.
-4. On the phone, open `https://<random>.trycloudflare.com/m/` and sign in.
-5. `Ctrl+C` stops the tunnel. The address changes on every run.
+> TODO README.md
 
-- `.env` can keep `PUBLIC_BASE_URL=http://localhost:8000`: the scanner reads only a label's path, so
-  labels printed locally still scan.
-- Anyone with the address can reach the app while the tunnel runs, so stop it when done.
+## License
+
+[Elastic License 2.0](LICENSE): you may use, modify and self-host JAI Tool, but not offer it to others as a hosted
+or managed service.
