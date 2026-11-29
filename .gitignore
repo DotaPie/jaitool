@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Django
+*.log
+/staticfiles/
+/storage/*/*
+!/storage/*/.gitkeep
+/certs/*
+!/certs/.gitkeep
+db.sqlite3
+
+# Environment / secrets
+.env
+.env.*
+!.env.example.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/settings.local.json
+*.swp
