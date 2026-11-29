@@ -1,0 +1,25 @@
+{% load static i18n %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}" data-theme="{% if user.is_authenticated %}{{ user.theme }}{% else %}porcelain{% endif %}" data-corners="{% if user.is_authenticated %}{{ user.corners }}{% else %}round{% endif %}" data-thumbnail-corners="{% if user.is_authenticated %}{{ user.effective_thumbnail_corners }}{% else %}round{% endif %}" data-row-height="{% if user.is_authenticated %}{{ user.row_height }}{% else %}compact{% endif %}"{% if user.is_authenticated %} data-theme-server{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>JAI Tool</title>
+  <link rel="manifest" href="{% static 'manifest.json' %}">
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'img/app-192.png' %}">
+  <script src="{% static 'js/theme.js' %}"></script>
+  <style>html{visibility:hidden}</style>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script defer src="{% static 'js/htmx.min.js' %}"></script>
+  {% block scripts %}{% endblock %}
+  <script defer src="{% static 'js/app.js' %}"></script>
+  <script defer src="{% static 'js/alpine-csp.min.js' %}"></script>
+</head>
+<body class="phone" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <header class="phone-bar">{% block bar %}{% endblock %}</header>
+  <main class="phone-main">{% block content %}{% endblock %}</main>
+  {% include "_toasts.html" %}
+</body>
+</html>

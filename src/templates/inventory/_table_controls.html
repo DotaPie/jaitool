@@ -1,0 +1,46 @@
+{% load i18n %}
+{% with tgt=hx_target|default:"#table-region" base=hx_base|default:request.path pp=page_param|default:"page" sq=search_param|default:"q" %}
+{% with sortp=sort.param|default:"sort" sfseed=seed_id|default:"status-initial" %}
+{% with row_state="[name="|add:sortp|add:"],.sf-"|add:sfseed|add:" .filter-input" %}
+<div class="table-controls" data-region="{{ tgt }}" data-reload="{{ base }}{% if size_extra %}?{{ size_extra }}{% endif %}"
+     data-keep="[name='{{ sq }}'],{{ row_state }}"{% if user.sync_columns %} data-sync-cols="1"{% endif %}>
+  {% if sort %}<input type="hidden" name="{{ sortp }}" value="{{ sort.value }}">{% endif %}
+  {% if search_param %}
+  {% trans "Search rows..." as sph %}
+  <input type="search" class="table-filter" id="tsearch-{{ sq }}" hx-preserve="true"
+         name="{{ sq }}" value="{{ search_value }}" autocomplete="off"
+         hx-get="{{ base }}{% if search_extra %}?{{ search_extra }}{% endif %}"
+         hx-trigger="keyup changed delay:300ms, search"
+         hx-target="{{ tgt }}" hx-swap="innerHTML"
+         hx-include="[name='cols'],{{ row_state }}{% if status_options or cf_filters %},[name='{{ sf_param|default:"states" }}']{% endif %}{% if search_include %},{{ search_include }}{% endif %}"
+         placeholder="{{ sph }}" aria-label="{{ sph }}">
+  {% endif %}
+
+  {% if cf_vocab %}{{ cf_vocab|json_script:"cf-vocab" }}{% endif %}
+  {% with bpi="[name='"|add:sq|add:"'],[name='states'],[name='cols'],"|add:row_state %}
+
+  {% if status_options or cf_filters or cf_vocab or dates %}
+    {% firstof sf_target hx_target as sft %}
+    {% with sfi=sf_include|default:"[name=q]"|add:","|add:row_state %}
+    {% include "inventory/_status_filter.html" with path=base sf_target=sft sf_include=sfi bp_path=base bp_include=bpi %}
+    {% endwith %}
+  {% endif %}
+
+  {% if show_columns %}
+    {% firstof cp_target hx_target as cpt %}
+    {% with cpi=cp_include|default:"[name=q]"|add:","|add:row_state %}
+    {% include "inventory/_column_picker.html" with path=base cp_target=cpt cp_include=cpi bp_path=base bp_include=bpi %}
+    {% endwith %}
+  {% endif %}
+
+  {% include "inventory/_import_button.html" %}
+
+  {% if status_options or cf_filters or cf_vocab or dates or csv_export %}
+    <button type="button" class="btn" data-export-csv
+            data-url="{{ base }}?export={{ pp }}&{{ pp }}={{ page_obj.number }}{% if extra_qs %}&{{ extra_qs }}{% endif %}"
+            data-include="{{ bpi }}">
+      <span class="btn-badge">{% include "icons/lucide/download.html" %}</span>{% trans "Export filtered rows" %}</button>
+  {% endif %}
+  {% endwith %}
+</div>
+{% endwith %}{% endwith %}{% endwith %}

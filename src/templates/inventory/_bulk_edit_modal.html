@@ -1,0 +1,150 @@
+{% load i18n %}
+{% trans "Change this field on every selected row" as pick_hint %}
+<div class="modal-overlay" data-dismiss>
+  <div class="modal-card modal-form">
+    <h2>{{ heading }}</h2>
+    <form method="post" action="{{ action }}" enctype="multipart/form-data" novalidate
+          x-data="bulkEdit()">
+      {% csrf_token %}
+      {% for token in tokens %}<input type="hidden" name="sel" value="{{ token }}">{% endfor %}
+      <div class="bulk-body">
+        <div class="form-rows">
+
+          {% if single %}
+          <label class="bulk-pick">
+            <input type="checkbox" name="apply_name"
+                   @change="pick.name = $event.target.checked"
+                   aria-label="{{ pick_hint }}">
+            <span>{% trans "Name" %}</span>
+            <span class="label-ico">{% include "icons/lucide/unique.html" %}</span>
+          </label>
+          <div class="field">
+            <input type="text" name="name" maxlength="200" :disabled="!pick.name">
+          </div>
+          {% endif %}
+
+          {% for name, label in bool_fields %}
+          <div class="contents">
+            <label class="bulk-pick">
+              <input type="checkbox" name="apply_{{ name }}"
+                     @change="pick.{{ name }} = $event.target.checked"
+                     aria-label="{{ pick_hint }}">
+              <span>{{ label }}</span>
+            </label>
+            <div class="field">
+              <input type="checkbox" name="{{ name }}" :disabled="!pick.{{ name }}">
+            </div>
+          </div>
+          {% endfor %}
+
+          {% if statuses %}
+          <label class="bulk-pick">
+            <input type="checkbox" name="apply_status"
+                   @change="pick.status = $event.target.checked"
+                   aria-label="{{ pick_hint }}">
+            <span>{% trans "Status" %}<span class="req">*</span></span>
+          </label>
+          <div class="field">
+            <select name="status" :disabled="!pick.status"
+                    :class="{ 'is-unset': !cfValue.status }" @change="cfValue.status = $event.target.value">
+              <option value="" disabled selected>{% trans "- Choose a status -" %}</option>
+              {% for value, label in statuses %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          {% endif %}
+
+          {% if not member_lock %}
+          <label class="bulk-pick">
+            <input type="checkbox" name="apply_customer"
+                   @change="pick.customer = $event.target.checked"
+                   aria-label="{{ pick_hint }}">
+            <span>{% trans "Customer" %}</span>
+          </label>
+          <div class="field">
+            <select name="customer" data-search :disabled="!pick.customer">
+              <option value="">-</option>
+              {% for c in customers %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+            </select>
+          </div>
+          {% endif %}
+
+          {% if manufacturers is not None %}
+          <label class="bulk-pick">
+            <input type="checkbox" name="apply_manufacturer"
+                   @change="pick.manufacturer = $event.target.checked"
+                   aria-label="{{ pick_hint }}">
+            <span>{% trans "Manufacturer" %}</span>
+          </label>
+          <div class="field">
+            <select name="manufacturer" data-search :disabled="!pick.manufacturer">
+              <option value="">-</option>
+              {% for m in manufacturers %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}
+            </select>
+          </div>
+          {% endif %}
+
+          {% if not member_lock %}
+          <label class="bulk-pick">
+            <input type="checkbox" name="apply_placement"
+                   @change="pick.placement = $event.target.checked"
+                   aria-label="{{ pick_hint }}">
+            <span>{% trans "Assigned to" %}<span class="req">*</span></span>
+          </label>
+          <div class="field">
+            {% if not lot %}
+            <div class="mode-switch">
+              <label class="icon-btn wide"><input type="radio" class="visually-hidden" name="assign_mode" value="location" x-model="targetType" :disabled="!pick.placement">{% trans "Location" %}</label>
+              <label class="icon-btn wide"><input type="radio" class="visually-hidden" name="assign_mode" value="user" x-model="targetType" :disabled="!pick.placement">{% trans "User" %}</label>
+            </div>
+            {% endif %}
+            <div x-show="targetType === 'location'" x-cloak>
+              <select name="assigned_location" data-search :disabled="!pick.placement || targetType !== 'location'"
+                      :class="{ 'is-unset': !locationId }"
+                      @change="locationId = $event.target.value">
+                <option value="" disabled selected>{% trans "- Choose a location -" %}</option>
+                {% for loc in locations %}<option value="{{ loc.id }}" data-icons="{{ loc.select_icons }}">{{ loc.name }}</option>{% endfor %}
+              </select>
+            </div>
+            {% if not lot %}
+            <div x-show="targetType === 'user'" x-cloak>
+              <select name="assigned_user" data-search :disabled="!pick.placement || targetType !== 'user'"
+                      :class="{ 'is-unset': !userId }"
+                      @change="userId = $event.target.value">
+                <option value="" disabled selected>{% trans "- Choose a user -" %}</option>
+                {% for u in users %}<option value="{{ u.id }}">{{ u.email }}</option>{% endfor %}
+              </select>
+            </div>
+            {% endif %}
+          </div>
+          {% endif %}
+
+          <label class="bulk-pick">
+            <input type="checkbox" name="apply_note"
+                   @change="pick.note = $event.target.checked"
+                   aria-label="{{ pick_hint }}">
+            <span>{% trans "Note" %}</span>
+          </label>
+          <div class="field">
+            <textarea name="note" rows="3" :disabled="!pick.note"></textarea>
+          </div>
+
+          {% include "inventory/_bulk_cf_rows.html" %}
+
+          {% if cf_mixed %}
+          <label>{% trans "Custom fields" %}</label>
+          <div class="field">
+            <span class="bulk-note">{% trans "Custom fields can be changed when every selected row uses the same blueprint." %}</span>
+          </div>
+          {% endif %}
+
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-dismiss>{% trans "Cancel" %}</button>
+        <button type="submit" class="btn primary" :class="{ 'is-off': !anyPicked }"
+                :aria-disabled="!anyPicked"
+                @click="refuseEmpty($event)">{% trans "Apply" %}</button>
+      </div>
+    </form>
+  </div>
+</div>

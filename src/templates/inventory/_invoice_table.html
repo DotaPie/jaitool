@@ -1,0 +1,66 @@
+{% load i18n formatting %}
+{% include "inventory/_info_bar.html" %}
+{% with search_param="q" search_value=q sf_include="[name=q],[name=cols]" cp_include="[name=q],[name=states]" %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+  <div class="toolbar-actions">
+    <div class="tool-group">
+      <button type="button" class="btn" @click="openBulkDownload('{{ bulk_zip_url }}')">{% include "icons/lucide/download.html" %}{% trans "Download multiple" %}</button>
+      {% if can.edit %}<button type="button" class="btn" @click="openBulkEdit('{{ bulk_edit_url }}')">{% include "icons/lucide/pencil.html" %}{% trans "Edit multiple" %}</button>
+      {% else %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/pencil.html" label=_("Edit multiple") %}{% endif %}
+      {% if can.delete %}<button type="button" class="btn danger-icon" @click="openBulkDelete()">{% include "icons/lucide/trash.html" %}{% trans "Delete multiple" %}</button>
+      {% else %}{% include "inventory/_off_btn.html" with cls="btn danger-icon" icon="icons/lucide/trash.html" label=_("Delete multiple") %}{% endif %}
+      <a class="btn" href="{% url 'inventory:field_schema' 'invoice' %}">{% include "icons/lucide/fields.html" %}{% trans "Edit custom fields" %}</a>
+    </div>
+    <div class="tool-group">
+      {% include "inventory/_thumbnail_button.html" %}
+      {% if can.edit %}<a class="btn primary" href="{% url 'inventory:invoice_create' %}">{% include "icons/lucide/plus.html" %}{% trans "New invoice" %}</a>
+      {% else %}{% include "inventory/_off_btn.html" with cls="btn primary" icon="icons/lucide/plus.html" label=_("New invoice") %}{% endif %}
+    </div>
+  </div>
+</div>
+<div class="table-scroll">
+<table class="table">
+  <thead>
+    <tr>
+      {% include "inventory/_sel_all.html" %}
+      {% include "inventory/_thead.html" %}<th class="col-actions"></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for i in page_obj %}
+    {% url 'inventory:invoice_delete' i.id as delete_url %}
+    {% url 'inventory:invoice_create' as invoice_create_url %}
+    {% url 'inventory:invoice_download' i.id as download_url %}
+    {% url 'inventory:invoice_lines' i.id as items_url %}
+    <tr class="row-link" data-href="{% url 'inventory:invoice_preview' i.id %}">
+      <td class="col-sel" data-no-row><input class="sel-box" type="checkbox" value="invoice:{{ i.id }}" data-name="{{ i.display_name }}" @change="syncHead()"></td>
+      {% if 'id' in shown %}<td class="col-id muted">#{{ i.id }}</td>{% endif %}
+      {% if 'thumb' in shown %}<td class="col-thumb">{% include "inventory/_thumb.html" with image=i.image %}</td>{% endif %}
+      {% if 'name' in shown %}<td class="col-name">
+        {% if not i.has_file %}<span class="assign-ico">{% include "icons/lucide/nofile.html" %}</span>{% endif %}
+        {{ i.display_name }}
+      </td>{% endif %}
+      {% if 'supplier' in shown %}<td class="muted"><a class="ref-link" href="{% url 'inventory:partner_preview' i.supplier.id %}" data-no-row>{{ i.supplier.name }}</a></td>{% endif %}
+      {% if 'lines' in shown %}<td class="col-num muted">{{ i.line_count }}</td>{% endif %}
+      {% if 'total' in shown %}<td class="col-num muted">{{ i.sort_total|money }}</td>{% endif %}
+      {% if 'date' in shown %}<td class="col-date muted">{{ i.date|day }}</td>{% endif %}
+      {% include "inventory/_created_cells.html" with row=i %}
+      {% if 'payment' in shown %}<td class="col-status"><span class="state-pill state-{{ i.payment }}">{{ i.get_payment_display }}</span></td>{% endif %}
+      {% if 'delivery' in shown %}<td class="col-status"><span class="state-pill state-{{ i.delivery }}">{{ i.get_delivery_display }}</span></td>{% endif %}
+      {% include "inventory/_cf_cells.html" with cells=i.cf_cells %}
+      {% if i.has_file %}
+      {% include "inventory/_row_actions.html" with items_url=items_url download_url=download_url delete_url=delete_url del_name=i.display_name copy_create_url=invoice_create_url copy_id=i.id %}
+      {% else %}
+      {% include "inventory/_row_actions.html" with items_url=items_url download_off=True delete_url=delete_url del_name=i.display_name copy_create_url=invoice_create_url copy_id=i.id %}
+      {% endif %}
+    </tr>
+    {% endfor %}
+    {% if not page_obj.paginator.count %}
+      {% include "inventory/_empty_row.html" %}
+    {% endif %}
+  </tbody>
+</table>
+</div>
+{% include "inventory/_pager.html" %}
+{% endwith %}

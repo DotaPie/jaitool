@@ -1,0 +1,37 @@
+{% load i18n formatting people %}
+{% trans "Loading..." as loading_text %}
+{% with search_param="q" search_value=q hx_target="#history-region" hx_base=history_url seed_id="history-status" sf_include="[name=q],[name=cols]" cp_include="[name=q],[name=states]" %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+</div>
+<div class="table-scroll">
+<table class="table">
+  <thead>
+    <tr>
+      {% include "inventory/_thead.html" %}
+      <th class="col-fill"></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in page_obj %}
+    <tr>
+      {% if 'when' in shown %}<td class="muted col-ts">{{ r.created_at|stamp }}</td>{% endif %}
+      {% if 'subject' in shown %}
+      <td class="muted col-subject">{% with icon="icons/lucide/"|add:r.icon|add:".html" %}{% if r.entity_url %}<a class="ref-link" href="{{ r.entity_url }}"><span class="history-ico">{% include icon %}</span>{{ r.entity_label }}</a>{% else %}<span class="history-ico">{% include icon %}</span>{{ r.entity_label }}{% endif %}{% endwith %}</td>
+      {% endif %}
+      {% if 'action' in shown %}<td class="col-action"><span class="history-ico" aria-hidden="true">{% with vicon="icons/lucide/"|add:r.verb_icon|add:".html" %}{% include vicon %}{% endwith %}</span>{{ r.get_verb_display|capfirst }}</td>{% endif %}
+      {% if 'description' in shown %}<td>{{ r.description }}</td>{% endif %}
+      {% if 'actor' in shown %}<td class="muted">{% user_link r.actor_email %}</td>{% endif %}
+      <td class="col-fill"></td>
+    </tr>
+    {% endfor %}
+    {% if loading %}
+      {% include "inventory/_empty_row.html" with message=loading_text %}
+    {% elif not page_obj.paginator.count %}
+      {% include "inventory/_empty_row.html" %}
+    {% endif %}
+  </tbody>
+</table>
+</div>
+{% if not loading %}{% include "inventory/_pager.html" %}{% endif %}
+{% endwith %}

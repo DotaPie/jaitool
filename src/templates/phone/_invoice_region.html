@@ -1,0 +1,46 @@
+{% load i18n formatting %}
+{% trans "Remove from invoice" as remove_label %}
+{% trans "Remove {name}?" as remove_ask %}
+{% trans "Remove" as remove_go %}
+{% if ask %}
+<section class="chart-card" data-ask>
+  <h2>{% blocktrans with name=ask.item.display_name room=ask.room|qty %}{{ name }} - total {{ room }}{% endblocktrans %}</h2>
+  <form class="phone-scan" hx-post="{{ scan_url }}" hx-target="#phone-region" hx-swap="innerHTML">
+    <input type="hidden" name="item" value="{{ ask.item.pk }}">
+    <input type="number" name="amount" min="0" step="any" inputmode="decimal" class="amount-input"
+           aria-label="{% trans 'Amount' %}">
+    <span class="muted">{{ ask.item.blueprint.unit }}</span>
+    <button type="submit" class="btn primary">{% trans "Add" %}</button>
+    <button type="button" class="btn" hx-get="{{ page_url }}" hx-target="#phone-region"
+            hx-swap="innerHTML">{% trans "Cancel" %}</button>
+  </form>
+</section>
+{% endif %}
+{% include "inventory/_info_bar.html" with bar=total_bar %}
+<section class="chart-card">
+  <h2>{% blocktrans with n=lines|length %}Items {{ n }}{% endblocktrans %}</h2>
+  <div class="entity-list">
+    {% for l in lines %}
+    <div class="entity-row state-{{ l.state }}">
+      <span class="entity-ico">{% include l.icon %}</span>
+      <span class="phone-row-text">
+        <span class="entity-name">{{ l.name }}</span>
+        {% if l.qty is not None %}<span class="entity-name muted small">{{ l.qty|qty }}{% if l.unit %} {{ l.unit }}{% endif %}</span>{% endif %}
+      </span>
+      <span class="entity-total">
+        {% if l.calculated or scan_off %}{{ l.price|money|default:"-" }}
+        {% else %}<span class="cell-form"><input type="number" name="unit_price" min="0" step="{% money_step %}" inputmode="decimal"
+               class="amount-input" data-price value="{{ l.price|plain_money }}" hx-post="{{ price_url }}"
+               hx-vals='{"line": "{{ l.pk }}"}' hx-trigger="change" hx-target="#phone-region" hx-swap="innerHTML"
+               aria-label="{% trans 'Unit price' %}"></span>{% endif %}
+        {% if not scan_off %}<button type="button" class="icon-btn" data-row-delete data-url="{% url 'phone_invoice_remove' obj.pk l.pk %}"
+                data-question="{{ remove_ask }}" data-name="{{ l.name }}" data-go="{{ remove_go }}" data-go-class="primary"
+                aria-label="{{ remove_label }}">{% include "icons/lucide/close.html" %}</button>{% endif %}
+      </span>
+    </div>
+    {% empty %}
+    <p class="muted">{% trans "No items yet." %}</p>
+    {% endfor %}
+  </div>
+</section>
+{% include "_toasts_oob.html" %}

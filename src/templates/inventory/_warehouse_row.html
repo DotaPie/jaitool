@@ -1,0 +1,7 @@
+{% load i18n %}
+<label for="{{ sel_id }}">{% trans "Warehouse location" %}</label>
+<div class="field">
+  <select id="{{ sel_id }}"{% if sel_name %} name="{{ sel_name }}"{% endif %} data-search>
+    {% for loc in warehouse_locations %}<option value="{{ loc.pk }}" data-icons="{{ loc.select_icons }}"{% if loc.pk == warehouse_default_id %} selected{% endif %}>{{ loc.name }}</option>{% endfor %}
+  </select>
+</div>

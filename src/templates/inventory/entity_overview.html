@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load i18n imaging %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+{% include "inventory/_subpage_head.html" %}
+<div class="edit-layout">
+<div class="edit-main is-wide is-snug is-fit card">
+  <div class="card-top">
+    <div class="form-actions">
+      {% if label_token %}<button type="button" class="btn" hx-get="{% url 'label_print_form' %}?sel={{ label_token }}" hx-target="#tree-modal" hx-swap="innerHTML">{% include "icons/lucide/qr.html" %}{% trans "Generate label" %}</button>{% endif %}
+      {% include "inventory/_op_delete.html" with labelled=1 delete_url=ops.delete_url del_name=ops.del_name del_off=ops.del_off del_modal_url=ops.del_modal_url can=can only %}
+      {% include "inventory/_op_duplicate.html" with labelled=1 copy_create_url=ops.copy_create_url copy_id=ops.copy_id copy_modal_url=ops.copy_modal_url copy_back=ops.copy_back can=can only %}
+    </div>
+  </div>
+  <div class="card-scroll">
+  <div class="form-body">
+    <div class="form-rows form-rows--compact">
+      {% for r in rows %}
+      <label>{{ r.label }}</label>
+      <div class="field">
+        {% if r.states %}
+        <div class="field-text is-lines">{% for s in r.states %}<div><span class="state-icon">{% include s.icon %}</span>{{ s.label }}</div>{% endfor %}</div>
+        {% elif r.pill %}
+        <div class="field-text"><span class="state-pill state-{{ r.pill }}">{{ r.text }}</span></div>
+        {% elif r.lines %}
+        <div class="field-text is-lines">{{ r.text|default:"-" }}</div>
+        {% else %}
+        <div class="field-text">{% if r.url %}<a class="ref-link" href="{{ r.url }}">{% if r.icon and r.text %}<span class="state-icon">{% include r.icon %}</span>{% endif %}{{ r.text }}</a>{% else %}{% if r.icon and r.text %}<span class="state-icon">{% include r.icon %}</span>{% endif %}{{ r.text|default:"-" }}{% endif %}{% if r.via %} {% if r.via.url %}<a class="ref-link" href="{{ r.via.url }}"><span class="state-icon via-ico">{% include "icons/lucide/link.html" %}</span>{{ r.via.text }}</a>{% else %}<span class="state-icon via-ico">{% include "icons/lucide/link.html" %}</span>{{ r.via.text }}{% endif %}{% endif %}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    <div class="form-side">
+      {% if obj.image %}<img class="image-preview" src="{{ obj.image|image_url }}" alt="">
+      {% else %}<div class="image-placeholder">{% include "icons/lucide/image_off.html" %}</div>{% endif %}
+    </div>
+  </div>
+  </div>
+</div>
+</div>
+{% if ops.delete_url %}{% include "inventory/_row_delete_modal.html" %}{% endif %}
+<div id="tree-modal"></div>
+{% endblock %}

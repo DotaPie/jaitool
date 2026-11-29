@@ -1,0 +1,66 @@
+{% load i18n formatting people %}
+{% with search_param="q" search_value=q hx_target="#files-region" hx_base=files_url csv_export=1 %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+  <div class="toolbar-actions">
+    <button type="button" class="btn" @click="openBulkDownload('{{ zip_url }}')">
+      {% include "icons/lucide/download.html" %}<span>{% trans "Download multiple" %}</span>
+    </button>
+    {% if can.edit %}
+    <button type="button" class="btn danger-icon" @click="openBulkDelete()">
+      {% include "icons/lucide/trash.html" %}<span>{% trans "Delete multiple" %}</span>
+    </button>
+    {% else %}
+    {% include "inventory/_off_btn.html" with cls="btn danger-icon" icon="icons/lucide/trash.html" label=_("Delete multiple") %}
+    {% endif %}
+  </div>
+</div>
+<div class="table-scroll">
+<table class="table">
+  <thead>
+    <tr>
+      <th class="col-sel"><input type="checkbox" class="sel-all" @change="toggleAll($event.target.checked)"
+                                 aria-label="{% trans 'Select all' %}"></th>
+      {% include "inventory/_thead.html" %}<th class="col-actions"></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for f in page_obj %}
+    <tr>
+      <td class="col-sel"><input type="checkbox" class="sel-box" value="{{ f.pk }}" data-name="{{ f.original_name }}"
+                                 @change="syncHead()" aria-label="{{ f.original_name }}"></td>
+      <td class="muted col-ts">{{ f.created_at|stamp }}</td>
+      <td>
+        <span class="name-cell">
+          <span class="assign-ico" aria-hidden="true">{% with ico="icons/lucide/"|add:f.icon|add:".html" %}{% include ico %}{% endwith %}</span>
+          {{ f.original_name }}
+        </span>
+      </td>
+      <td>{{ f.note }}</td>
+      <td class="col-num">{{ f.size|filesizeformat }}</td>
+      <td class="muted">{% user_link f.created_by %}</td>
+      <td class="col-actions">
+        <div class="actions-cell">
+          <a class="icon-btn" href="{{ f.download_url }}"
+             aria-label="{% trans 'Download' %}">{% include "icons/lucide/download.html" %}</a>
+          {% if can.edit %}
+          <button type="button" class="icon-btn danger" data-name="{{ f.original_name }}"
+                  @click="openRowDelete('{{ f.pk }}', $el.dataset.name)"
+                  aria-label="{% trans 'Delete' %}">{% include "icons/lucide/trash.html" %}</button>
+          {% else %}
+          {% include "inventory/_off_btn.html" with cls="icon-btn danger" icon="icons/lucide/trash.html" aria=_("Delete") only %}
+          {% endif %}
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+    {% if not page_obj.paginator.count %}
+      {% include "inventory/_empty_row.html" %}
+    {% endif %}
+  </tbody>
+</table>
+</div>
+{% include "inventory/_pager.html" %}
+{% endwith %}
+{% if request.htmx %}{% include "_tab_count.html" with count=files_count count_id="tab-count-files" oob=1 only %}{% endif %}
+{% include "_toasts_oob.html" %}

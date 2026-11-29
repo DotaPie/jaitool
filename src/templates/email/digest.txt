@@ -1,0 +1,14 @@
+{% load i18n %}{% autoescape off %}{% blocktrans %}Dear {{ name }},{% endblocktrans %}
+
+{% trans "These need attention in JAI Tool today." %}
+{% for c in cards %}
+{{ c.group }} - {{ c.title }} ({{ c.count }})
+{% for t in c.lines %}  {{ t }}
+{% endfor %}{% for r in c.rows %}  - {{ r.label }}{% if r.state_label %} ({{ r.state_label }}){% endif %}{% if r.value %}: {{ r.value }}{% endif %}
+{% endfor %}{% if c.more %}  {% blocktrans count n=c.more %}... and {{ n }} more{% plural %}... and {{ n }} more{% endblocktrans %}
+{% endif %}{% if c.url %}  {{ c.url }}
+{% endif %}{% endfor %}
+{% trans "Open the Overview:" %} {{ overview }}
+
+{% blocktrans %}Sent by JAI Tool at {{ site }} because {{ why }}{% endblocktrans %} {% trans "You may change it here:" %} {{ settings }}
+{% endautoescape %}

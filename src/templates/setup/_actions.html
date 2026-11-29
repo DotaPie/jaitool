@@ -1,0 +1,8 @@
+{% load i18n %}
+{% trans "Next" as go_on %}
+<div class="setup-actions">
+  {% if links %}<div class="setup-links">{% include "_project_links.html" with cls="side-icon" %}</div>{% endif %}
+  {% if back %}<a class="btn" href="{% url back %}">{% trans "Back" %}</a>{% endif %}
+  <button type="submit" class="btn primary"{% if next_disabled %} disabled{% endif %}>{% if next_label %}{{ next_label }}{% else %}{{ go_on }}{% endif %}</button>
+  {% if test_label %}<button type="submit" name="test" value="1" class="btn btn-start" x-show="mail" x-cloak>{{ test_label }}</button>{% endif %}
+</div>

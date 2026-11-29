@@ -1,0 +1,5 @@
+{% load i18n formatting people %}
+{% if 'created' in shown %}<td class="col-date muted">{{ row.created_at|day }}</td>{% endif %}
+{% if 'created_by' in shown %}<td class="muted">{% user_link row.created_by %}</td>{% endif %}
+{% if 'updated' in shown %}<td class="col-date muted">{{ row.updated_at|day }}</td>{% endif %}
+{% if 'updated_by' in shown %}<td class="muted">{% user_link row.updated_by %}</td>{% endif %}

@@ -1,0 +1,17 @@
+{% load i18n imaging %}
+{% with image=form.image.value %}
+<div class="modal-overlay"
+     x-data="defaultThumbnail('{% if image %}{{ image|thumb_url|escapejs }}{% endif %}', '{% if image %}{{ image|image_url|escapejs }}{% endif %}')"
+     @click.self="cancel()" @keydown.escape.window="cancel()">
+  <form class="modal-card image-modal" method="post" action="{{ action }}" enctype="multipart/form-data" novalidate
+        hx-post="{{ action }}" hx-encoding="multipart/form-data" hx-target="#tree-modal" hx-swap="innerHTML"
+        x-ref="form">
+    {% csrf_token %}
+    <input type="file" name="image" accept="image/*" x-ref="file" @change="onFiles($event.target.files)"
+           class="visually-hidden">
+    <input type="checkbox" name="image-clear" x-ref="clear" class="visually-hidden" tabindex="-1" aria-hidden="true">
+    {% include "inventory/_image_modal.html" %}
+    {% for e in form.image.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+  </form>
+</div>
+{% endwith %}

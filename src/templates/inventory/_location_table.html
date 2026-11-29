@@ -1,0 +1,55 @@
+{% load i18n l10n formatting %}
+{% include "inventory/_info_bar.html" %}
+{% with search_param="q" search_value=q sf_include="[name=q],[name=cols]" cp_include="[name=q],[name=states]" %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+  <div class="toolbar-actions">
+    <div class="tool-group">
+      <a class="btn" href="{% url 'inventory:field_schema' 'location' %}">{% include "icons/lucide/fields.html" %}{% trans "Edit custom fields" %}</a>
+    </div>
+    <div class="tool-group">
+      {% include "inventory/_thumbnail_button.html" %}
+      {% if can.edit %}<a class="btn primary" href="{% url 'inventory:location_create' %}">{% include "icons/lucide/plus.html" %}{% trans "New location" %}</a>
+      {% else %}{% include "inventory/_off_btn.html" with cls="btn primary" icon="icons/lucide/plus.html" label=_("New location") %}{% endif %}
+    </div>
+  </div>
+</div>
+<div class="table-scroll">
+<table class="table">
+  <thead>
+    <tr>
+      {% include "inventory/_thead.html" %}<th class="col-actions"></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for loc in page_obj %}
+    {% url 'inventory:location_create' as location_create_url %}
+    {% url 'inventory:location_delete' loc.id as delete_url %}
+    {% url 'inventory:location_map' loc.id as map_url %}
+    <tr class="row-link" data-href="{% url 'inventory:location_preview' loc.id %}">
+      {% if 'id' in shown %}<td class="col-id muted">#{{ loc.id }}</td>{% endif %}
+      {% if 'thumb' in shown %}<td class="col-thumb">{% include "inventory/_thumb.html" with image=loc.image %}</td>{% endif %}
+      {% if 'name' in shown %}<td><span class="name-cell">{% if loc.id == default_location_id %}<span class="assign-ico">{% include "icons/lucide/star.html" %}</span>{% endif %}{% if loc.warehouse %}<span class="assign-ico">{% include "icons/lucide/warehouse.html" %}</span>{% endif %}{{ loc.name }}</span></td>{% endif %}
+      {% if 'warehouse' in shown %}<td class="col-status" data-csv="{{ loc.warehouse|yesno:'true,false' }}">{% if loc.warehouse %}<span class="state-pill state-warehouse">{% trans "Yes" %}</span>{% else %}<span class="state-pill state-non_warehouse">{% trans "No" %}</span>{% endif %}</td>{% endif %}
+      {% if 'address' in shown %}<td class="muted">{{ loc.address }}</td>{% endif %}
+      {% if 'latitude' in shown %}<td class="col-num muted">{% if loc.latitude != None %}{{ loc.latitude|unlocalize }}{% endif %}</td>{% endif %}
+      {% if 'longitude' in shown %}<td class="col-num muted">{% if loc.longitude != None %}{{ loc.longitude|unlocalize }}{% endif %}</td>{% endif %}
+      {% include "inventory/_created_cells.html" with row=loc %}
+      {% include "inventory/_cf_cells.html" with cells=loc.cf_cells %}
+      {% if loc.id == default_location_id %}
+      {% include "inventory/_row_actions.html" with map_url=map_url del_off=True copy_create_url=location_create_url copy_id=loc.id %}
+      {% elif loc.in_use %}
+      {% include "inventory/_row_actions.html" with map_url=map_url del_off=True copy_create_url=location_create_url copy_id=loc.id %}
+      {% else %}
+      {% include "inventory/_row_actions.html" with map_url=map_url delete_url=delete_url del_name=loc.name copy_create_url=location_create_url copy_id=loc.id %}
+      {% endif %}
+    </tr>
+    {% endfor %}
+    {% if not page_obj.paginator.count %}
+      {% include "inventory/_empty_row.html" %}
+    {% endif %}
+  </tbody>
+</table>
+</div>
+{% include "inventory/_pager.html" %}
+{% endwith %}

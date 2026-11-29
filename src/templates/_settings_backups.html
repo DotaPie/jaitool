@@ -1,0 +1,18 @@
+{% load i18n %}
+{% trans "Schedule" as schedule_label %}
+{% trans "Backup schedule" as backup_heading %}
+<label for="{{ form.backup_auto_enabled.id_for_label }}">{% trans 'Enable automatic backups' %}</label>
+<div class="field">
+  {{ form.backup_auto_enabled }}
+  {% for e in form.backup_auto_enabled.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+</div>
+
+{% include "_schedule_field.html" with prefix="backup" show="auto" label=schedule_label heading=backup_heading state=schedules.backup weekdays=weekdays rep=form.backup_repeat wd=form.backup_weekdays n=form.backup_every_n unit=form.backup_every_unit time=form.backup_time only %}
+
+<div class="contents" x-show="auto" x-cloak>
+  <label for="{{ form.backup_keep.id_for_label }}">{% trans 'Max automatic backups' %}<span class="req">*</span></label>
+  <div class="field">
+    {{ form.backup_keep }}
+    {% for e in form.backup_keep.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+  </div>
+</div>

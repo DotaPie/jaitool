@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+<div class="list-page">
+  <div class="page-head">
+    {% include "_page_title.html" %}
+  </div>
+  {% include "inventory/_entity_tabs.html" %}
+  <div id="table-region">{% include "inventory/_assembly_blueprint_table.html" %}</div>
+  {% include "inventory/_row_delete_modal.html" %}
+  <div id="tree-modal"></div>
+</div>
+{% endblock %}

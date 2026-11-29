@@ -1,0 +1,5 @@
+{% if allowed %}
+<a href="{{ href }}" class="{{ cls }}">{% include icon %}<span>{{ label }}</span></a>
+{% else %}
+<span class="{% if cls %}{{ cls }} {% endif %}is-off" aria-disabled="true">{% include icon %}<span>{{ label }}</span></span>
+{% endif %}

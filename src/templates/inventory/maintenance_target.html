@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+{% include "inventory/_subpage_head.html" %}
+
+<div x-data="tableTools('', '{{ csrf_token }}', '', '', '{% url 'inventory:maintenance_bulk_delete' %}')">
+  <div id="table-region">{% include "inventory/_maintenance_table.html" %}</div>
+  {% include "inventory/_delete_modal.html" with ask_many_key="delete_maintenance" %}
+</div>
+{% include "inventory/_row_delete_modal.html" %}
+<div id="tree-modal"></div>
+{% include "inventory/_table_tools.html" %}
+{% endblock %}

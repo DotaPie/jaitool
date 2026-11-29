@@ -1,0 +1,6 @@
+{% extends "phone/base.html" %}
+
+{% block bar %}
+<h1>{{ section }}</h1>
+{% include "_back_button.html" with fallback=back_url %}
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n formatting %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+<div x-data="assemblyItems('{{ items_view }}')" @pick="view = 'available'">
+<div class="page-head">
+  {% include "_page_title.html" %}
+  {% url head.list_url as back_url %}{% include "_back_button.html" with fallback=back_url %}
+</div>
+{% include "inventory/_entity_tabs.html" %}
+
+<section class="checklist">
+  <div class="toolbar">
+    <h2>{% trans "Required item blueprints" %}</h2>
+  </div>
+  <div id="checklist-region">{% include "inventory/_assembly_checklist_table.html" %}</div>
+
+  <div class="toolbar is-start is-next">
+    <h2>{% trans "Items" %}</h2>
+    <div class="mode-switch" id="items-switch">
+      <button type="button" class="icon-btn wide{% if items_view == 'available' %} active{% endif %}"
+              :class="{ active: view === 'available' }" :aria-pressed="view === 'available'"
+              @click="view = 'available'">{% trans "Available" %}</button>
+      <button type="button" class="icon-btn wide{% if items_view == 'added' %} active{% endif %}"
+              :class="{ active: view === 'added' }" :aria-pressed="view === 'added'"
+              @click="view = 'added'">{% trans "Added" %}</button>
+    </div>
+  </div>
+  <div id="add-results" x-data="{ assignOpen: false, createOpen: false }"
+       x-show="view === 'available'"{% if items_view != 'available' %} x-cloak{% endif %}>{% include "inventory/_assembly_add_results.html" with page_obj=pick_page %}</div>
+  <div id="table-region" x-show="view === 'added'"{% if items_view != 'added' %} x-cloak{% endif %}>{% include "inventory/_assembly_members_table.html" %}</div>
+</section>
+
+</div>
+<div id="tree-modal"></div>
+{% include "inventory/_row_delete_modal.html" %}
+{% endblock %}

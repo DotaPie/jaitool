@@ -1,0 +1,1 @@
+{% load i18n %}{% for cell in cells %}<td class="muted"{% if cell.csv %} data-csv="{{ cell.csv }}"{% endif %}>{% if cell.na %}<span>{% trans "N/A" %}</span>{% else %}{{ cell.text }}{% endif %}</td>{% endfor %}

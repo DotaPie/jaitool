@@ -1,0 +1,13 @@
+{% load i18n %}
+<div class="mode-switch">
+  <button type="button" class="icon-btn wide{% if mode == 'users' %} active{% endif %}"
+          :class="{ active: maintainer === 'users' }" :aria-pressed="maintainer === 'users'"
+          @click="maintainer = 'users'"{% if lock %} :disabled="{{ lock }}"{% endif %}>{% trans "Users" %}</button>
+  <button type="button" class="icon-btn wide{% if mode == 'partner' %} active{% endif %}"
+          :class="{ active: maintainer === 'partner' }" :aria-pressed="maintainer === 'partner'"
+          @click="maintainer = 'partner'"{% if lock %} :disabled="{{ lock }}"{% endif %}>{% trans "Partner" %}</button>
+  <button type="button" class="icon-btn wide{% if mode == 'other' %} active{% endif %}"
+          :class="{ active: maintainer === 'other' }" :aria-pressed="maintainer === 'other'"
+          @click="maintainer = 'other'"{% if lock %} :disabled="{{ lock }}"{% endif %}>{% trans "Other" %}</button>
+</div>
+<input type="hidden" name="maintainer" value="{{ mode }}" :value="maintainer"{% if lock %} :disabled="{{ lock }}"{% endif %}>

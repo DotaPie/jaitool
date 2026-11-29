@@ -1,0 +1,14 @@
+{% extends "setup/base.html" %}
+
+{% block body %}
+{{ schedules|json_script:"schedules-data" }}
+<form method="post" novalidate x-data="{ mail: {{ form.email_enabled.value|yesno:"true,false,false" }} }">
+  {% csrf_token %}
+  <div class="form-rows">
+    {% include "_settings_email.html" %}
+  </div>
+  {% include "setup/_actions.html" %}
+</form>
+{% endblock %}
+
+{% block toasts %}{% include "_toasts.html" %}{% endblock %}

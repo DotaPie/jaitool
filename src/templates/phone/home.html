@@ -1,0 +1,32 @@
+{% extends "phone/base.html" %}
+{% load i18n %}
+
+{% block bar %}
+<span class="brand">{% include "_logo.html" %}</span>
+<span class="muted phone-user">{{ user.initials }}</span>
+<form class="phone-logout" action="{% url 'logout' %}" method="post">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{% url 'phone_login' %}">
+  <button type="submit" class="btn">{% include "icons/lucide/logout.html" %}{% trans "Logout" %}</button>
+</form>
+{% endblock %}
+
+{% block content %}
+<section class="chart-card">
+  <div class="entity-list">
+    {% for r in rows %}
+    {% if r.off %}
+    <span class="entity-row is-off" aria-disabled="true">
+      <span class="entity-ico">{% include r.icon %}</span>
+      <span class="entity-name">{{ r.name }}</span>
+    </span>
+    {% else %}
+    <a class="entity-row" href="{{ r.url }}">
+      <span class="entity-ico">{% include r.icon %}</span>
+      <span class="entity-name">{{ r.name }}</span>
+    </a>
+    {% endif %}
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,3 @@
+# Translation catalogs (.po/.mo) live here. Generate with:
+#   python src/manage.py makemessages -l sk
+#   python src/manage.py compilemessages

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+{% trans "Remove {name}" as remove_one %}
+{% include "inventory/_subpage_head.html" %}
+
+<div class="list-page" x-data="tableTools(null, '{{ csrf_token }}', null, null, '{{ delete_url }}')">
+
+  {% if not can.edit %}
+  <div class="files-drop">
+    <div class="dropzone is-off">
+      <div class="drop-face">
+        <span class="drop-ico">{% include "icons/lucide/upload.html" %}</span>
+        <span class="drop-lead">{% trans "Drop files here, or click to choose" %}</span>
+        <span class="drop-hint">
+          {% blocktrans with mb=max_mb count max=max_files %}Up to {{ max }} file at once, {{ mb }} MB each.{% plural %}Up to {{ max }} files at once, {{ mb }} MB each.{% endblocktrans %}
+        </span>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <form class="files-drop" hx-post="{{ upload_url }}" hx-target="#files-region" hx-swap="innerHTML"
+        hx-encoding="multipart/form-data" enctype="multipart/form-data" method="post"
+        x-data="fileDrop()" @submit="start()"
+        @htmx:xhr:progress="onProgress($event)" @htmx:after-request="done()">
+    {% csrf_token %}
+    <input type="file" name="files" multiple x-ref="input" class="drop-input"
+           @change="picked()" aria-label="{% trans 'Files to upload' %}">
+
+    <div class="dropzone" :class="{ 'is-over': over, 'is-busy': busy }"
+         @dragenter.prevent="dragIn($event)" @dragover.prevent
+         @dragleave.prevent="dragOut()" @drop.prevent="dropped($event)">
+      <div class="drop-face" @click="$refs.input.click()">
+        <span class="drop-ico">{% include "icons/lucide/upload.html" %}</span>
+        <span class="drop-lead">{% trans "Drop files here, or click to choose" %}</span>
+        <span class="drop-hint">
+          {% blocktrans with mb=max_mb count max=max_files %}Up to {{ max }} file at once, {{ mb }} MB each.{% plural %}Up to {{ max }} files at once, {{ mb }} MB each.{% endblocktrans %}
+        </span>
+      </div>
+
+    </div>
+
+    <div class="drop-staged table-scroll" x-show="files.length" x-cloak>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>{% trans "Name" %}</th>
+            <th class="col-num">{% trans "Size" %}</th>
+            <th class="col-actions"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="(f, i) in rows()" :key="i">
+            <tr>
+              <td>
+                <span class="name-cell">
+                  <span class="assign-ico" aria-hidden="true" x-effect="paintIcon($el, f.icon)"></span>
+                  <span x-text="f.name"></span>
+                </span>
+              </td>
+              <td class="col-num" x-text="f.size"></td>
+              <td class="col-actions">
+                <div class="actions-cell">
+                  <button type="button" class="icon-btn danger" @click="remove(i)"
+                          :aria-label="'{{ remove_one|escapejs }}'.split('{name}').join(f.name)">
+                    {% include "icons/lucide/trash.html" %}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="drop-actions">
+      <input type="text" name="note" class="drop-desc" x-model="note"
+             placeholder="{% trans 'Note (applied to every file)' %}"
+             aria-label="{% trans 'Note' %}">
+      <button type="submit" class="btn primary" :disabled="!files.length || busy">
+        {% trans "Upload" %}
+      </button>
+    </div>
+
+    <div class="busy-overlay" x-show="busy" x-cloak>
+      <div class="gal-drop-face">
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="drop-lead">{% trans "Uploading" %}</span>
+        <span class="drop-hint" x-show="pct" x-text="pct + '%'"></span>
+      </div>
+    </div>
+
+    <div class="drop-dim" x-show="over" x-cloak></div>
+  </form>
+  {% endif %}
+
+  <div id="files-region">
+    {% include "inventory/_files_table.html" %}
+  </div>
+
+  {% include "inventory/_delete_modal.html" with ask_many_key="delete_files" %}
+</div>
+
+{{ drop_rules|json_script:"drop-rules" }}
+
+{% for stem in icon_stems %}
+  <template id="fi-{{ stem }}">{% with ico="icons/lucide/"|add:stem|add:".html" %}{% include ico %}{% endwith %}</template>
+{% endfor %}
+{% include "inventory/_table_tools.html" %}
+{% endblock %}

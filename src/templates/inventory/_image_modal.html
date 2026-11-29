@@ -1,0 +1,30 @@
+{% load i18n %}
+<h2>{% trans "Edit thumbnail" %}</h2>
+<div class="image-compare">
+  <figure class="image-slot">
+    <figcaption>{% trans "Current" %}</figcaption>
+    <div class="image-slot-box">
+      <template x-if="curUrl"><img :src="curUrl" alt=""></template>
+      <template x-if="!curUrl"><span class="image-slot-empty">{% include "icons/lucide/image_off.html" %}</span></template>
+    </div>
+  </figure>
+  <figure class="image-slot">
+    <figcaption>{% trans "New" %}</figcaption>
+    <div class="image-drop" :class="{ 'is-over': dragOver }"
+         role="button" tabindex="0"
+         @click="$refs.file.click()" @keydown.enter.prevent="$refs.file.click()"
+         @dragover.prevent="dragOver = true" @dragleave.prevent="dragOver = false"
+         @drop.prevent="onDrop($event)">
+      <template x-if="stagedUrl"><img :src="stagedUrl" alt=""></template>
+      <template x-if="!stagedUrl">
+        <span class="image-drop-hint">{% include "icons/lucide/image.html" %}{% trans "Drag an image here or click to choose one from your computer." %}</span>
+      </template>
+    </div>
+  </figure>
+</div>
+<div class="modal-actions">
+  <button type="button" class="btn" @click="cancel()">{% trans "Cancel" %}</button>
+  <button type="button" class="btn danger-icon" x-show="preview || stagedUrl"
+          @click="removeNow()">{% include "icons/lucide/trash.html" %}{% trans "Remove" %}</button>
+  <button type="button" class="btn primary" @click="apply()">{% trans "Save" %}</button>
+</div>

@@ -1,0 +1,21 @@
+{% load i18n %}
+<div class="modal-overlay" data-dismiss>
+  <div class="modal-card modal-wide">
+    <h2>{% if count == 1 %}{% blocktrans with name=trees.0.assembly.display_name %}Delete {{ name }}?{% endblocktrans %}{% else %}{% blocktrans count n=count %}Delete {{ n }} assembly?{% plural %}Delete {{ n }} assemblies?{% endblocktrans %}{% endif %}</h2>
+    <ul class="tree">
+      {% for node in trees %}{% include "inventory/_assembly_contents_list.html" with node=node %}{% endfor %}
+    </ul>
+    <form method="post" action="{% url 'inventory:assembly_bulk_delete' %}">
+      {% csrf_token %}
+      {% for token in tokens %}<input type="hidden" name="sel" value="{{ token }}">{% endfor %}
+      <label class="modal-check">
+        <span>{% blocktrans count n=count %}Delete also items in this assembly?{% plural %}Delete also items in these assemblies?{% endblocktrans %}</span>
+        <input type="checkbox" class="switch" name="mode" value="tree"{% if tree_off %} disabled{% endif %}>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-dismiss>{% trans "Cancel" %}</button>
+        <button type="submit" class="btn danger">{% trans "Delete" %}</button>
+      </div>
+    </form>
+  </div>
+</div>

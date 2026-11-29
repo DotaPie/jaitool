@@ -1,0 +1,48 @@
+{% load i18n %}
+{% if scan_off %}
+<section class="chart-card phone-scan-card">
+  <span class="btn primary phone-cta is-off" aria-disabled="true">{% include "icons/lucide/qr.html" %}{% trans "Scan label" %}</span>
+  <p class="muted small phone-or">{% trans "or" %}</p>
+  <input type="search" class="table-filter" disabled placeholder="{{ id_label }}" aria-label="{{ id_label }}">
+</section>
+{% else %}
+<div x-data="qrScan()"
+     data-no-camera="{% trans 'This browser offers no camera here: it needs the site over https.' %}"
+     data-denied="{% trans 'The camera could not be opened. Reload the page and allow it.' %}">
+<section class="chart-card phone-scan-card">
+  <button type="button" class="btn primary phone-cta" @click="start()">{% include "icons/lucide/qr.html" %}{% trans "Scan label" %}</button>
+  <p class="muted small phone-or">{% trans "or" %}</p>
+  {% if open_url %}
+  <form x-ref="form" action="{{ open_url }}" method="get" hidden>
+  {% else %}
+  <form x-ref="form" hx-post="{{ scan_url }}" hx-target="#phone-region" hx-swap="innerHTML"
+        @htmx:after-request="sent()" hidden>
+  {% endif %}
+    <input type="hidden" name="code">
+  </form>
+  <input type="search" class="table-filter" name="q" x-ref="find" inputmode="numeric" autocomplete="off"
+         autocapitalize="off" hx-get="{{ find_url }}" hx-trigger="input delay:300ms, search"
+         hx-target="#phone-found" hx-swap="innerHTML" placeholder="{{ id_label }}" aria-label="{{ id_label }}">
+  <div class="phone-found" id="phone-found" x-ref="found" @htmx:after-request="picked()"></div>
+  {% if scan_extra %}{% include scan_extra %}{% endif %}
+  <div class="scan-overlay" x-show="open" x-cloak>
+    <video x-ref="video" playsinline muted></video>
+    <canvas x-ref="canvas" hidden></canvas>
+    <div class="scan-frame"></div>
+    <div class="scan-bar">
+      <span>{% trans "Point the camera at a label." %}</span>
+      <button type="button" class="btn" @click="stop()">{% trans "Done" %}</button>
+    </div>
+  </div>
+</section>
+<div class="modal-overlay" x-show="error" x-cloak @click.self="error = ''" @keydown.escape.window="error = ''">
+  <div class="modal-card">
+    <h2>{% trans "Camera unavailable" %}</h2>
+    <p class="muted" x-text="error"></p>
+    <div class="modal-actions">
+      <button type="button" class="btn" @click="error = ''">{% trans "Close" %}</button>
+    </div>
+  </div>
+</div>
+</div>
+{% endif %}

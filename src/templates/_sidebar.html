@@ -1,0 +1,77 @@
+{% load static i18n %}
+{% with url=request.resolver_match.url_name|default:"" %}
+<aside class="sidebar{% if user.compact_sidebar != 'off' %} compact{% endif %}{% if user.compact_sidebar == 'auto' %} auto{% endif %}">
+  <a class="brand" href="{% url 'home' %}">
+    {% include "_logo.html" %}
+    <img class="brand-box" src="{% static 'img/favicon.png' %}" alt="JAI Tool">
+  </a>
+
+  <nav class="sidenav">
+    <a href="{% url 'home' %}" class="{% if url == 'home' %}active{% endif %}">{% include "icons/lucide/overview.html" %}<span>{% trans "Overview" %}</span></a>
+
+    {% trans "Items" as lbl_items %}{% firstof user.access.items.view user.access.item_blueprints.view as ok_items %}
+    {% if user.access.items.view %}{% url 'inventory:individual_item_list' as u_items %}{% else %}{% url 'inventory:individual_blueprint_list' as u_items %}{% endif %}
+    {% if nav_section == 'items' %}{% include "_nav_tab.html" with allowed=ok_items href=u_items icon="icons/lucide/item.html" label=lbl_items cls="active" %}
+    {% else %}{% include "_nav_tab.html" with allowed=ok_items href=u_items icon="icons/lucide/item.html" label=lbl_items %}{% endif %}
+    {% trans "Assemblies" as lbl_asm %}{% firstof user.access.assemblies.view user.access.assembly_blueprints.view as ok_asm %}
+    {% if user.access.assemblies.view %}{% url 'inventory:assembly_list' as u_asm %}{% else %}{% url 'inventory:assembly_blueprint_list' as u_asm %}{% endif %}
+    {% if 'assembly' in url %}{% include "_nav_tab.html" with allowed=ok_asm href=u_asm icon="icons/lucide/assembly.html" label=lbl_asm cls="active" %}
+    {% else %}{% include "_nav_tab.html" with allowed=ok_asm href=u_asm icon="icons/lucide/assembly.html" label=lbl_asm %}{% endif %}
+
+    {% trans "Invoices" as lbl_invoices %}{% url 'inventory:invoice_list' as u_invoices %}
+    {% if 'invoice' in url %}{% with cls_invoices="active" %}{% include "_nav_tab.html" with allowed=user.access.invoices.view href=u_invoices icon="icons/lucide/invoice.html" label=lbl_invoices cls=cls_invoices %}{% endwith %}
+    {% else %}{% include "_nav_tab.html" with allowed=user.access.invoices.view href=u_invoices icon="icons/lucide/invoice.html" label=lbl_invoices %}{% endif %}
+    {% trans "Maintenance" as lbl_mnt %}{% url 'inventory:maintenance_list' as u_mnt %}
+    {% if url|slice:":12" == "maintenance_" %}{% with cls_m="active" %}{% include "_nav_tab.html" with allowed=user.access.maintenance.view href=u_mnt icon="icons/lucide/wrench.html" label=lbl_mnt cls=cls_m %}{% endwith %}
+    {% else %}{% include "_nav_tab.html" with allowed=user.access.maintenance.view href=u_mnt icon="icons/lucide/wrench.html" label=lbl_mnt %}{% endif %}
+
+    {% trans "Categories" as lbl_cat %}{% url 'inventory:category_list' as u_cat %}
+    {% if 'category' in url %}{% with cls_c="active" %}{% include "_nav_tab.html" with allowed=user.access.categories.view href=u_cat icon="icons/lucide/category.html" label=lbl_cat cls=cls_c %}{% endwith %}
+    {% else %}{% include "_nav_tab.html" with allowed=user.access.categories.view href=u_cat icon="icons/lucide/category.html" label=lbl_cat %}{% endif %}
+    {% trans "Partners" as lbl_sup %}{% url 'inventory:partner_list' as u_sup %}
+    {% if url|slice:":8" == "partner_" %}{% with cls_s="active" %}{% include "_nav_tab.html" with allowed=user.access.partners.view href=u_sup icon="icons/lucide/partner.html" label=lbl_sup cls=cls_s %}{% endwith %}
+    {% else %}{% include "_nav_tab.html" with allowed=user.access.partners.view href=u_sup icon="icons/lucide/partner.html" label=lbl_sup %}{% endif %}
+    {% trans "Locations" as lbl_loc %}{% url 'inventory:location_list' as u_loc %}
+    {% if 'location' in url %}{% with cls_l="active" %}{% include "_nav_tab.html" with allowed=user.access.locations.view href=u_loc icon="icons/lucide/location.html" label=lbl_loc cls=cls_l %}{% endwith %}
+    {% else %}{% include "_nav_tab.html" with allowed=user.access.locations.view href=u_loc icon="icons/lucide/location.html" label=lbl_loc %}{% endif %}
+    {% trans "Customers" as lbl_cus %}{% url 'inventory:customer_list' as u_cus %}
+    {% if 'customer' in url %}{% with cls_cus="active" %}{% include "_nav_tab.html" with allowed=user.access.customers.view href=u_cus icon="icons/lucide/customer.html" label=lbl_cus cls=cls_cus %}{% endwith %}
+    {% else %}{% include "_nav_tab.html" with allowed=user.access.customers.view href=u_cus icon="icons/lucide/customer.html" label=lbl_cus %}{% endif %}
+
+    {% if user.is_superuser %}
+    <hr class="nav-rule">
+    <a href="{% url 'inventory:user_list' %}" class="{% if 'user_' in url %}active{% endif %}">{% include "icons/lucide/users.html" %}<span>{% trans "User management" %}</span></a>
+    <a href="{% url 'inventory:trash_list' %}" class="{% if 'trash' in url %}active{% endif %}">{% include "icons/lucide/restore.html" %}<span>{% trans "Restore deleted" %}</span></a>
+    <a href="{% url 'label_design' %}" class="{% if 'label_' in url %}active{% endif %}">{% include "icons/lucide/qr.html" %}<span>{% trans "Label design" %}</span></a>
+    <a href="{% url 'system_settings' %}" class="{% if url == 'system_settings' %}active{% endif %}">{% include "icons/lucide/settings.html" %}<span>{% trans "System settings" %}</span></a>
+    <a href="{% url 'backups' %}" class="{% if 'backup' in url %}active{% endif %}">{% include "icons/lucide/archive.html" %}<span>{% trans "Backup & Restore" %}</span></a>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar-foot">
+    <a class="side-link side-user{% if url == 'profile' %} active{% endif %}" href="{% url 'profile' %}">
+      {% include "inventory/_thumb.html" with image=user.image %}
+      <div class="side-user-text">
+        <span class="side-user-name">{{ user.short_name }}</span>
+        <span class="side-user-role">
+          {{ user.role_label }}
+        </span>
+      </div>
+    </a>
+
+    {% trans "Open on phone" as lbl_phone %}{% trans "Logout" as lbl_logout %}{% trans "More" as lbl_more %}
+    <div class="side-links">
+      <button type="button" class="side-icon side-more" title="{{ lbl_more }}" aria-label="{{ lbl_more }}">{% if user.compact_sidebar == 'auto' %}{% include "icons/lucide/dots.html" %}{% else %}{% include "icons/lucide/chevron_right.html" %}{% endif %}</button>
+      <div class="side-tray">
+        {% include "_project_links.html" with cls="side-icon" %}
+        <button type="button" class="side-icon" x-data @click="$dispatch('open-on-phone')" title="{{ lbl_phone }}" aria-label="{{ lbl_phone }}">{% include "icons/lucide/phone.html" %}</button>
+        <form action="{% url 'logout' %}" method="post">
+          {% csrf_token %}
+          <button type="submit" class="side-icon" title="{{ lbl_logout }}" aria-label="{{ lbl_logout }}">{% include "icons/lucide/logout.html" %}</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</aside>
+{% endwith %}

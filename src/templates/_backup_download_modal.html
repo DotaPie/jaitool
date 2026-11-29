@@ -1,0 +1,15 @@
+{% load i18n %}
+<div class="modal-overlay" id="backup-download-modal" style="display: none" data-dismiss>
+  <div class="modal-card">
+    <h2>{% trans "Download this backup?" %}</h2>
+    {% include "_backup_facts.html" with seed="backup-download" %}
+    <form method="post" id="backup-download-form" data-closes="backup-download">
+      {% csrf_token %}
+      {% include "_backup_key.html" with seed="backup-download" %}
+      <div class="modal-actions">
+        <button type="button" class="btn" data-dismiss>{% trans "Cancel" %}</button>
+        <button type="submit" class="btn primary" id="backup-download-go">{% trans "Download" %}</button>
+      </div>
+    </form>
+  </div>
+</div>

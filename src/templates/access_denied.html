@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  {% include "_page_title.html" %}
+  {% include "_back_button.html" with fallback=back_url %}
+</div>
+{% endblock %}

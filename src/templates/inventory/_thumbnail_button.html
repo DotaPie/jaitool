@@ -1,0 +1,6 @@
+{% load i18n %}
+{% if thumbnail_url and csv_import_off %}
+<span class="btn is-off" aria-disabled="true">{% include "icons/lucide/image.html" %}{% trans "Edit default thumbnail" %}</span>
+{% elif thumbnail_url %}
+<button type="button" class="btn" hx-get="{{ thumbnail_url }}" hx-target="#tree-modal" hx-swap="innerHTML">{% include "icons/lucide/image.html" %}{% trans "Edit default thumbnail" %}</button>
+{% endif %}

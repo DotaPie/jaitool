@@ -1,0 +1,46 @@
+{% load i18n counts %}
+{% count_forms assign_key as assign_ask %}
+<div class="modal-overlay" x-show="moveOpen" x-cloak @click.self="moveOpen = false" @keydown.escape.window="moveOpen = false">
+  <div class="modal-card">
+    <h2 x-text="countText('{{ assign_ask|escapejs }}', moveCount)"></h2>
+    <div class="form-rows">
+      {% if location_only %}
+      <label>{% trans "Warehouse location" %}</label>
+      <div class="field">
+        <select class="assign-loc-select" data-search x-model="moveTargetId">
+          {% for loc in locations %}<option value="{{ loc.id }}" data-icons="{{ loc.select_icons }}">{{ loc.name }}</option>{% endfor %}
+        </select>
+      </div>
+      {% else %}
+      <label>{% trans "Assign to" %}</label>
+      <div class="field">
+        <div class="mode-switch">
+          <button type="button" class="icon-btn wide" :class="{ active: moveTargetType === 'location' }"
+                  :aria-pressed="moveTargetType === 'location'" @click="setTargetType('location')">{% trans "Location" %}</button>
+          <button type="button" class="icon-btn wide" :class="{ active: moveTargetType === 'user' }"
+                  :aria-pressed="moveTargetType === 'user'" @click="setTargetType('user')">{% trans "User" %}</button>
+        </div>
+        <div x-show="moveTargetType === 'location'" x-cloak>
+          <select class="assign-loc-select" data-search x-model="moveTargetId">
+            {% for loc in locations %}<option value="{{ loc.id }}" data-icons="{{ loc.select_icons }}"{% if not loc.warehouse %} data-site="1"{% endif %}>{{ loc.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div x-show="moveTargetType === 'user'" x-cloak>
+          <select class="assign-user-select" data-search x-model="moveTargetId">
+            {% for u in users %}<option value="{{ u.id }}">{{ u.email }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="contents" x-show="moveDueShown" x-cloak>
+        <label for="move-due">{% trans "Due date" %}</label>
+        <div class="field"><input type="text" id="move-due" data-date x-ref="moveDue"></div>
+      </div>
+      {% endif %}
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" @click="moveOpen = false">{% trans "Cancel" %}</button>
+      <button type="button" class="btn primary" @click="submitMove()">{% trans "Apply" %}</button>
+    </div>
+  </div>
+</div>

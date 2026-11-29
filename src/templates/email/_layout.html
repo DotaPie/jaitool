@@ -1,0 +1,18 @@
+{% load i18n %}<!doctype html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f5f7fa;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f7fa;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #d9dfe7;border-radius:8px;">
+<tr><td style="padding:24px 26px;font:15px/1.5 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1b2330;">
+<div style="font-size:24px;font-weight:700;text-align:center;margin:0 0 20px;">JAI Tool</div>
+<p style="margin:0 0 12px;">{% blocktrans %}Dear {{ name }},{% endblocktrans %}</p>
+{% block body %}{% endblock %}
+</td></tr>
+</table>
+<div style="font:12px/1.5 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#5f6b7a;text-align:center;padding:12px 0 0;max-width:600px;">{% blocktrans %}Sent by JAI Tool at {{ site }} because {{ why }}{% endblocktrans %}{% block foot %}{% endblock %}</div>
+</td></tr>
+</table>
+</body>
+</html>

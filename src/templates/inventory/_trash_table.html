@@ -1,0 +1,56 @@
+{% load i18n formatting people %}
+{% trans "Restore" as restore_label %}
+{% include "inventory/_info_bar.html" %}
+{% with search_param="q" search_value=q %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+  <div class="toolbar-actions">
+    <button type="button" class="btn" @click="openBulkRestore('{{ restore_url }}')">
+      {% include "icons/lucide/restore.html" %}{% trans "Restore multiple" %}
+    </button>
+  </div>
+</div>
+<div class="table-scroll">
+<table class="table">
+  <thead>
+    <tr>
+      {% include "inventory/_sel_all.html" %}
+      {% include "inventory/_thead.html" %}<th class="col-actions"></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in page_obj %}
+    <tr>
+      <td class="col-sel" data-no-row>
+        <input type="checkbox" class="sel-box" value="{{ row.token }}" @change="syncHead()"
+               aria-label="{% trans 'Select row' %}"></td>
+      {% if 'deleted' in shown %}<td class="col-ts muted">{{ row.deleted_at|stamp }}</td>{% endif %}
+      {% if 'subject' in shown %}
+      <td><span class="name-cell"><span class="assign-ico">{% include row.icon %}</span>{{ row.label }} <span class="muted">#{{ row.obj.pk }}</span></span></td>
+      {% endif %}
+      {% if 'deleted_by' in shown %}<td class="muted">{% user_link row.deleted_by %}</td>{% endif %}
+      {% if 'how' in shown %}<td class="col-status"><span class="state-pill state-{{ row.how }}">{{ row.how_label }}</span></td>{% endif %}
+      {% if 'created' in shown %}<td class="col-ts muted">{{ row.created_at|stamp }}</td>{% endif %}
+      {% if 'created_by' in shown %}<td class="muted">{% user_link row.created_by %}</td>{% endif %}
+      <td class="col-actions">
+        <div class="actions-cell">
+          {% if row.off %}
+          <span class="icon-btn is-off" aria-disabled="true"
+                aria-label="{{ restore_label }}">{% include "icons/lucide/restore.html" %}</span>
+          {% else %}
+          <button type="button" class="icon-btn" aria-label="{{ restore_label }}"
+                  hx-get="{{ restore_url }}?sel={{ row.token|urlencode }}" hx-target="#tree-modal" hx-swap="innerHTML">{% include "icons/lucide/restore.html" %}</button>
+          {% endif %}
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+    {% if not page_obj.paginator.count %}
+      {% include "inventory/_empty_row.html" %}
+    {% endif %}
+  </tbody>
+</table>
+</div>
+{% include "inventory/_pager.html" %}
+{% endwith %}
+{% include "_toasts_oob.html" %}

@@ -1,0 +1,100 @@
+{% load i18n formatting %}
+{% if line_total %}
+<div class="info-bar">
+  <div class="bar-facts">
+    <div class="bom-fact">
+      <label class="bom-key" for="make-n">{% trans "Build quantity" %}</label>
+      <input type="number" class="amount-input" name="n" min="1" max="{{ max_n }}" step="1" value="{{ n }}" id="make-n"
+             {% if not n_error %}hx-preserve="true" {% endif %}hx-get="{{ costing_url }}" hx-trigger="input changed delay:300ms"
+             hx-sync="this:queue last" hx-target="#costing-region" hx-swap="innerHTML"
+             hx-include="[name=cq],[name=cstates],[name=csort],[name=csize]">
+    </div>
+    <div class="bom-fact">
+      <span class="bom-key">{% trans "Available to build" %}</span>
+      <strong>{{ buildable }}</strong>
+    </div>
+    <div class="bom-fact">
+      <span class="bom-key">{% trans "Cost per build" %}</span>
+      <strong>{{ cost_one|price }}</strong>
+    </div>
+    <div class="bom-fact">
+      <span class="bom-key">{% trans "Total cost" %}</span>
+      <strong class="cost-total">{{ total_cost|price }}</strong>
+      {% if not cost_complete %}<span class="muted small">({% trans "some items have no price" %})</span>{% endif %}
+    </div>
+    <div class="bom-fact">
+      <span class="bom-key">{% trans "Lead time" %}</span>
+      <strong>
+        {% if not any_short or lead_days %}{% blocktrans count lead_days=lead_days %}{{ lead_days }} day{% plural %}{{ lead_days }} days{% endblocktrans %}
+        {% else %}{% trans "Unknown" context "lead time" %}{% endif %}
+      </strong>
+    </div>
+  </div>
+</div>
+
+{% with page_obj=rows search_param="cq" search_value=cq search_include="#make-n,[name=csize]" hx_target="#costing-region" hx_base=costing_url page_param="cpage" size_param="csize" size_no_include=1 extra_qs=costing_extra size_extra=costing_extra seed_id="bom-status" sf_target="#costing-region" sf_param="cstates" sf_include="[name=cq],#make-n,[name=csize]" cp_target="#costing-region" cp_param="ccols" cp_include="[name=cq],[name=cstates],#make-n,[name=csize]" %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+  <div class="toolbar-actions">
+    <a class="btn" href="{{ suppliers_csv_url }}">{% include "icons/lucide/download.html" %}{% if suppliers_restricted %}{% trans "Download filtered suppliers (restricted)" %}{% else %}{% trans "Download filtered suppliers" %}{% endif %}</a>
+    <form method="get" action="{{ orders_zip_url }}" class="contents" x-data="formPopup()" @submit="open = false">
+      <input type="hidden" name="n" value="{{ n }}">
+      <input type="hidden" name="cq" value="{{ cq }}">
+      <input type="hidden" name="cstates" value="{{ cstates }}">
+      <button type="button" class="btn" @click="show()">{% include "icons/lucide/download.html" %}{% trans "Download filtered orders" %}</button>
+      <div class="modal-overlay" x-show="open" x-cloak @click.self="open = false" @keydown.escape.window="open = false">
+        <div class="modal-card">
+          <h2>{% trans "Download filtered orders" %}</h2>
+          <div class="form-rows">
+            <label>{% trans "Items" %}</label>
+            <div class="field">
+              <div class="mode-switch">
+                <label class="icon-btn wide"><input type="radio" class="visually-hidden" name="items" value="missing" checked>{% trans "Missing only" %}</label>
+                <label class="icon-btn wide"><input type="radio" class="visually-hidden" name="items" value="all">{% trans "All" %}</label>
+              </div>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn" @click="open = false">{% trans "Cancel" %}</button>
+            <button type="submit" class="btn primary">{% trans "Download" %}</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="table-scroll">
+  <table class="table">
+    <thead>
+      <tr>{% include "inventory/_thead.html" %}<th class="col-fill"></th></tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr class="row-link" data-href="{% url 'inventory:item_blueprint_preview' r.blueprint.id %}">
+        {% if 'id' in shown %}<td class="col-id muted">#{{ r.blueprint.id }}</td>{% endif %}
+        {% if 'thumb' in shown %}<td class="col-thumb">{% include "inventory/_thumb.html" with image=r.blueprint.image %}</td>{% endif %}
+        {% if 'name' in shown %}<td class="col-name"><span class="assign-ico">{% include r.blueprint.kind_icon %}</span>{{ r.blueprint.name }}</td>{% endif %}
+        {% if 'unit' in shown %}<td class="muted">{% if r.blueprint.is_individual %}{% trans "N/A" %}{% else %}{{ r.unit }}{% endif %}</td>{% endif %}
+        {% if 'needed' in shown %}<td class="col-num"><span class="state-pill state-{{ r.state }}">{{ r.needed|qty }}</span></td>{% endif %}
+        {% if 'stock' in shown %}<td class="col-num muted">{{ r.stock|qty }}</td>{% endif %}
+        {% if 'supplier' in shown %}<td class="muted">{% if r.selected %}<a class="ref-link" href="{% url 'inventory:partner_preview' r.selected.supplier.id %}" data-no-row>{{ r.selected.supplier.name }}</a>{% endif %}</td>{% endif %}
+        {% if 'code' in shown %}<td class="muted">{% if r.selected %}{{ r.code }}{% endif %}</td>{% endif %}
+        {% if 'unit_price' in shown %}<td class="col-num">{% if r.unit_price != None %}{{ r.unit_price|money }}{% endif %}</td>{% endif %}
+        {% if 'total' in shown %}<td class="col-num">{% if r.line_cost != None %}{{ r.line_cost|money }}{% endif %}</td>{% endif %}
+        {% if 'lead' in shown %}<td class="col-num muted">{% if r.lead != None %}{{ r.lead }}{% endif %}</td>{% endif %}
+        <td class="col-fill"></td>
+      </tr>
+      {% endfor %}
+      {% if not rows.paginator.count %}
+        {% include "inventory/_empty_row.html" %}
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+{% include "inventory/_pager.html" %}
+{% endwith %}
+{% else %}
+<p class="muted">{% trans "Add items to see buildability and cost." %}</p>
+{% endif %}
+{% include "_toasts_oob.html" %}

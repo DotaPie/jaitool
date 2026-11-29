@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  {% include "_page_title.html" %}
+</div>
+<div x-data="tabbed('{{ open_tab }}', { digest: {{ form.email_digest.value|yesno:"true,false,false" }}, thumbs: {{ form.different_thumbnail_corners.value|yesno:"true,false,false" }}, tfaOpen: false })">
+<nav class="entity-tabs" aria-label="{% trans 'Sections' %}">
+  <button type="button" class="entity-tab" :class="{ active: tab === 'general' }"
+          @click="tab = 'general'">{% include "icons/lucide/settings.html" %}{% include "_tab_label.html" with label=_("General") only %}</button>
+  <button type="button" class="entity-tab" :class="{ active: tab === 'security' }"
+          @click="tab = 'security'">{% include "icons/lucide/lock.html" %}{% include "_tab_label.html" with label=_("Security") only %}</button>
+  <button type="button" class="entity-tab" :class="{ active: tab === 'tables' }"
+          @click="tab = 'tables'">{% include "icons/lucide/columns.html" %}{% include "_tab_label.html" with label=_("Tables") only %}</button>
+  {% if email_on %}
+  <button type="button" class="entity-tab" :class="{ active: tab === 'email' }"
+          @click="tab = 'email'">{% include "icons/lucide/mail.html" %}{% include "_tab_label.html" with label=_("Email summary") only %}</button>
+  {% endif %}
+</nav>
+
+<form class="edit-main card" method="post" enctype="multipart/form-data" novalidate data-guard>
+  {% csrf_token %}
+  {% include "inventory/_form_actions.html" %}
+
+  <div class="card-scroll">
+  <div class="form-body">
+    <div class="form-rows" x-show="tab === 'general'" x-cloak>
+      <label>{% trans 'Email' %}<span class="label-ico">{% include "icons/lucide/lock.html" %}</span></label>
+      <div class="field">
+        <div class="field-text">{{ user.email }}</div>
+      </div>
+
+      <label for="{{ form.first_name.id_for_label }}">{% trans 'First name' %}<span class="req">*</span></label>
+      <div class="field">
+        {{ form.first_name }}
+        {% for e in form.first_name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+
+      <label for="{{ form.last_name.id_for_label }}">{% trans 'Last name' %}<span class="req">*</span></label>
+      <div class="field">
+        {{ form.last_name }}
+        {% for e in form.last_name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+
+      {% include "inventory/_image_field.html" with image=form.image.value %}
+
+      {% if LANGUAGES|length > 1 %}
+      <label for="{{ form.preferred_language.id_for_label }}">{% trans 'Language' %}</label>
+      <div class="field">
+        {{ form.preferred_language }}
+        {% for e in form.preferred_language.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+      {% endif %}
+
+      <label for="{{ form.theme.id_for_label }}">{% trans 'Theme' %}</label>
+      <div class="field">
+        {{ form.theme }}
+        {% for e in form.theme.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+
+      <label for="{{ form.corners.id_for_label }}">{% trans 'Corners' %}</label>
+      <div class="field">
+        {{ form.corners }}
+        {% for e in form.corners.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+
+      <label for="{{ form.compact_sidebar.id_for_label }}">{% trans 'Compact sidebar' %}</label>
+      <div class="field">
+        {{ form.compact_sidebar }}
+        {% for e in form.compact_sidebar.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+
+      <label for="{{ form.open_rows_in.id_for_label }}">{% trans 'Open rows in' %}</label>
+      <div class="field">
+        {{ form.open_rows_in }}
+        {% for e in form.open_rows_in.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+    </div>
+
+    <div class="form-rows" x-show="tab === 'security'" x-cloak>
+      <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+      <div class="field">
+        {{ form.password }}
+        {% for e in form.password.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+
+      <label for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+      <div class="field">
+        {{ form.password2 }}
+        {% for e in form.password2.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+
+      {% if two_factor != "off" %}
+      <label for="two-factor-btn">{% trans 'Two-factor authentication' %}</label>
+      <div class="field">
+        {% if two_factor_key %}
+        <button type="button" id="two-factor-btn" class="btn primary" @click="tfaOpen = true">{% include "icons/lucide/two_factor.html" %}{% trans "Add 2FA" %}</button>
+        {% elif two_factor == "optional" %}
+        <button type="button" id="two-factor-btn" class="btn primary" @click="tfaOpen = true">{% include "icons/lucide/two_factor.html" %}{% trans "Remove 2FA" %}</button>
+        {% else %}
+        <span id="two-factor-btn" class="btn primary is-off" aria-disabled="true">{% include "icons/lucide/two_factor.html" %}{% trans "Remove 2FA" %}</span>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="form-rows" x-show="tab === 'tables'" x-cloak>
+      {% for group, fields in table_groups %}
+      <div class="rows-head">{{ group }}</div>
+      {% for field in fields %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      <div class="field">
+        {{ field }}
+        {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+      {% if field.name == "different_thumbnail_corners" %}
+      <div class="contents" x-show="thumbs" x-cloak>
+        <label for="{{ form.thumbnail_corners.id_for_label }}">{% trans 'Thumbnail corners' %}</label>
+        <div class="field">
+          {{ form.thumbnail_corners }}
+          {% for e in form.thumbnail_corners.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      {% endfor %}
+      {% endfor %}
+    </div>
+
+    {% if email_on %}
+    <div class="form-rows" x-show="tab === 'email'" x-cloak>
+      <label for="{{ form.email_digest.id_for_label }}">{% trans 'Enable email summary' %}</label>
+      <div class="field">
+        {{ form.email_digest }}
+        {% for e in form.email_digest.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+      {% if digest_groups %}
+      <div class="form-rows form-rows--sub{% if not form.email_digest.value %} is-folded{% endif %}" :class="{ 'is-folded': !digest }">
+        {% for group, rows in digest_groups %}
+        <div class="rows-head">{{ group }}</div>
+        {% for r in rows %}
+        <label for="{{ r.field.id_for_label }}"><span class="swatch swatch-{{ r.tone }}"></span>{{ r.field.label }} <span class="tab-count">({{ r.count }})</span></label>
+        <div class="field">{{ r.field }}</div>
+        {% endfor %}
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+  </div>
+</form>
+
+{% if two_factor_key %}
+<div class="modal-overlay" x-show="tfaOpen" x-cloak @click.self="tfaOpen = false" @keydown.escape.window="tfaOpen = false">
+  <div class="modal-card">
+    <h2>{% trans "Two-factor authentication" %}</h2>
+    <div class="phone-qr">{{ two_factor_qr }}</div>
+    <form method="post" action="{% url 'two_factor_on' %}" x-data="copyLink()" data-url="{{ two_factor_key }}">
+      {% csrf_token %}
+      <div class="form-rows">
+        <div class="contents" x-show="!canCopy" x-cloak>
+          <label for="two-factor-key">{% trans 'Key' %}</label>
+          <div class="field">
+            <input type="text" id="two-factor-key" readonly value="{{ two_factor_key }}" @focus="$el.select()">
+          </div>
+        </div>
+        <label for="two-factor-on-code">{% trans 'Code' %}<span class="req">*</span></label>
+        <div class="field">
+          <input type="text" id="two-factor-on-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" @click="tfaOpen = false">{% trans "Cancel" %}</button>
+        <button type="button" class="btn" x-show="canCopy" @click="copy()">{% include "icons/lucide/copy.html" %}<span x-show="!copied">{% trans "Copy key" %}</span><span x-show="copied" x-cloak>{% trans "Copied" %}</span></button>
+        <button type="submit" class="btn primary">{% trans "Add 2FA" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% elif two_factor == "optional" %}
+<div class="modal-overlay" x-show="tfaOpen" x-cloak @click.self="tfaOpen = false" @keydown.escape.window="tfaOpen = false">
+  <div class="modal-card">
+    <h2>{% trans "Remove two-factor authentication?" %}</h2>
+    <form method="post" action="{% url 'two_factor_off' %}">
+      {% csrf_token %}
+      <div class="form-rows">
+        <label for="two-factor-off-code">{% trans 'Code' %}<span class="req">*</span></label>
+        <div class="field">
+          <input type="text" id="two-factor-off-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" @click="tfaOpen = false">{% trans "Cancel" %}</button>
+        <button type="submit" class="btn primary">{% trans "Remove 2FA" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+</div>
+{% endblock %}

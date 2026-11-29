@@ -1,0 +1,59 @@
+{% load i18n formatting %}
+{% include "inventory/_info_bar.html" %}
+{% with search_param="q" search_value=q sf_include="[name=q],[name=cols]" cp_include="[name=q],[name=states]" %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+  <div class="toolbar-actions">
+    <div class="tool-group">
+      {% if not can.edit %}
+      {% if lot %}{% include "inventory/_off_btn.html" with cls="btn primary" icon="icons/lucide/plus.html" label=_("New lot item blueprint") %}
+      {% else %}{% include "inventory/_off_btn.html" with cls="btn primary" icon="icons/lucide/plus.html" label=_("New individual item blueprint") %}{% endif %}
+      {% elif lot %}
+      <a class="btn primary" href="{% url 'inventory:item_blueprint_create' %}?tracking=lot">{% include "icons/lucide/plus.html" %}{% trans "New lot item blueprint" %}</a>
+      {% else %}
+      <a class="btn primary" href="{% url 'inventory:item_blueprint_create' %}?tracking=individual">{% include "icons/lucide/plus.html" %}{% trans "New individual item blueprint" %}</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+<div class="table-scroll">
+<table class="table">
+  <thead>
+    <tr>
+      {% include "inventory/_thead.html" %}<th class="col-actions"></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for bp in page_obj %}
+    {% url 'inventory:item_blueprint_delete' bp.id as delete_url %}
+    {% url 'inventory:item_blueprint_create' as blueprint_create_url %}
+    {% url 'inventory:item_blueprint_suppliers' bp.id as suppliers_url %}
+    {% url 'inventory:item_blueprint_custom_fields' bp.id as fields_url %}
+    <tr class="row-link" data-href="{% url 'inventory:item_blueprint_preview' bp.id %}">
+      {% if 'id' in shown %}<td class="col-id muted">#{{ bp.id }}</td>{% endif %}
+      {% if 'thumb' in shown %}<td class="col-thumb">{% include "inventory/_thumb.html" with image=bp.image %}</td>{% endif %}
+      {% if 'name' in shown %}<td>{{ bp.name }}</td>{% endif %}
+      {% if 'category' in shown %}<td class="muted">{% if bp.category %}<a class="ref-link" href="{% url 'inventory:category_preview' bp.category.id %}" data-no-row>{{ bp.category.name }}</a>{% endif %}</td>{% endif %}
+      {% if 'manufacturer' in shown %}<td class="muted">{% if bp.manufacturer %}<a class="ref-link" href="{% url 'inventory:partner_preview' bp.manufacturer.id %}" data-no-row>{{ bp.manufacturer.name }}</a>{% endif %}</td>{% endif %}
+      {% if 'unit' in shown %}<td class="muted">{{ bp.unit }}</td>{% endif %}
+      {% if 'supplier' in shown %}<td class="muted">{% with ps=bp.preferred_supplier n=bp.supplier_options.all|length %}{% if ps %}<a class="ref-link" href="{% url 'inventory:partner_preview' ps.supplier.id %}" data-no-row>{{ ps.supplier.name }}</a>{% if n > 1 %}, <span class="small">+{{ n|add:"-1" }}</span>{% endif %}{% endif %}{% endwith %}</td>{% endif %}
+      {% if 'used_by' in shown %}<td class="col-num muted">{{ bp.used_by }}</td>{% endif %}
+      {% if 'stock' in shown %}<td class="col-num muted"><span class="state-pill state-{{ bp.stock_state }}">{{ bp.stock|qty }}</span></td>{% endif %}
+      {% if 'min_stock' in shown %}<td class="col-num muted">{{ bp.min_stock|qty }}</td>{% endif %}
+      {% if 'fields' in shown %}<td class="col-num muted">{{ bp.custom_fields|length }}</td>{% endif %}
+      {% include "inventory/_created_cells.html" with row=bp %}
+      {% if bp.in_use %}
+      {% include "inventory/_row_actions.html" with fields_url=fields_url suppliers_url=suppliers_url del_off=True copy_create_url=blueprint_create_url copy_id=bp.id %}
+      {% else %}
+      {% include "inventory/_row_actions.html" with fields_url=fields_url suppliers_url=suppliers_url delete_url=delete_url del_name=bp.name copy_create_url=blueprint_create_url copy_id=bp.id %}
+      {% endif %}
+    </tr>
+    {% endfor %}
+    {% if not page_obj.paginator.count %}
+      {% include "inventory/_empty_row.html" %}
+    {% endif %}
+  </tbody>
+</table>
+</div>
+{% include "inventory/_pager.html" %}
+{% endwith %}

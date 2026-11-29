@@ -1,0 +1,22 @@
+{% if bar %}
+<div class="info-bar">
+  <div class="bar-filters">
+    {% for b in bar.buttons %}
+    <a class="bar-filter{% if b.on %} is-on{% endif %}" href="{{ b.url }}"{% if b.on %} aria-current="true"{% endif %}>
+      <span class="bom-key">{{ b.label }}</span>
+      <strong>{{ b.value }}</strong>
+    </a>
+    {% endfor %}
+  </div>
+  {% if bar.facts %}
+  <div class="bar-facts">
+    {% for f in bar.facts %}
+    <div class="bom-fact">
+      <span class="bom-key">{{ f.label }}</span>
+      <strong{% if f.total %} class="cost-total"{% endif %}>{{ f.value }}</strong>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endif %}

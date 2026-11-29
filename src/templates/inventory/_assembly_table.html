@@ -1,0 +1,75 @@
+{% load i18n formatting %}
+{% include "inventory/_info_bar.html" %}
+{% with search_param="q" search_value=q sf_include="[name=q],[name=cols]" cp_include="[name=q],[name=states]" %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+  <div class="toolbar-actions">
+    <div class="tool-group">
+      {% if can.edit %}
+      <button type="button" class="btn" @click="openBulkMove()">{% include "icons/lucide/move.html" %}{% trans "Assign multiple" %}</button>
+      <button type="button" class="btn" @click="openBulkEdit('{% url 'inventory:assembly_bulk_edit_form' %}')">{% include "icons/lucide/pencil.html" %}{% trans "Edit multiple" %}</button>
+      {% else %}
+      {% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/move.html" label=_("Assign multiple") %}
+      {% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/pencil.html" label=_("Edit multiple") %}
+      {% endif %}
+      {% if can.delete %}
+      <button type="button" class="btn danger-icon" @click="openBulkTreeDelete('{% url 'inventory:assembly_bulk_delete_confirm' %}')">{% include "icons/lucide/trash.html" %}{% trans "Delete multiple" %}</button>
+      {% else %}
+      {% include "inventory/_off_btn.html" with cls="btn danger-icon" icon="icons/lucide/trash.html" label=_("Delete multiple") %}
+      {% endif %}
+      <button type="button" class="btn" @click="generateLabels()">{% include "icons/lucide/qr.html" %}{% trans "Generate labels" %}</button>
+    </div>
+    <div class="tool-group">
+      {% if can.edit %}<a class="btn primary" href="{% url 'inventory:assembly_create' %}">{% include "icons/lucide/plus.html" %}{% trans "New assembly" %}</a>
+      {% else %}{% include "inventory/_off_btn.html" with cls="btn primary" icon="icons/lucide/plus.html" label=_("New assembly") %}{% endif %}
+    </div>
+  </div>
+</div>
+<div class="table-scroll">
+<table class="table">
+  <thead>
+    <tr>
+      {% include "inventory/_sel_all.html" %}
+      {% include "inventory/_thead.html" %}<th class="col-actions"></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for a in page_obj %}
+    <tr class="row-link" data-href="{% url 'inventory:assembly_preview' a.id %}">
+      <td class="col-sel" data-no-row><input class="sel-box" type="checkbox" value="assembly:{{ a.id }}" @change="syncHead()"></td>
+      {% if 'id' in shown %}<td class="col-id muted">#{{ a.id }}</td>{% endif %}
+      {% if 'thumb' in shown %}<td class="col-thumb">{% include "inventory/_thumb.html" with image=a.image %}</td>{% endif %}
+      {% if 'name' in shown %}<td class="col-name">{{ a.display_name }}</td>{% endif %}
+      {% if 'blueprint' in shown %}<td class="muted"><a class="ref-link" href="{% url 'inventory:assembly_blueprint_preview' a.blueprint.id %}" data-no-row>{{ a.blueprint.name }}</a></td>{% endif %}
+      {% if 'customer' in shown %}<td class="muted">{% if a.customer %}<a class="ref-link" href="{% url 'inventory:customer_preview' a.customer.id %}" data-no-row>{{ a.customer.name }}</a>{% endif %}</td>{% endif %}
+      {% if 'manufacturer' in shown %}<td class="muted">{% if a.manufacturer %}<a class="ref-link" href="{% url 'inventory:partner_preview' a.manufacturer.id %}" data-no-row>{{ a.manufacturer.name }}</a>{% endif %}</td>{% endif %}
+      {% if 'assigned' in shown %}<td class="muted">{% include "inventory/_assigned_cell.html" with hop=a.assigned stop=1 pill=a.place_state %}</td>{% endif %}
+      {% if 'progress' in shown %}<td class="col-num muted">{% if a.build_total %}{{ a.build_done }}/{{ a.build_total }}{% else %}{% trans "N/A" %}{% endif %}</td>{% endif %}
+      {% include "inventory/_assigned_cells.html" with row=a %}
+      {% include "inventory/_created_cells.html" with row=a %}
+      {% if 'status' in shown %}<td class="col-status"><span class="state-pill state-{{ a.state_key }}">{{ a.state_label }}</span></td>{% endif %}
+      {% include "inventory/_cf_cells.html" with cells=a.cf_cells %}
+      <td class="col-actions">
+        <div class="actions-cell">
+          <a class="icon-btn" href="{% url 'inventory:assembly_maintenance' a.id %}" data-no-row
+             aria-label="{% trans 'Maintenance' %}">{% include "icons/lucide/wrench.html" %}</a>
+          <a class="icon-btn" href="{% url 'inventory:assembly_items' a.id %}" data-no-row
+             aria-label="{% trans 'Add items' %}">{% include "icons/lucide/item_plus.html" %}</a>
+          {% if can.edit %}<button type="button" class="icon-btn" aria-label="{% trans 'Assign' %}"
+                  data-token="assembly:{{ a.id }}" @click.stop="openRowMove($el.dataset.token)">{% include "icons/lucide/move.html" %}</button>
+          {% else %}{% include "inventory/_off_btn.html" with cls="icon-btn" icon="icons/lucide/move.html" aria=_("Assign") only %}{% endif %}
+          {% url 'inventory:assembly_copy' a.id as copy_modal_url %}
+          {% url 'inventory:assembly_delete' a.id as del_modal_url %}
+          {% include "inventory/_entity_ops.html" with copy_modal_url=copy_modal_url del_modal_url=del_modal_url can=can only %}
+        </div>
+      </td>
+    </tr>
+    {% endfor %}
+    {% if not page_obj.paginator.count %}
+      {% include "inventory/_empty_row.html" %}
+    {% endif %}
+  </tbody>
+</table>
+</div>
+{% include "inventory/_pager.html" %}
+{% endwith %}

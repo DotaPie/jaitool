@@ -1,0 +1,32 @@
+{% load i18n %}
+<template x-for="f in fields" :key="f.key">
+  <div class="contents">
+    <label>
+      <span x-text="f.label"></span>
+      <template x-if="f.unique"><span class="label-ico">{% include "icons/lucide/unique.html" %}</span></template>
+    </label>
+    <div class="field">
+      <template x-if="f.type === 'text'"><input type="text" x-model="values[f.key]"></template>
+      <template x-if="f.type === 'checkbox'"><input type="checkbox" x-model="values[f.key]"></template>
+      <template x-if="f.type === 'date'"><div><input type="text" data-date x-model="values[f.key]"></div></template>
+      <template x-if="f.type === 'radio'">
+        <div class="mode-switch">
+          <label class="icon-btn wide"><input type="radio" class="visually-hidden" :name="'cf_' + f.key" value="" x-model="values[f.key]"><span class="cf-blank">{% trans "None" %}</span></label>
+          <template x-for="opt in f.options" :key="opt">
+            <label class="icon-btn wide"><input type="radio" class="visually-hidden" :name="'cf_' + f.key" :value="opt" x-model="values[f.key]"><span x-text="opt"></span></label>
+          </template>
+        </div>
+      </template>
+      <template x-if="f.type === 'dropdown'">
+        <div>
+          <select x-model="values[f.key]">
+            <option value="" :selected="!values[f.key]">-</option>
+            <template x-for="opt in f.options" :key="opt">
+              <option :value="opt" x-text="opt" :selected="values[f.key] === opt"></option>
+            </template>
+          </select>
+        </div>
+      </template>
+    </div>
+  </div>
+</template>

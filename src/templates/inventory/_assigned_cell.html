@@ -1,0 +1,1 @@
+{% load i18n %}{% if hop %}{% if pill %}<span class="state-pill state-{{ pill }}">{% endif %}{% include "inventory/_assigned_to.html" with location=hop.location assigned_user=hop.user via=via stop=stop only %}{% if pill %}</span>{% endif %}{% endif %}

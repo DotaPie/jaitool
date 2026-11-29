@@ -1,0 +1,29 @@
+{% load i18n formatting %}
+{% if ask %}
+<section class="chart-card" data-ask>
+  <form class="phone-scan" hx-post="{{ scan_url }}" hx-target="#phone-region" hx-swap="innerHTML">
+    <input type="hidden" name="item" value="{{ ask.item.pk }}">
+    <input type="number" name="amount" min="0" step="any" inputmode="decimal" class="amount-input"
+           value="{{ ask.suggest }}" aria-label="{% trans 'Amount' %}">
+    <span class="muted">{{ ask.item.blueprint.unit }}</span>
+    <button type="submit" class="btn primary">{% trans "Add" %}</button>
+    <button type="button" class="btn" hx-get="{{ page_url }}" hx-target="#phone-region"
+            hx-swap="innerHTML">{% trans "Cancel" %}</button>
+  </form>
+</section>
+{% endif %}
+<section class="chart-card">
+  <h2>{% blocktrans %}Blueprints {{ done }}/{{ total }}{% endblocktrans %}</h2>
+  <div class="entity-list">
+    {% for r in rows %}
+    <div class="entity-row state-{{ r.state }}">
+      <span class="entity-ico">{% include r.blueprint.kind_icon %}</span>
+      <span class="entity-name">{{ r.name }}</span>
+      <span class="entity-total">{{ r.have|qty }}/{{ r.need|qty }}{% if r.unit %} {{ r.unit }}{% endif %}</span>
+    </div>
+    {% empty %}
+    <p class="muted">{% trans "This assembly's blueprint lists no item blueprints." %}</p>
+    {% endfor %}
+  </div>
+</section>
+{% include "_toasts_oob.html" %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  {% include "_page_title.html" %}
+  {% url cancel_url as burl %}{% include "_back_button.html" with fallback=back_to|default:burl %}
+</div>
+{% if tabs %}{% include "inventory/_entity_tabs.html" with guard=1 %}{% endif %}
+<div class="edit-layout">
+<form class="edit-main card" method="post" enctype="multipart/form-data" novalidate data-guard
+      {% if form.alpine %}x-data="{{ form.alpine }}"{% endif %}>
+  {% csrf_token %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  {% if head %}{% include "inventory/_form_actions.html" %}
+  {% else %}{% include "inventory/_form_actions.html" with creating=1 %}{% endif %}
+  <div class="card-scroll">
+  <div class="form-body">
+    <div class="form-rows">
+      {% for field in form %}
+        {% if field.name != "image" %}
+          {% if field.field.show_when %}<div class="contents" x-show="{{ field.field.show_when }}" x-cloak>{% endif %}
+          <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required and field.field.widget.input_type != "radio" %}<span class="req">*</span>{% endif %}{% if field.field.is_unique %}<span class="label-ico">{% include "icons/lucide/unique.html" %}</span>{% endif %}</label>
+          <div class="field">
+            {{ field }}
+            {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+          </div>
+          {% if field.field.show_when %}</div>{% endif %}
+          {% if form.image and field.name == form.image_after|default:"name" %}{% include "inventory/_image_field.html" with image=form.image.value %}{% endif %}
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+  </div>
+</form>
+</div>
+{% endblock %}

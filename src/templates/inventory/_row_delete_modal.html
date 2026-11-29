@@ -1,0 +1,19 @@
+{% load i18n %}
+<div class="modal-overlay" id="row-delete-modal" style="display: none" data-dismiss>
+  <div class="modal-card">
+    <h2 id="row-delete-title"></h2>
+    <ul class="modal-list" id="row-delete-list" hidden></ul>
+    {% if place %}
+    <div class="form-rows" id="row-delete-place" style="display: none">
+      {% include "inventory/_warehouse_row.html" with sel_id="row-delete-location" %}
+    </div>
+    {% endif %}
+    <form method="post" id="row-delete-form">
+      {% csrf_token %}
+      <div class="modal-actions">
+        <button type="button" class="btn" data-dismiss>{% trans "Cancel" %}</button>
+        <button type="submit" class="btn danger" id="row-delete-go" data-label="{% trans 'Delete' %}">{% trans "Delete" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
