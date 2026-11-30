@@ -39,6 +39,10 @@ COPY src ./src
 COPY entrypoint.sh gunicorn.conf.py healthcheck.py ./
 RUN chmod +x entrypoint.sh
 
+# Set by the build workflow: dev-<sha> on a branch, the tag on a release. Late, so a new version reuses the layers above.
+ARG APP_VERSION=dev
+ENV APP_VERSION=$APP_VERSION
+
 EXPOSE 8000
 
 # The start period covers the entrypoint's backup and migrations, which can take minutes on a big database.

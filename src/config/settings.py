@@ -66,7 +66,8 @@ BACKUP_KEY = _backup_key()
 # A DEV_ switch is never true in prod.
 DEBUG = env.bool("DEV_DJANGO_DEBUG", default=False)
 
-APP_VERSION = "0.9.0"
+# Baked into the image by the build workflow; a dev-<sha> version never parses, so a dev build never offers an update.
+APP_VERSION = env("APP_VERSION", default="dev")
 GITHUB_REPO = env("GITHUB_REPO", default="DotaPie/jaitool")
 
 # Every host on purpose (an IP, a hostname or a proxy alike): emailed and printed links use PUBLIC_URL, never the Host header.
