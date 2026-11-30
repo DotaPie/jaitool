@@ -19,4 +19,7 @@ python src/manage.py bootstrap_default_location
 echo "Collecting static files..."
 python src/manage.py collectstatic --noinput
 
+echo "Compiling translations..."
+python src/manage.py compilemessages
+
 exec "$@"
