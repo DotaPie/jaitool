@@ -9,6 +9,7 @@ env/
 # Django
 *.log
 /staticfiles/
+*.mo
 /storage/*/*
 !/storage/*/.gitkeep
 /certs/*

@@ -465,6 +465,8 @@ SESSION_COOKIE_HTTPONLY = True
 X_FRAME_OPTIONS = "DENY"
 
 # No SSL redirect or HSTS: either would break every plain-http install.
+SILENCED_SYSTEM_CHECKS += ["security.W004", "security.W008"]
+
 if PUBLIC_URL.startswith("https://"):
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True

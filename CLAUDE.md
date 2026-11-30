@@ -49,11 +49,11 @@ hand-written.
 - **No helper text unless asked:** no hints, subtitles, counts or notes beside a label.
 - **Every user-facing string ships in all supported languages (`settings.LANGUAGES`) in the same
   change.** Mark it (`{% trans %}`, `_()`), run the first two commands, fill every new and fuzzy entry
-  in each `.po`, then compile and restart `web`:
+  in each `.po`, then restart `web`, which compiles them:
   ```bash
   docker compose exec -T -w /app/src web python manage.py makemessages -a --add-location=file --no-obsolete
   docker compose exec -T web sh -c 'for f in src/locale/*/LC_MESSAGES/django.po; do msgcat --width=120 -o "$f" "$f"; done'
-  docker compose exec -T -w /app/src web python manage.py compilemessages
+  docker compose restart web
   ```
 
 ### 2.1 Comments

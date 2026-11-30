@@ -16,7 +16,7 @@ WORKDIR /app
 # pinned one comes from PGDG.
 # `fonts-dejavu-core` is for the QR labels only: reportlab's built-in faces are WinAnsi and cannot spell
 # a Slovak name. Without it `inventory.labels.fonts` falls back and the accents come out wrong.
-# `gettext` is for makemessages and compilemessages only: the app itself reads the committed .mo.
+# gettext compiles the translations at every start (entrypoint.sh), and is for makemessages.
 # Security: apt trusts whatever the PGDG key signs, so the download must match its published fingerprint.
 ARG PG_MAJOR=16
 RUN apt-get update \
