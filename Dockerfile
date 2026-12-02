@@ -1,4 +1,5 @@
-FROM python:3.14.10-slim
+# The digest: upstream rebuilds a tag in place, so without it the image could change with no PR to test it.
+FROM python:3.14.10-slim@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
