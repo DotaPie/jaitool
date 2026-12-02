@@ -1,0 +1,17 @@
+services:
+  web:
+    image: ghcr.io/dotapie/jaitool:latest
+    env_file: .env
+    volumes:
+      - ./storage/media:/app/storage/media      # uploads
+      - ./storage/backups:/app/storage/backups  # dumps
+      - ./certs:/app/certs:ro                   # fullchain.pem + privkey.pem, for HTTPS_ENABLED
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    # Docker keeps logs forever by default: rotated at 10 MB, 20 files, 200 MB at most.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "20"

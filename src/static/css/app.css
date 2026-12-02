@@ -356,15 +356,6 @@ body.centered { display: grid; place-items: center; min-height: 100vh; }
 .auth-card .btn, .phone-login .btn { margin-top: 18px; }
 .auth-card .auth-link { align-self: center; margin-top: 10px; font-size: 13px; }
 
-@font-face {
-  font-family: "Shantell Sans"; font-weight: 500; font-display: swap;
-  src: url("../fonts/shantell-sans-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122;
-}
-@font-face {
-  font-family: "Shantell Sans"; font-weight: 500; font-display: swap;
-  src: url("../fonts/shantell-sans-latin-ext.woff2") format("woff2"); unicode-range: U+0100-024F, U+1E00-1EFF;
-}
-
 body.error-page { align-items: center; justify-content: center; padding: 80px 16px; text-align: center; }
 .error-main { display: flex; flex-direction: column; align-items: center; width: min(640px, 100%); }
 
@@ -376,7 +367,7 @@ body.error-page { align-items: center; justify-content: center; padding: 80px 16
 .error-thought p {
   position: absolute; left: 17.5%; right: 17.5%; top: 19%; height: 44%; margin: 0;
   display: flex; align-items: center; justify-content: center;
-  color: var(--text); font: 500 min(21px, 7cqw)/1.25 "Shantell Sans", system-ui, sans-serif;
+  color: var(--text); font-weight: 500; font-size: min(21px, 7cqw); line-height: 1.25;
 }
 
 .error-code {

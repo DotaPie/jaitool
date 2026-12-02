@@ -6,18 +6,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# pg_dump / pg_restore, for Backup and restore (see `core.backups`).
-#
-# PG_MAJOR must match the server: pg_restore 17 opens every restore with `SET transaction_timeout = 0`,
-# which does not exist before 17, so against a 16 server it fails on the first statement. An older
-# client against a newer server refuses outright.
-#
-# Change this in step with the `db` image in docker-compose.yml. Debian carries one version only, so the
-# pinned one comes from PGDG.
-# `fonts-dejavu-core` is for the QR labels only: reportlab's built-in faces are WinAnsi and cannot spell
-# a Slovak name. Without it `inventory.labels.fonts` falls back and the accents come out wrong.
-# gettext compiles the translations at every start (entrypoint.sh), and is for makemessages.
-# Security: apt trusts whatever the PGDG key signs, so the download must match its published fingerprint.
+# PG_MAJOR must be the Postgres server's major version, or the backups' pg_dump and pg_restore fail.
+# Security: apt trusts whatever the PGDG key signs, so the key must match its published fingerprint.
+# fonts-dejavu-core: the QR labels' Slovak accents. gettext: the translations, compiled at every start.
 ARG PG_MAJOR=16
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl gnupg \

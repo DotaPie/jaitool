@@ -1,6 +1,17 @@
 #!/bin/sh
 set -e
 
+# docker run --rm <image> keygen: fresh secrets for .env, printed before anything needs the settings or the database.
+if [ "$1" = keygen ]; then
+  exec python -c '
+import secrets, pyrage
+print("DATABASE_PASSWORD=" + secrets.token_hex(24))
+print("SETUP_TOKEN=" + secrets.token_hex(16))
+print("SECRET_KEY=" + secrets.token_hex(32))
+print("BACKUP_KEY=" + str(pyrage.x25519.Identity.generate()))
+'
+fi
+
 # A container can start before its database does. See the command.
 echo "Waiting for the database..."
 python src/manage.py wait_for_db
