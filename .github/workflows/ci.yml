@@ -1,5 +1,6 @@
 # Every PR: the image builds, check --deploy has no warning, no model change lacks its migration,
-# and every language has each string translated, none fuzzy, and compiles (or the container would not start).
+# every language has each string translated, none fuzzy, and compiles (or the container would not start),
+# and every page opens (the smoke test).
 name: CI
 
 on:
@@ -11,35 +12,47 @@ permissions:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: jaitool
+        ports:
+          - 5432:5432
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v5
 
       - name: Build the image
         run: docker build -t jaitool-ci .
 
-      # Throwaway values, since the settings refuse to load without them. No database is started.
+      # Throwaway values, since the settings refuse to load without them. The database is the postgres service,
+      # which the containers reach through the host network.
       - name: Settings for the checks
         run: |
           {
             echo "SECRET_KEY=$(openssl rand -hex 32)"
             echo "BACKUP_KEY=$(docker run --rm --entrypoint python jaitool-ci -c 'import pyrage; print(pyrage.x25519.Identity.generate())')"
             echo "PUBLIC_URL=https://ci.example.com"
-            echo "DATABASE_URL=postgres://ci@localhost/ci"
+            echo "DATABASE_URL=postgres://postgres:ci@localhost:5432/jaitool"
           } > ci.env
 
       - name: check --deploy
-        run: docker run --rm --env-file ci.env --entrypoint python jaitool-ci src/manage.py check --deploy --fail-level WARNING
+        run: docker run --rm --network host --env-file ci.env --entrypoint python jaitool-ci src/manage.py check --deploy --fail-level WARNING
 
-      # With no database it cannot check the migration history, and warns so on every run.
       - name: makemigrations --check
-        run: docker run --rm --env-file ci.env --entrypoint python jaitool-ci -W ignore::RuntimeWarning src/manage.py makemigrations --check --dry-run
+        run: docker run --rm --network host --env-file ci.env --entrypoint python jaitool-ci src/manage.py makemigrations --check --dry-run
 
       - name: Translations
         run: |
-          docker run --rm --env-file ci.env --entrypoint sh jaitool-ci -c '
+          docker run --rm --network host --env-file ci.env --entrypoint sh jaitool-ci -c '
             cd src && python manage.py makemessages -a --no-obsolete > /dev/null || exit 1
             for po in locale/*/LC_MESSAGES/django.po; do
               bad="$(msgattrib --untranslated "$po")$(msgattrib --only-fuzzy "$po")"
               [ -z "$bad" ] || { echo "::error::$po has untranslated or fuzzy strings"; echo "$bad"; exit 1; }
             done
             python manage.py compilemessages > /dev/null'
+
+      - name: Smoke test
+        run: docker run --rm --network host --env-file ci.env -w /app/src --entrypoint python jaitool-ci manage.py test --noinput
