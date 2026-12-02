@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center">Just Another Inventory Tool (JAI Tool) is a simple, self-hosted app for small teams.
+<p align="center">Just Another Inventory Tool (JAI Tool) is a simple, self-hosted inventory app for small teams.
 Plenty of features without the complexity of ERP software.</p>
 
 > TODO README.md

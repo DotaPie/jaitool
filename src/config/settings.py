@@ -19,6 +19,11 @@ REPO_DIR = BASE_DIR.parent
 env = environ.Env()
 environ.Env.read_env(REPO_DIR / ".env")
 
+# Security: an install still holding a placeholder from the example must not start, and must say which ones.
+_PLACEHOLDERS = sorted(name for name, value in os.environ.items() if "change-me" in value)
+if _PLACEHOLDERS:
+    raise ImproperlyConfigured("Still change-me, replace it in .env: " + ", ".join(_PLACEHOLDERS))
+
 # ---------------------------------------------------------------------------
 # Bootstrap
 # ---------------------------------------------------------------------------
