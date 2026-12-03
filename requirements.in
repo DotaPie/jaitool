@@ -11,7 +11,7 @@ gunicorn==26.2.0
 
 # QR codes and the bulk label PDF.
 segno==1.6.6
-reportlab==5.1.0
+reportlab==5.1.2
 
 # The s3 and azure file stores (MEDIA_STORAGE_BACKEND, BACKUP_STORAGE_BACKEND). Installed always, so
 # switching is a .env edit.
