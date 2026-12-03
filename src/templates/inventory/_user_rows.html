@@ -1,0 +1,20 @@
+{% load i18n %}
+{% trans "User" as user_label %}
+{% trans "Remove user" as drop_user %}
+<div class="user-rows" x-show="maintainer === 'users'" x-cloak>
+  <template x-for="(row, i) in users" :key="row.key">
+    <div class="user-row">
+      <select x-model="row.id" :name="row.id ? 'maintainer_users' : null" data-search
+              :class="{ 'is-unset': !row.id }" aria-label="{{ user_label }}"{% if lock %} :disabled="{{ lock }}"{% endif %}>
+        <option value="" disabled>{% trans "- Choose a user -" %}</option>
+        {% for u in all_users %}<option value="{{ u.pk }}" :disabled="takenElsewhere('{{ u.pk }}', row.key)">{{ u.email }}</option>{% endfor %}
+      </select>
+      <button type="button" class="icon-btn danger" @click="removeUser(i)"
+              aria-label="{{ drop_user }}"{% if lock %} :disabled="{{ lock }}"{% endif %}>{% include "icons/lucide/trash.html" %}</button>
+    </div>
+  </template>
+  <div>
+    <button type="button" class="btn" :class="{ 'is-off': addOff }" :aria-disabled="addOff ? 'true' : null"
+            @click="addUser()"{% if lock %} :disabled="{{ lock }}"{% endif %}>{% include "icons/lucide/plus.html" %}{% trans "Add user" %}</button>
+  </div>
+</div>

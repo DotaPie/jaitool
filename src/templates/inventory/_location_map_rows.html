@@ -1,0 +1,38 @@
+{% load i18n formatting %}
+{% with search_param="mapq" search_value=mapq hx_target="#location-map-rows" hx_base=rows_url page_param="mappage" size_param="mapsize" extra_qs="frag=rows" search_extra="frag=rows" size_extra="frag=rows" cp_target="#location-map-rows" sf_target="#location-map-rows" sf_include="[name=mapq]" cp_include="[name=mapq]" %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+</div>
+<div class="table-scroll">
+<table class="table">
+  <thead>
+    <tr>{% include "inventory/_thead.html" %}<th class="col-fill"></th></tr>
+  </thead>
+  <tbody>
+    {% for r in page_obj %}
+    <tr class="row-link" data-href="{{ r.preview_url }}">
+      {% if 'id' in shown %}<td class="col-id muted">#{{ r.obj.id }}</td>{% endif %}
+      {% if 'thumb' in shown %}<td class="col-thumb">{% include "inventory/_thumb.html" with image=r.obj.image %}</td>{% endif %}
+      {% if 'name' in shown %}<td class="col-name">
+        <span class="assign-ico">{% include r.icon %}</span>
+        {{ r.obj.display_name }}
+      </td>{% endif %}
+      {% if 'quantity' in shown %}<td class="col-num muted">{% if r.kind == 'lot' %}{{ r.quantity|qty }} {{ r.blueprint.unit }}{% else %}<span>{% trans "N/A" %}</span>{% endif %}</td>{% endif %}
+      {% if 'blueprint' in shown %}<td class="muted"><a class="ref-link" href="{{ r.blueprint_url }}" data-no-row>{{ r.blueprint.name }}</a></td>{% endif %}
+      {% if 'category' in shown %}<td class="muted">{% if r.kind == 'assembly' %}<span>{% trans "N/A" %}</span>{% elif r.category %}<a class="ref-link" href="{% url 'inventory:category_preview' r.category.id %}" data-no-row>{{ r.category.name }}</a>{% endif %}</td>{% endif %}
+      {% if 'customer' in shown %}<td class="muted">{% if r.customer %}<a class="ref-link" href="{% url 'inventory:customer_preview' r.customer.id %}" data-no-row>{% if r.assembly %}<span class="assign-ico">{% include "icons/lucide/link.html" %}</span>{% endif %}{{ r.customer.name }}</a>{% endif %}</td>{% endif %}
+      {% if 'assembly' in shown %}<td class="muted">{% include "inventory/_assigned_to.html" with assembly=r.in_assembly stop=1 only %}</td>{% endif %}
+      {% if 'assigned' in shown %}<td class="muted">{% include "inventory/_assigned_cell.html" with hop=r.assigned via=r.in_assembly stop=1 %}</td>{% endif %}
+      {% include "inventory/_assigned_cells.html" with row=r.obj %}
+      {% include "inventory/_created_cells.html" with row=r.obj %}
+      <td class="col-fill"></td>
+    </tr>
+    {% endfor %}
+    {% if not page_obj.paginator.count %}
+      {% include "inventory/_empty_row.html" %}
+    {% endif %}
+  </tbody>
+</table>
+</div>
+{% include "inventory/_pager.html" %}
+{% endwith %}

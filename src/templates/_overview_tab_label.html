@@ -1,0 +1,1 @@
+{% load i18n %}<span id="ov-{{ tab }}-label"{% if oob %} hx-swap-oob="true"{% endif %}>{% if tab == "ongoing" %}{% include "_tab_label.html" with label=_("Ongoing") count=count|default:None only %}{% else %}{% include "_tab_label.html" with label=_("Attention") count=count|default:None only %}{% endif %}</span>

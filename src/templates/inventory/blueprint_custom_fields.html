@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+{{ custom_fields_data|json_script:"cf-data" }}
+{{ affected_count|json_script:"affected-count" }}
+{% include "inventory/_subpage_head.html" %}
+
+<div class="edit-layout">
+<form class="edit-main is-wide is-snug card" method="post" novalidate data-guard x-data="schemaForm()">
+  {% csrf_token %}
+  {% include "inventory/_form_actions.html" %}
+
+  <div class="card-scroll">
+  {% include "inventory/_custom_fields_builder.html" %}
+  </div>
+
+  {% include "inventory/_custom_fields_modal.html" %}
+</form>
+</div>
+{% endblock %}

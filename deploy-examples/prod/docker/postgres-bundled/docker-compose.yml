@@ -1,0 +1,48 @@
+services:
+  db:
+    # 18, here or elsewhere: the app's backups run pg_dump and pg_restore 18, which refuse another major version.
+    image: postgres:18
+    restart: unless-stopped
+    # Security: the app connects as DATABASE_USER, never the superuser, or a restored dump could run shell commands.
+    # create-app-role at the end makes DATABASE_USER on the first start only, with an empty volume.
+    environment:
+      POSTGRES_DB: jaitool
+      POSTGRES_USER: postgres        # used once, to create DATABASE_USER; it keeps no password
+      POSTGRES_PASSWORD: postgres    # used once, to create DATABASE_USER; removed right after
+    # Not .../data: from 18 on, the image keeps its data a level down, in a folder named after the version.
+    volumes:
+      - pgdata:/var/lib/postgresql
+    configs:
+      - source: create-app-role
+        target: /docker-entrypoint-initdb.d/01-create-app-role.sql
+
+  web:
+    image: ghcr.io/dotapie/jaitool:latest
+    env_file: .env
+    depends_on: [db]
+    volumes:
+      - ./storage/media:/app/storage/media      # uploads
+      - ./storage/backups:/app/storage/backups  # dumps
+      - ./certs:/app/certs:ro                   # fullchain.pem + privkey.pem, for HTTPS_ENABLED
+    ports:
+      - "8000:8000"                   
+    restart: unless-stopped
+    # Docker keeps logs forever by default: rotated at 10 MB, 20 files, 200 MB at most.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "20"
+
+volumes:
+  pgdata:
+
+# Run by the postgres image on the first start, after compose has filled in the values from .env.
+configs:
+  create-app-role:
+    content: |
+      -- Security: never SUPERUSER. A restore runs a backup's SQL as this role.
+      CREATE ROLE "${DATABASE_USER}" LOGIN PASSWORD '${DATABASE_PASSWORD}' CREATEDB;
+      ALTER DATABASE jaitool OWNER TO "${DATABASE_USER}";
+      -- Security: the superuser keeps the local socket only, so it has no password to leak or guess.
+      ALTER ROLE CURRENT_USER PASSWORD NULL;

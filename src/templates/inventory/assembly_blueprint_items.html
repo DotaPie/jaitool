@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+{% include "inventory/_subpage_head.html" %}
+
+<div class="toolbar">
+  <h2>{% trans "Available blueprints" %}</h2>
+</div>
+<div id="available-region">{% include "inventory/_blueprint_available_table.html" %}</div>
+
+<div class="toolbar is-next">
+  <h2>{% trans "Added blueprints" %}</h2>
+</div>
+<div id="items-region">{% include "inventory/_blueprint_materials_table.html" %}</div>
+{% include "inventory/_row_delete_modal.html" %}
+{% endblock %}

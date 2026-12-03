@@ -1,0 +1,33 @@
+{% extends "phone/base.html" %}
+{% load i18n imaging %}
+
+{% block bar %}
+<h1>{{ title }}</h1>
+{% include "_back_button.html" with fallback=back_url %}
+{% endblock %}
+
+{% block content %}
+<section class="chart-card">
+  <div class="form-rows form-rows--compact form-rows--stacked">
+    {% for r in rows %}
+    <label>{{ r.label }}</label>
+    <div class="field">
+      {% if r.states %}
+      <div class="field-text is-lines">{% for s in r.states %}<div><span class="state-icon">{% include s.icon %}</span>{{ s.label }}</div>{% endfor %}</div>
+      {% elif r.pill %}
+      <div class="field-text"><span class="state-pill state-{{ r.pill }}">{{ r.text }}</span></div>
+      {% elif r.lines %}
+      <div class="field-text is-lines">{{ r.text|default:"-" }}</div>
+      {% else %}
+      <div class="field-text">{% if r.icon and r.text %}<span class="state-icon">{% include r.icon %}</span>{% endif %}{{ r.text|default:"-" }}{% if r.via %} <span class="state-icon via-ico">{% include "icons/lucide/link.html" %}</span>{{ r.via.text }}{% endif %}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+    <label>{% trans "Thumbnail" %}</label>
+    <div class="field">
+      {% if obj.image %}<img class="image-preview" src="{{ obj.image|image_url }}" alt="">
+      {% else %}<div class="field-text">-</div>{% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

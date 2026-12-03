@@ -1,0 +1,21 @@
+{% load i18n %}
+{% if q %}
+<div class="entity-list">
+  {% for r in rows %}
+  {% if r.url %}
+  <a class="entity-row{% if r.state %} state-{{ r.state }}{% endif %}" href="{{ r.url }}">
+  {% else %}
+  <button type="button" class="entity-row{% if r.state %} state-{{ r.state }}{% endif %}" hx-post="{{ scan_url }}" hx-vals='{"code": "{{ r.pk }}"}'
+          hx-target="#phone-region" hx-swap="innerHTML">
+  {% endif %}
+    <span class="entity-ico">{% include r.icon %}</span>
+    <span class="phone-row-text">
+      <span class="entity-name">{{ r.name }}{% if r.id_note %} <span class="muted">{{ r.id_note }}</span>{% endif %}</span>
+      <span class="entity-name muted small">{{ r.sub }}</span>
+    </span>
+  {% if r.url %}</a>{% else %}</button>{% endif %}
+  {% empty %}
+  <p class="muted">{{ empty }}</p>
+  {% endfor %}
+</div>
+{% endif %}

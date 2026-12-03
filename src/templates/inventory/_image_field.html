@@ -1,0 +1,32 @@
+{% load i18n imaging %}
+<div class="contents"
+     x-data="imageField('{% if image %}{{ image|thumb_url|escapejs }}{% endif %}', '{% if image %}{{ image|image_url|escapejs }}{% endif %}', true)"
+     @blueprint-picture.window="inherit($event.detail)">
+  <label>
+    <span>{% trans "Thumbnail" %}</span>
+  </label>
+  <div class="field">
+    <button type="button" class="image-thumb" @click="open()"
+            :aria-label="'{% trans 'Edit thumbnail' %}'">
+      <template x-if="preview"><img class="image-thumb-img" :src="preview" alt=""></template>
+      <template x-if="!preview"><span class="image-thumb-empty">{% include "icons/lucide/image_off.html" %}</span></template>
+      <span class="image-thumb-edit" aria-hidden="true">{% include "icons/lucide/pencil.html" %}</span>
+    </button>
+  </div>
+  {% if form.image.errors %}
+  <label></label>
+  <div class="field">{% for e in form.image.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+  {% endif %}
+
+  <input type="file" name="image" id="id_image" accept="image/*"
+         x-ref="file" @change="onFiles($event.target.files)" class="visually-hidden">
+  <input type="checkbox" name="image-clear" id="image-clear_id"
+         x-model="cleared" class="visually-hidden" tabindex="-1" aria-hidden="true">
+
+  <div class="modal-overlay" x-show="modalOpen" x-cloak
+       @click.self="cancel()" @keydown.escape.window="cancel()">
+    <div class="modal-card image-modal">
+      {% include "inventory/_image_modal.html" %}
+    </div>
+  </div>
+</div>

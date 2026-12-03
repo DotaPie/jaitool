@@ -1,0 +1,43 @@
+{% load i18n %}
+{% trans "Delete" as lbl_del %}
+<div class="gal-grid">
+  {% for img in images %}
+  <figure class="gal-tile" data-full="{{ img.full_url }}"
+          data-download="{{ img.download_url }}" data-name="{{ img.original_name }}">
+    <div class="gal-frame">
+      <div class="gal-shot" style="width: {{ img.thumb_size.0 }}px; aspect-ratio: {{ img.thumb_size.0 }}/{{ img.thumb_size.1 }}"
+           @click="open({{ forloop.counter0 }})" role="button" tabindex="0"
+           @keydown.enter="open({{ forloop.counter0 }})">
+        <img src="{{ img.thumb_url }}" alt="{{ img.original_name }}" loading="lazy">
+        <label class="gal-pick" @click.stop>
+          <input type="checkbox" class="sel-box" value="{{ img.pk }}" data-name="{{ img.original_name }}" @change="syncHead()"
+                 aria-label="{{ img.original_name }}">
+        </label>
+        {% if can.edit %}
+        <button type="button" class="icon-btn danger gal-del" data-name="{{ img.original_name }}"
+                @click.stop="openRowDelete('{{ img.pk }}', $el.dataset.name)"
+                aria-label="{{ lbl_del }}">{% include "icons/lucide/trash.html" %}</button>
+        {% else %}
+        <span class="icon-btn danger gal-del is-off" aria-disabled="true"
+              @click.stop aria-label="{{ lbl_del }}">{% include "icons/lucide/trash.html" %}</span>
+        {% endif %}
+      </div>
+    </div>
+    <figcaption class="gal-name"><span>{{ img.original_name }}</span></figcaption>
+  </figure>
+  {% endfor %}
+
+  {% if can.edit %}
+  <button type="button" class="gal-tile gal-add" @click="pick()">
+    <span class="gal-add-ico">{% include "icons/lucide/plus.html" %}</span>
+    <span class="gal-add-text">{% trans "Add images" %}</span>
+  </button>
+  {% else %}
+  <span class="gal-tile gal-add is-off" aria-disabled="true">
+    <span class="gal-add-ico">{% include "icons/lucide/plus.html" %}</span>
+    <span class="gal-add-text">{% trans "Add images" %}</span>
+  </span>
+  {% endif %}
+</div>
+{% if request.htmx %}{% include "_tab_count.html" with count=gallery_count count_id="tab-count-gallery" oob=1 only %}{% endif %}
+{% include "_toasts_oob.html" %}

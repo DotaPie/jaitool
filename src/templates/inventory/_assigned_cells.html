@@ -1,0 +1,4 @@
+{% load formatting people %}
+{% if 'assigned_on' in shown %}<td class="col-date muted">{{ row.assigned_at|day }}</td>{% endif %}
+{% if 'due_date' in shown %}<td class="col-date muted">{% if row.due_state %}<span class="state-pill state-{{ row.due_state }}">{{ row.due_date|day }}</span>{% else %}{{ row.due_date|day }}{% endif %}</td>{% endif %}
+{% if 'assigned_by' in shown %}<td class="muted">{% user_link row.assigned_by_email %}</td>{% endif %}

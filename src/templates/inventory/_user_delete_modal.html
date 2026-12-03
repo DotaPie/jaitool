@@ -1,0 +1,21 @@
+{% load i18n %}
+<div class="modal-overlay" data-dismiss>
+  <div class="modal-card">
+    {% if held %}
+    <h2>{% blocktrans with name=target.email loc=home.name %}Delete {{ name }} and assign these to {{ loc }}?{% endblocktrans %}</h2>
+    <ul class="modal-list">
+      {% for obj in held %}<li>{{ obj.display_name }}</li>{% endfor %}
+      {% if held_more %}<li>...</li>{% endif %}
+    </ul>
+    {% else %}
+    <h2>{% blocktrans with name=target.email %}Delete {{ name }}?{% endblocktrans %}</h2>
+    {% endif %}
+    <form method="post" action="{% url 'inventory:user_delete' target.pk %}">
+      {% csrf_token %}
+      <div class="modal-actions">
+        <button type="button" class="btn" data-dismiss>{% trans "Cancel" %}</button>
+        <button type="submit" class="btn danger">{% trans "Delete" %}</button>
+      </div>
+    </form>
+  </div>
+</div>

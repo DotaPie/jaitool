@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+{{ schedules|json_script:"schedules-data" }}
+<div class="page-head">
+  {% include "_page_title.html" %}
+</div>
+<div x-data="tabbed('{{ open_tab }}', {
+              qr: {{ form.qr_sign_in_limited.value|yesno:"true,false,false" }},
+              auto: {{ form.backup_auto_enabled.value|yesno:"true,false,false" }},
+              cleanup: {{ form.cleanup_auto_enabled.value|yesno:"true,false,false" }},
+              mail: {{ form.email_enabled.value|yesno:"true,false,false" }}, send: '' })">
+  <nav class="entity-tabs" aria-label="{% trans 'Sections' %}">
+    <button type="button" class="entity-tab" :class="{ active: tab === 'general' }"
+            @click="tab = 'general'">{% include "icons/lucide/settings.html" %}{% include "_tab_label.html" with label=_("General") only %}</button>
+    <button type="button" class="entity-tab" :class="{ active: tab === 'security' }"
+            @click="tab = 'security'">{% include "icons/lucide/lock.html" %}{% include "_tab_label.html" with label=_("Security") only %}</button>
+    <button type="button" class="entity-tab" :class="{ active: tab === 'backups' }"
+            @click="tab = 'backups'">{% include "icons/lucide/archive.html" %}{% include "_tab_label.html" with label=_("Backups") only %}</button>
+    <button type="button" class="entity-tab" :class="{ active: tab === 'cleanup' }"
+            @click="tab = 'cleanup'">{% include "icons/lucide/trash.html" %}{% include "_tab_label.html" with label=_("Automatic cleanup") only %}</button>
+    <button type="button" class="entity-tab" :class="{ active: tab === 'email' }"
+            @click="tab = 'email'">{% include "icons/lucide/mail.html" %}{% include "_tab_label.html" with label=_("Email") only %}</button>
+    <button type="button" class="entity-tab" :class="{ active: tab === 'alerts' }"
+            @click="tab = 'alerts'">{% include "icons/lucide/overview.html" %}{% include "_tab_label.html" with label=_("Attention & Ongoing") only %}</button>
+    <button type="button" class="entity-tab" :class="{ active: tab === 'assemblies' }"
+            @click="tab = 'assemblies'">{% include "icons/lucide/assembly.html" %}{% include "_tab_label.html" with label=_("Assemblies") only %}</button>
+  </nav>
+
+  <form class="edit-main card" id="settings-form" method="post" novalidate data-guard>
+    {% csrf_token %}
+    {% include "inventory/_form_actions.html" %}
+    <div class="card-scroll">
+    <div class="form-body">
+      <div class="form-rows" x-show="tab === 'general'" x-cloak>
+        <label for="{{ form.time_zone.id_for_label }}">{% trans 'Time zone' %}</label>
+        <div class="field">
+          {{ form.time_zone }}
+          {% for e in form.time_zone.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <label for="{{ form.date_format.id_for_label }}">{% trans 'Date format' %}</label>
+        <div class="field">
+          {{ form.date_format }}
+          {% for e in form.date_format.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <label for="{{ form.time_format.id_for_label }}">{% trans 'Time format' %}</label>
+        <div class="field">
+          {{ form.time_format }}
+          {% for e in form.time_format.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <label for="{{ form.decimal_separator.id_for_label }}">{% trans 'Decimal separator' %}</label>
+        <div class="field">
+          {{ form.decimal_separator }}
+          {% for e in form.decimal_separator.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <label for="{{ form.price_decimals.id_for_label }}">{% trans 'Price decimals' %}</label>
+        <div class="field">
+          {{ form.price_decimals }}
+          {% for e in form.price_decimals.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <label for="{{ form.currency_symbol.id_for_label }}">{% trans 'Currency symbol' %}<span class="req">*</span></label>
+        <div class="field">
+          {{ form.currency_symbol }}
+          {% for e in form.currency_symbol.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <label for="{{ form.default_vat_rate.id_for_label }}">{% trans 'Default VAT rate (%)' %}</label>
+        <div class="field">
+          {{ form.default_vat_rate }}
+          {% for e in form.default_vat_rate.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <label for="{{ form.default_item_location.id_for_label }}">{% trans 'Warehouse location for new items' %}</label>
+        <div class="field">
+          {{ form.default_item_location }}
+          {% for e in form.default_item_location.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <label for="{{ form.location_maps_enabled.id_for_label }}">{% trans 'Enable location maps' %}</label>
+        <div class="field">
+          {{ form.location_maps_enabled }}
+          {% for e in form.location_maps_enabled.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <label for="{{ form.update_check_enabled.id_for_label }}">{% trans 'Enable update check' %}</label>
+        <div class="field">
+          {{ form.update_check_enabled }}
+          {% for e in form.update_check_enabled.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+      </div>
+
+      <div class="form-rows" x-show="tab === 'security'" x-cloak>
+        {% include "_settings_security.html" %}
+      </div>
+
+      <div class="form-rows" x-show="tab === 'assemblies'" x-cloak>
+        {% for field in assembly_toggles %}
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        <div class="field">
+          {{ field }}
+          {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="form-rows" x-show="tab === 'alerts'" x-cloak>
+        {% for group, fields in alert_groups %}
+        <div class="rows-head">{{ group }}</div>
+        {% for field in fields %}
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        <div class="field">
+          {{ field }}
+          {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+        {% endfor %}
+        {% endfor %}
+      </div>
+
+      <div class="form-rows" x-show="tab === 'backups'" x-cloak>
+        {% include "_settings_backups.html" %}
+      </div>
+
+      <div class="form-rows" x-show="tab === 'cleanup'" x-cloak>
+        {% include "_settings_cleanup.html" %}
+      </div>
+
+      <div class="form-rows" x-show="tab === 'email'" x-cloak>
+        {% include "_settings_email.html" with send_row=True %}
+      </div>
+    </div>
+    </div>
+  </form>
+
+  {% url "email_test" as test_url %}
+  {% trans "Send test email" as test_heading %}
+  {% include "_email_send_modal.html" with which="test" heading=test_heading url=test_url users=mail_users pick=user.pk only %}
+
+  {% url "email_summary" as summary_url %}
+  {% trans "Send summary" as summary_heading %}
+  {% include "_email_send_modal.html" with which="summary" heading=summary_heading url=summary_url users=summary_users pick=summary_pick everyone=everyone only %}
+</div>
+{% endblock %}

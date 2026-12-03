@@ -1,0 +1,19 @@
+{% extends "setup/base.html" %}
+{% load i18n %}
+
+{% block body %}
+{% if error %}
+<div class="form-errors">
+  <p>{{ error }}</p>
+</div>
+{% endif %}
+
+<form method="post" novalidate data-setup-busy data-working="setup-working">
+  {% csrf_token %}
+  {% trans "Finish" as next_label %}
+  {% include "setup/_actions.html" with links=True %}
+</form>
+
+{% trans "Setting up" as working_heading %}
+{% include "_busy_overlay.html" with id="setup-working" heading=working_heading only %}
+{% endblock %}

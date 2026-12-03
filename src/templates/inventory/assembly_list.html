@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+<div class="list-page">
+<div x-data="tableTools('{% url 'label_print_form' %}', '{{ csrf_token }}', '{% url 'inventory:assembly_move' %}', '{{ default_location_id }}', '{% url 'inventory:assembly_bulk_delete' %}')">
+  <div class="page-head">
+    {% include "_page_title.html" %}
+  </div>
+  {% include "inventory/_entity_tabs.html" %}
+  <div id="table-region">{% include "inventory/_assembly_table.html" %}</div>
+  {% include "inventory/_assign_modal.html" with assign_key="assign_assemblies" %}
+</div>
+<div id="tree-modal"></div>
+</div>
+{% include "inventory/_table_tools.html" %}
+{% endblock %}

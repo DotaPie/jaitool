@@ -1,0 +1,50 @@
+{% load i18n formatting %}
+{% include "inventory/_info_bar.html" %}
+{% with search_param="q" search_value=q sf_include="[name=q],[name=cols]" cp_include="[name=q],[name=states]" %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+  <div class="toolbar-actions">
+    <div class="tool-group">
+      {% if can.edit %}<a class="btn primary" href="{% url 'inventory:assembly_blueprint_create' %}">{% include "icons/lucide/plus.html" %}{% trans "New assembly blueprint" %}</a>
+      {% else %}{% include "inventory/_off_btn.html" with cls="btn primary" icon="icons/lucide/plus.html" label=_("New assembly blueprint") %}{% endif %}
+    </div>
+  </div>
+</div>
+<div class="table-scroll">
+<table class="table">
+  <thead>
+    <tr>{% include "inventory/_thead.html" %}<th class="col-actions"></th></tr>
+  </thead>
+  <tbody>
+    {% for b in page_obj %}
+    {% url 'inventory:assembly_blueprint_delete' b.id as delete_url %}
+    {% url 'inventory:assembly_blueprint_create' as bp_create_url %}
+    {% url 'inventory:assembly_blueprint_items' b.id as blueprint_items_url %}
+    {% url 'inventory:assembly_blueprint_bom' b.id as bom_url %}
+    {% url 'inventory:assembly_blueprint_custom_fields' b.id as fields_url %}
+    <tr class="row-link" data-href="{% url 'inventory:assembly_blueprint_preview' b.id %}">
+      {% if 'id' in shown %}<td class="col-id muted">#{{ b.id }}</td>{% endif %}
+      {% if 'thumb' in shown %}<td class="col-thumb">{% include "inventory/_thumb.html" with image=b.image %}</td>{% endif %}
+      {% if 'name' in shown %}<td>{{ b.name }}</td>{% endif %}
+      {% if 'assemblies' in shown %}<td class="col-num muted">{{ b.assembly_count }}</td>{% endif %}
+      {% if 'buildable' in shown %}<td class="col-num muted"><span class="state-pill state-{{ b.stock_state }}">{% if b.material_count %}{{ b.buildable }}{% else %}{% trans "N/A" %}{% endif %}</span></td>{% endif %}
+      {% if 'min_buildable' in shown %}<td class="col-num muted">{{ b.min_buildable|default_if_none:"" }}</td>{% endif %}
+      {% if 'materials' in shown %}<td class="col-num muted">{{ b.material_count }}</td>{% endif %}
+      {% if 'suppliers' in shown %}<td class="col-num muted">{% if b.material_count %}{{ b.supplier_count }}{% else %}{% trans "N/A" %}{% endif %}</td>{% endif %}
+      {% if 'cost' in shown %}<td class="col-num{% if not b.material_count %} muted{% endif %}">{% if b.material_count %}{{ b.cost_one|money }}{% if not b.cost_complete %} <span class="muted">⚠</span>{% endif %}{% else %}{% trans "N/A" %}{% endif %}</td>{% endif %}
+      {% include "inventory/_created_cells.html" with row=b %}
+      {% if b.in_use %}
+      {% include "inventory/_row_actions.html" with fields_url=fields_url bom_url=bom_url blueprint_items_url=blueprint_items_url del_off=True copy_create_url=bp_create_url copy_id=b.id %}
+      {% else %}
+      {% include "inventory/_row_actions.html" with fields_url=fields_url bom_url=bom_url blueprint_items_url=blueprint_items_url delete_url=delete_url del_name=b.name copy_create_url=bp_create_url copy_id=b.id %}
+      {% endif %}
+    </tr>
+    {% endfor %}
+    {% if not page_obj.paginator.count %}
+      {% include "inventory/_empty_row.html" %}
+    {% endif %}
+  </tbody>
+</table>
+</div>
+{% include "inventory/_pager.html" %}
+{% endwith %}

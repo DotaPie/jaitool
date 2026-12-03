@@ -1,0 +1,58 @@
+{% load i18n formatting %}
+{% trans "Yes" as lbl_yes %}
+{% trans "No" as lbl_no %}
+{% include "inventory/_info_bar.html" %}
+{% with search_param="q" search_value=q sf_include="[name=q],[name=cols]" cp_include="[name=q],[name=states]" %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+  <div class="toolbar-actions">
+    <div class="tool-group">
+      <a class="btn" href="{% url 'inventory:field_schema' 'user' %}">{% include "icons/lucide/fields.html" %}{% trans "Edit custom fields" %}</a>
+    </div>
+    <div class="tool-group">
+      {% include "inventory/_thumbnail_button.html" %}
+      <a class="btn primary" href="{% url 'inventory:user_create' %}">{% include "icons/lucide/plus.html" %}{% trans "New user" %}</a>
+    </div>
+  </div>
+</div>
+<div class="table-scroll">
+<table class="table users-table">
+  <thead>
+    <tr>
+      {% include "inventory/_thead.html" %}
+      <th class="col-actions"></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for u in page_obj %}
+    <tr class="row-link" data-href="{% url 'inventory:user_preview' u.pk %}">
+      {% if 'id' in shown %}<td class="col-id muted">#{{ u.id }}</td>{% endif %}
+      {% if 'thumb' in shown %}<td class="col-thumb">{% include "inventory/_thumb.html" with image=u.image %}</td>{% endif %}
+      {% if 'email' in shown %}<td class="col-email">{{ u.email }}</td>{% endif %}
+      {% if 'name' in shown %}<td class="muted">{{ u.full_name }}</td>{% endif %}
+      {% if 'role' in shown %}<td class="col-status">{% if u.is_superuser %}<span class="state-pill state-admin">{% trans "Admin" %}</span>{% else %}<span class="state-pill state-non_admin">{% trans "User" %}</span>{% endif %}</td>{% endif %}
+      {% if 'created' in shown %}<td class="col-date muted">{{ u.created_at|day }}</td>{% endif %}
+      {% if 'updated' in shown %}<td class="col-date muted">{{ u.updated_at|day }}</td>{% endif %}
+      {% if 'status' in shown %}<td class="col-status">{% if u.is_active %}<span class="state-pill state-active">{% trans "Active" %}</span>{% else %}<span class="state-pill state-disabled">{% trans "Disabled" %}</span>{% endif %}</td>{% endif %}
+      {% if 'locked' in shown %}<td class="col-status">{% if u.lock_left %}<span class="state-pill state-locked">{{ u.lock_left }}</span>{% else %}<span class="state-pill state-not_locked">{{ lbl_no }}</span>{% endif %}</td>{% endif %}
+      {% if 'forgot' in shown %}<td class="col-status">{% if u.sort_forgot %}<span class="state-pill state-forgot_not_allowed">{% trans "Not allowed" %}</span>{% else %}<span class="state-pill state-forgot_allowed">{% trans "Allowed" %}</span>{% endif %}</td>{% endif %}
+      {% if 'two_factor' in shown %}<td class="col-status">{% if u.sort_two_factor %}<span class="state-pill state-two_factor_on">{% trans "On" %}</span>{% else %}<span class="state-pill state-two_factor_off">{% trans "Off" %}</span>{% endif %}</td>{% endif %}
+      {% include "inventory/_cf_cells.html" with cells=u.cf_cells %}
+      {% url 'inventory:user_delete' u.pk as delete_url %}
+      {% url 'inventory:user_create' as user_create_url %}
+      {% if u.delete_off %}
+      {% include "inventory/_row_actions.html" with perms_url=u.perms_url actions_url=u.actions_url copy_create_url=user_create_url copy_id=u.pk del_off=True %}
+      {% else %}
+      {% include "inventory/_row_actions.html" with perms_url=u.perms_url actions_url=u.actions_url copy_create_url=user_create_url copy_id=u.pk del_modal_url=delete_url %}
+      {% endif %}
+    </tr>
+    {% endfor %}
+    {% if not page_obj.paginator.count %}
+      {% include "inventory/_empty_row.html" %}
+    {% endif %}
+  </tbody>
+</table>
+</div>
+{% include "inventory/_pager.html" %}
+{% endwith %}
+{% include "_toasts_oob.html" %}

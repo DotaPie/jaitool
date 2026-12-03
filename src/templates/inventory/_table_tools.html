@@ -1,0 +1,15 @@
+{% load i18n %}
+{% trans "Nothing selected" as tt_none %}
+{% trans "Nothing to assign" as tt_noassign %}
+{% trans "Part of an assembly" as tt_noassign_member %}
+{% trans "Nothing to delete" as tt_nodelete %}
+{% trans "Part of an assembly" as tt_nodelete_member %}
+{% trans "Nothing to edit" as tt_noedit %}
+<script type="application/json" id="tt-msg">{
+  "none": "{{ tt_none|escapejs }}",
+  "noassign": "{{ tt_noassign|escapejs }}",
+  "noassign_member": "{{ tt_noassign_member|escapejs }}",
+  "nodelete": "{{ tt_nodelete|escapejs }}",
+  "nodelete_member": "{{ tt_nodelete_member|escapejs }}",
+  "noedit": "{{ tt_noedit|escapejs }}"
+}</script>

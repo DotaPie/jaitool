@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load i18n formatting %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+{% trans "New assembly" as head_new %}
+{{ blueprints_json|json_script:"blueprints-data" }}
+{{ field_values_data|json_script:"values-data" }}
+<div class="page-head">
+  {% include "_page_title.html" with title=head_new %}
+  {% url 'inventory:assembly_list' as back_url %}{% include "_back_button.html" with fallback=back_to|default:back_url %}
+</div>
+{% if tabs %}{% include "inventory/_entity_tabs.html" with guard=1 %}{% endif %}
+<div class="edit-layout">
+<form class="edit-main card" method="post" enctype="multipart/form-data" novalidate data-guard
+      x-data="assemblyForm('{{ form.assign_mode.value|default:"location"|escapejs }}', '{{ form.blueprint.value|default:"" }}', {{ form.next_id|default:"null" }})">
+  {% csrf_token %}
+  {% if copy_from %}<input type="hidden" name="copy_from" value="{{ copy_from }}">{% if copy_contents %}<input type="hidden" name="copy_contents" value="1">{% endif %}{% endif %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  {% if instance %}{% include "inventory/_form_actions.html" %}
+  {% else %}{% include "inventory/_form_actions.html" with creating=1 %}{% endif %}
+  <div class="card-scroll">
+  {% if shortfalls %}
+  <div class="notice-danger">
+    <p>{% trans "There is not enough stock on hand to create the contents:" %}</p>
+    <ul>
+      {% for s in shortfalls %}
+      <li>{% blocktrans with name=s.name need=s.needed|qty have=s.available|qty %}<strong>{{ name }}</strong> needs {{ need }}, but only {{ have }} is on hand.{% endblocktrans %}</li>
+      {% endfor %}
+    </ul>
+    <p class="small">{% trans "Add more stock, or create fewer at once, or create the assembly on its own and fill it later." %}</p>
+  </div>
+  {% endif %}
+  {% if copy_contents %}
+  <p class="copy-note">{% blocktrans with name=copy_src_name count items=copy_items %}{{ items }} item inside {{ name }} will be created in this new assembly when you save.{% plural %}{{ items }} items inside {{ name }} will be created in this new assembly when you save.{% endblocktrans %}</p>
+  {% endif %}
+  <div class="form-body">
+    <div class="form-rows">
+      {% if not instance %}
+      <label for="create_multiple">{% trans "Create multiple at once" %}</label>
+      <div class="field">
+        <input type="checkbox" id="create_multiple" name="create_multiple" x-model="multiple">
+      </div>
+      <div class="contents" x-show="multiple" x-cloak>
+        <label for="create_count">{% trans "Amount" %}</label>
+        <div class="field">
+          <input type="number" id="create_count" name="create_count" class="amount-input" min="1" max="100"
+                 x-model="count">
+        </div>
+      </div>
+      {% endif %}
+
+      <label for="{{ form.blueprint.id_for_label }}">{% trans "Blueprint" %}<span class="req">*</span>{% if instance %}<span class="label-ico">{% include "icons/lucide/lock.html" %}</span>{% elif copy_from %}<span class="label-ico">{% include "icons/lucide/lock.html" %}</span>{% endif %}</label>
+      <div class="field">
+        {% if locked_blueprint %}<a class="ref-link" href="{% url 'inventory:assembly_blueprint_preview' locked_blueprint.id %}">{{ locked_blueprint.name }}</a>
+        {% else %}{{ form.blueprint }}{% endif %}
+        {% for e in form.blueprint.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+
+      <label for="{{ form.name.id_for_label }}">{% trans "Name" %}<span class="label-ico">{% include "icons/lucide/unique.html" %}</span></label>
+      <div class="field">
+        {{ form.name }}
+        {% for e in form.name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+
+      {% include "inventory/_image_field.html" with image=form.image.value %}
+
+      <label for="{{ form.customer.id_for_label }}">{% trans "Customer" %}</label>
+      <div class="field">
+        {{ form.customer }}
+        {% for e in form.customer.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+
+      <label for="{{ form.manufacturer.id_for_label }}">{% trans "Manufacturer" %}</label>
+      <div class="field">
+        {{ form.manufacturer }}
+        {% for e in form.manufacturer.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+
+      {% if instance %}
+      <label for="{{ form.status.id_for_label }}">{% trans "Status" %}</label>
+      <div class="field">
+        {{ form.status }}
+        {% for e in form.status.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+      {% endif %}
+
+      <label>{% trans "Assigned to" %}<span class="req">*</span></label>
+      <div class="field">
+        <div class="mode-switch">
+          <label class="icon-btn wide"><input type="radio" class="visually-hidden" name="assign_mode" value="location" x-model="assignMode">{% trans "Location" %}</label>
+          <label class="icon-btn wide"><input type="radio" class="visually-hidden" name="assign_mode" value="user" x-model="assignMode">{% trans "User" %}</label>
+        </div>
+        <div x-show="assignMode === 'location'" x-cloak>
+          {{ form.assigned_location }}
+          {% for e in form.assigned_location.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+        <div x-show="assignMode === 'user'" x-cloak>
+          {{ form.assigned_user }}
+          {% for e in form.assigned_user.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+      </div>
+
+      <div class="contents" x-show="dueShown" x-cloak>
+        <label for="{{ form.due_date.id_for_label }}">{% trans "Due date" %}</label>
+        <div class="field">
+          {{ form.due_date }}
+          {% for e in form.due_date.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+      </div>
+
+      <label for="{{ form.note.id_for_label }}">{% trans "Note" %}</label>
+      <div class="field">
+        {{ form.note }}
+        {% for e in form.note.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+
+      {% include "inventory/_custom_field_inputs.html" %}
+    </div>
+  </div>
+  </div>
+
+  <input type="hidden" name="field_values_json" :value="valuesJson">
+
+  {% if confirm_contents and bp_tree %}{% include "inventory/_assembly_contents_modal.html" %}{% endif %}
+</form>
+</div>
+{% endblock %}

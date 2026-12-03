@@ -1,0 +1,35 @@
+{% load static i18n formatting %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}" data-theme="porcelain" data-corners="round" data-theme-server>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JAI Tool</title>
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+  <script src="{% static 'js/theme.js' %}"></script>
+  <style>html{visibility:hidden}</style>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script defer src="{% static 'js/app.js' %}"></script>
+  <script defer src="{% static 'js/alpine-csp.min.js' %}"></script>
+</head>
+<body class="setup-page" data-ss-find="{% trans 'Find...' %}" data-ss-none="{% trans 'No match.' %}"
+      data-clock="{% clock %}" data-am="{% trans 'AM' %}" data-pm="{% trans 'PM' %}">
+  <div class="brand setup-brand">
+    {% include "_logo.html" %}
+  </div>
+
+  <main class="setup-card">
+    <h1>{{ title }}</h1>
+    {% block body %}{% endblock %}
+  </main>
+
+  {% block progress %}
+  <div class="setup-foot">
+    <p class="setup-step muted small">{% blocktrans %}Step {{ step_no }} of {{ step_count }}{% endblocktrans %}</p>
+    <div class="setup-bar"><span style="width: {% widthratio step_no step_count 100 %}%"></span></div>
+  </div>
+  {% endblock %}
+  {% block toasts %}{% endblock %}
+  {% include "_time_pick.html" %}
+</body>
+</html>

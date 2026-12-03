@@ -1,0 +1,26 @@
+{% extends "phone/base.html" %}
+{% load i18n %}
+
+{% block bar %}
+<span class="brand">{% include "_logo.html" %}</span>
+{% endblock %}
+
+{% block content %}
+<form class="chart-card phone-login" method="post" action="{{ request.path }}" novalidate>
+  {% csrf_token %}
+  <h2>{% trans "Sign in" %}</h2>
+
+  {% if qr %}
+  <div class="phone-qr">{{ qr }}</div>
+  <div class="contents" x-data="copyLink()" data-url="{{ key }}">
+    <button type="button" class="btn" x-show="canCopy" @click="copy()">{% include "icons/lucide/copy.html" %}<span x-show="!copied">{% trans "Copy key" %}</span><span x-show="copied" x-cloak>{% trans "Copied" %}</span></button>
+    <input type="text" readonly value="{{ key }}" aria-label="{% trans 'Key' %}" x-show="!canCopy" x-cloak @focus="$el.select()">
+  </div>
+  {% endif %}
+
+  <label for="two-factor-code">{% trans 'Code' %}</label>
+  <input type="text" id="two-factor-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" autofocus>
+
+  <button type="submit" class="btn primary phone-cta">{% trans 'Sign in' %}</button>
+</form>
+{% endblock %}

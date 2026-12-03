@@ -1,0 +1,54 @@
+{% load static i18n formatting %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}" data-theme="{% if user.is_authenticated %}{{ user.theme }}{% else %}porcelain{% endif %}" data-corners="{% if user.is_authenticated %}{{ user.corners }}{% else %}round{% endif %}" data-thumbnail-corners="{% if user.is_authenticated %}{{ user.effective_thumbnail_corners }}{% else %}round{% endif %}" data-row-height="{% if user.is_authenticated %}{{ user.row_height }}{% else %}compact{% endif %}"{% if user.is_authenticated %} data-theme-server{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JAI Tool</title>
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+  <script src="{% static 'js/theme.js' %}"></script>
+  <style>html{visibility:hidden}</style>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script defer src="{% static 'js/htmx.min.js' %}"></script>
+  <script defer src="{% static 'js/app.js' %}"></script>
+  <script defer src="{% static 'js/alpine-csp.min.js' %}"></script>
+  {% block extra_head %}{% endblock %}
+</head>
+<body{% if user.pop_out_thumbnails %} class="thumb-pop"{% endif %}{% if user.open_rows_in == "edit" and can.edit %} data-rows-edit{% endif %} hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
+      data-ss-find="{% trans 'Find...' %}" data-ss-none="{% trans 'No match.' %}"
+      data-date-format="{% date_format %}" data-clock="{% clock %}" data-am="{% trans 'AM' %}" data-pm="{% trans 'PM' %}">
+  <div class="layout">
+    {% if user.is_authenticated %}{% include "_sidebar.html" %}{% endif %}
+    <main class="content-main">
+      {% if user.is_authenticated %}{% include "_access_banner.html" %}{% endif %}
+      <div class="content {% block content_class %}{% endblock %}">
+        {% block content %}{% endblock %}
+      </div>
+    </main>
+  </div>
+
+  {% include "_toasts.html" %}
+
+  {% if user.is_authenticated %}
+  <div x-data="phoneQr()" data-url="{% url 'open_on_phone' %}" @open-on-phone.window="show()">
+    {% include "_phone_qr_modal.html" only %}
+  </div>
+  {% endif %}
+
+  <template id="date-pick">
+    <div class="dropdown-panel dp-panel" hidden>
+      <div class="dp-head">
+        <button type="button" class="icon-btn dp-prev" aria-label="{% trans 'Previous month' %}">{% include "icons/lucide/chevron_left.html" %}</button>
+        <span class="dp-title"></span>
+        <button type="button" class="icon-btn dp-next" aria-label="{% trans 'Next month' %}">{% include "icons/lucide/chevron_right.html" %}</button>
+      </div>
+      <div class="dp-grid"></div>
+    </div>
+  </template>
+  {% include "_time_pick.html" %}
+  <template id="ss-ico-star">{% include "icons/lucide/star.html" %}</template>
+  <template id="ss-ico-warehouse">{% include "icons/lucide/warehouse.html" %}</template>
+  <template id="ss-ico-flag-en">{% include "icons/flags/en.html" %}</template>
+  <template id="ss-ico-flag-sk">{% include "icons/flags/sk.html" %}</template>
+</body>
+</html>

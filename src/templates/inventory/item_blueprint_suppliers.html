@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load i18n formatting %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+{{ suppliers_data|json_script:"suppliers-data" }}
+{% include "inventory/_subpage_head.html" %}
+
+<div class="edit-layout">
+<form class="edit-main is-snug card" method="post" novalidate data-guard x-data="supplierBuilder()">
+  {% csrf_token %}
+  {% include "inventory/_form_actions.html" %}
+
+  <div class="card-scroll">
+  <div class="builder sup-builder">
+    <template x-for="(s, i) in suppliers" :key="i">
+      <div class="supplier-block">
+        <div class="supplier-body">
+        <div class="supplier-head">
+          <span class="rank">
+            <span x-text="'#' + (i + 1)"></span>
+            <span class="assign-ico" x-show="i === 0">{% include "icons/lucide/star.html" %}</span>
+          </span>
+          <div class="sup-fields">
+            <label :for="'sup-name-' + i">{% trans "Supplier" %}<span class="req">*</span></label>
+            <select x-model="s.supplier" class="sup-name" data-search :id="'sup-name-' + i"
+                    :class="{ 'is-unset': !s.supplier }" :aria-invalid="s.errors.supplier ? 'true' : null">
+              <option value="" disabled>{% trans "- Choose a supplier -" %}</option>
+              {% for sup in all_suppliers %}<option value="{{ sup.id }}" :disabled="takenElsewhere('{{ sup.id }}', i)">{{ sup.name }}</option>{% endfor %}
+            </select>
+            <p class="field-error" x-show="s.errors.supplier" x-text="s.errors.supplier"></p>
+            <label :for="'sup-lead-' + i">{% trans "Lead time (days)" %}</label>
+            <input type="number" min="0" step="1" x-model="s.lead_time_days" class="sup-lead"
+                   :id="'sup-lead-' + i" :aria-invalid="s.errors.lead_time_days ? 'true' : null">
+            <p class="field-error" x-show="s.errors.lead_time_days" x-text="s.errors.lead_time_days"></p>
+            <label :for="'sup-code-' + i">{% trans "Supplier code" %}</label>
+            <input type="text" maxlength="100" x-model="s.supplier_code" class="sup-code"
+                   :id="'sup-code-' + i" :aria-invalid="s.errors.supplier_code ? 'true' : null">
+            <p class="field-error" x-show="s.errors.supplier_code" x-text="s.errors.supplier_code"></p>
+          </div>
+        </div>
+        <div class="tier-list">
+          <div class="builder-row tier-head">
+            <span class="tier-qty">{% trans "Min. qty" %}</span>
+            <span class="tier-price">{% trans "Unit price" %} ({% currency %})</span>
+          </div>
+          <template x-for="(t, j) in s.tiers" :key="j">
+            <div class="builder-row">
+              {% trans "Min. qty" as qty_label %}
+              {% trans "Unit price" as price_label %}
+              <input type="number" step="1" min="0" x-model="t.min_qty" class="tier-qty" :disabled="j === 0"
+                     aria-label="{{ qty_label }}" :aria-invalid="t.errors.min_qty ? 'true' : null">
+              <input type="number" step="{% money_step %}" min="0" x-model="t.unit_price" class="tier-price" data-price
+                     aria-label="{{ price_label }} ({% currency %})" :aria-invalid="t.errors.unit_price ? 'true' : null">
+              {% trans "Remove price tier" as drop_tier %}
+              <button type="button" class="icon-btn danger" @click="removeTier(s, j)" :disabled="j === 0"
+                      aria-label="{{ drop_tier }}">{% include "icons/lucide/trash.html" %}</button>
+              <p class="field-error" x-show="t.errors.min_qty" x-text="t.errors.min_qty"></p>
+              <p class="field-error at-price" x-show="t.errors.unit_price" x-text="t.errors.unit_price"></p>
+            </div>
+          </template>
+          <div><button type="button" class="btn" @click="addTier(s)">{% include "icons/lucide/plus.html" %}{% trans "Add price tier" %}</button></div>
+        </div>
+        </div>
+        <div class="supplier-rail">
+          {% trans "Move up" as move_up %}
+          {% trans "Move down" as move_down %}
+          {% trans "Remove supplier" as drop_supplier %}
+          <button type="button" class="icon-btn danger rail-drop" @click="removeSupplier(i)"
+                  aria-label="{{ drop_supplier }}">{% include "icons/lucide/trash.html" %}</button>
+          <div class="rail-move">
+            <button type="button" class="icon-btn" @click="moveSupplier(i, -1)" :disabled="i === 0"
+                    aria-label="{{ move_up }}">{% include "icons/lucide/arrow_up.html" %}</button>
+            <button type="button" class="icon-btn" @click="moveSupplier(i, 1)" :disabled="i === suppliers.length - 1"
+                    aria-label="{{ move_down }}">{% include "icons/lucide/arrow_down.html" %}</button>
+          </div>
+        </div>
+      </div>
+    </template>
+    <div><button type="button" class="btn" @click="addSupplier()">{% include "icons/lucide/plus.html" %}{% trans "Add supplier" %}</button></div>
+  </div>
+  </div>
+
+  <input type="hidden" name="suppliers_json" :value="suppliersJson">
+</form>
+</div>
+{% endblock %}

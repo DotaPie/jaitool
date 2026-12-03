@@ -1,0 +1,21 @@
+{% load i18n %}
+<label for="{{ form.qr_sign_in_limited.id_for_label }}">{% trans 'Limit QR sign-in session' %}</label>
+<div class="field">
+  {{ form.qr_sign_in_limited }}
+  {% for e in form.qr_sign_in_limited.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+</div>
+
+<div class="contents" x-show="qr" x-cloak>
+  <label for="{{ form.qr_sign_out_after_n.id_for_label }}">{% trans 'Sign out after' %}<span class="req">*</span></label>
+  <div class="field multi-count">
+    {{ form.qr_sign_out_after_n }}
+    {{ form.qr_sign_out_after_unit }}
+    {% for e in form.qr_sign_out_after_n.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+  </div>
+</div>
+
+<label for="{{ form.two_factor.id_for_label }}">{% trans 'Two-factor authentication' %}</label>
+<div class="field">
+  {{ form.two_factor }}
+  {% for e in form.two_factor.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+</div>

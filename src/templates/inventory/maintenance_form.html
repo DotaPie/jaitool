@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+{% trans "New maintenance" as head_new %}
+{{ form.user_ids|json_script:"users-data" }}
+<div class="page-head">
+  {% include "_page_title.html" with title=head_new %}
+  {% url 'inventory:maintenance_list' as back_url %}{% include "_back_button.html" with fallback=back_to|default:back_url %}
+</div>
+{% if tabs %}{% include "inventory/_entity_tabs.html" with guard=1 %}{% endif %}
+<div class="edit-layout">
+<form class="edit-main card" method="post" enctype="multipart/form-data" novalidate data-guard
+      x-data="maintenanceForm('{{ form.target_mode.value|default:"assembly"|escapejs }}', '{{ form.maintainer.value|default:"users"|escapejs }}', '{{ form.status.value|default:"planned"|escapejs }}', {{ all_users|length }})">
+  {% csrf_token %}
+  {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+  {% if instance %}{% include "inventory/_form_actions.html" %}
+  {% else %}{% include "inventory/_form_actions.html" with creating=1 %}{% endif %}
+  <div class="card-scroll">
+  <div class="form-body">
+    <div class="form-rows form-rows--narrow">
+      <label for="{{ form.name.id_for_label }}">{% trans "Name" %}<span class="label-ico">{% include "icons/lucide/unique.html" %}</span></label>
+      <div class="field">
+        {{ form.name }}
+        {% for e in form.name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+
+      {% include "inventory/_image_field.html" with image=form.image.value %}
+
+      <label>{% trans "Serviced" %}<span class="req">*</span></label>
+      <div class="field">
+        {% include "inventory/_serviced_switch.html" with mode=form.target_mode.value|default:"assembly" %}
+        <div x-show="target === 'assembly'" x-cloak>
+          {{ form.serviced_assembly }}
+          {% for e in form.serviced_assembly.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+        <div x-show="target === 'item'" x-cloak>
+          {{ form.serviced_item }}
+          {% for e in form.serviced_item.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+      </div>
+
+      <label for="{{ form.status.id_for_label }}">{% trans "Status" %}</label>
+      <div class="field">
+        {{ form.status }}
+        {% for e in form.status.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+
+      <div class="contents" x-show="status === 'done'" x-cloak>
+        <label for="{{ form.completed_on.id_for_label }}">{% trans "Completed on" %}<span class="req">*</span></label>
+        <div class="field">
+          {{ form.completed_on }}
+          {% for e in form.completed_on.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+      </div>
+
+      <label>{% trans "Maintainer" %}<span class="req">*</span></label>
+      <div class="field">
+        {% include "inventory/_maintainer_switch.html" with mode=form.maintainer.value|default:"users" %}
+        {% include "inventory/_user_rows.html" %}
+        {% for e in form.maintainer_users.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        <div x-show="maintainer === 'partner'" x-cloak>
+          {{ form.maintainer_partner }}
+          {% for e in form.maintainer_partner.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+        <div x-show="maintainer === 'other'" x-cloak>
+          {{ form.maintainer_other }}
+          {% for e in form.maintainer_other.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+      </div>
+
+      <label for="{{ form.note.id_for_label }}">{% trans "Note" %}</label>
+      <div class="field">
+        {{ form.note }}
+        {% for e in form.note.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+
+      {% for field in form %}{% if field.name in form.custom_names %}
+      <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="req">*</span>{% endif %}{% if field.field.is_unique %}<span class="label-ico">{% include "icons/lucide/unique.html" %}</span>{% endif %}</label>
+      <div class="field">
+        {{ field }}
+        {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
+      {% endif %}{% endfor %}
+    </div>
+  </div>
+  </div>
+</form>
+</div>
+{% endblock %}

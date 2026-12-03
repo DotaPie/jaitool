@@ -1,0 +1,53 @@
+{% load i18n formatting %}
+{% with page_obj=pick_page page_param="ppage" size_param="psize" hx_target="#pick-region" hx_base=lines_url extra_qs="frag=pick" size_extra="frag=pick" search_param="pq" search_value=pq search_extra="frag=pick" sort=pick_sort %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+  <div class="toolbar-actions">
+    {% trans "Add items on phone" as phone_label %}{% include "inventory/_phone_qr.html" with label=phone_label %}
+    {% if can.edit %}<button type="submit" form="link-items-form" class="btn">{% include "icons/lucide/item_plus.html" %}{% trans "Add selected items" %}</button>
+    {% else %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/item_plus.html" label=_("Add selected items") %}{% endif %}
+  </div>
+</div>
+<form method="post" action="{{ add_url }}" id="link-items-form" class="pick-form" novalidate x-data="pickAll()">
+  {% csrf_token %}
+  <input type="hidden" name="kind" value="existing">
+  <div class="table-scroll">
+  <table class="table">
+    <thead>
+      <tr>
+        <th class="col-sel"><input type="checkbox" class="sel-all" @change="toggleAll($event.target.checked)"
+            aria-label="{% trans 'Select all' %}"></th>
+        {% include "inventory/_thead.html" with columns=pick_columns sort=pick_sort %}<th class="col-actions"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for it in pick_page %}
+      <tr class="row-link" data-href="{% url 'inventory:item_preview' it.id %}">
+        <td class="col-sel" data-no-row><input type="checkbox" class="sel-box" name="sel" value="{{ it.id }}"
+                                                                     @change="syncHead()"></td>
+        <td class="col-id muted">#{{ it.id }}</td>
+        <td class="col-thumb">{% include "inventory/_thumb.html" with image=it.image %}</td>
+        <td>{{ it.display_name }}</td>
+        <td class="muted"><a class="ref-link" href="{% url 'inventory:item_blueprint_preview' it.blueprint.id %}" data-no-row>{{ it.blueprint.name }}</a></td>
+        <td class="muted">{% if it.blueprint.category %}<a class="ref-link" href="{% url 'inventory:category_preview' it.blueprint.category.id %}" data-no-row>{{ it.blueprint.category.name }}</a>{% endif %}</td>
+        <td class="muted">{% if it.base_price is not None %}{{ it.base_price|money }}{% endif %}</td>
+        <td class="muted">{% include "inventory/_assigned_to.html" with assembly=it.in_assembly stop=1 only %}</td>
+        <td class="muted">{% include "inventory/_assigned_cell.html" with hop=it.assigned via=it.in_assembly stop=1 %}</td>
+        <td class="col-actions">
+          <div class="actions-cell">
+            {% if can.edit %}<button type="button" class="icon-btn" value="{{ it.id }}" @click="only($el.value)" data-no-row
+                    aria-label="{% trans 'Add' %}">{% include "icons/lucide/item_plus.html" %}</button>
+            {% else %}{% include "inventory/_off_btn.html" with cls="icon-btn" icon="icons/lucide/item_plus.html" aria=_("Add") only %}{% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+      {% if not pick_page.paginator.count %}
+        {% include "inventory/_empty_row.html" %}
+      {% endif %}
+    </tbody>
+  </table>
+  </div>
+</form>
+{% include "inventory/_pager.html" %}
+{% endwith %}

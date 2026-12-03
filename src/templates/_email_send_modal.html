@@ -1,0 +1,40 @@
+{% load i18n %}
+<div class="contents" x-data="emailSend()">
+  <div class="modal-overlay" x-show="send === '{{ which }}' && !busy" x-cloak
+       @click.self="busy || (send = '')" @keydown.escape.window="!busy && send === '{{ which }}' && (send = '')">
+    <div class="modal-card modal-fit">
+      <h2>{{ heading }}</h2>
+      <form novalidate hx-post="{{ url }}" hx-include="#settings-form" hx-swap="none"
+            @submit="busy = true" @htmx:after-request="sent()">
+        <div class="form-rows">
+          {% if everyone %}
+          <label for="send-{{ which }}-all">{% trans "Everyone with summary on" %}</label>
+          <div class="field">
+            <input type="checkbox" id="send-{{ which }}-all" name="to" value="{{ everyone }}" x-model="toAll">
+          </div>
+          {% endif %}
+          <label for="send-{{ which }}-to">{% trans "Send to" %}</label>
+          <div class="field">
+            <div x-show="!toAll">
+              <select id="send-{{ which }}-to" name="to" data-search>
+                {% for u in users %}<option value="{{ u.pk }}"{% if u.pk == pick %} selected{% endif %}>{{ u.email }}</option>{% endfor %}
+              </select>
+            </div>
+            {% if everyone %}<div class="field-text" x-show="toAll" x-cloak>{% blocktrans count n=users|length %}{{ n }} user{% plural %}{{ n }} users{% endblocktrans %}</div>{% endif %}
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" :disabled="busy" @click="send = ''">{% trans "Cancel" %}</button>
+          <button type="submit" class="btn primary" :disabled="busy">{% trans "Send" %}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="busy-overlay" x-show="busy" x-cloak>
+    <div class="gal-drop-face">
+      <span class="spinner" aria-hidden="true"></span>
+      <span class="drop-lead">{% trans "Sending" %}</span>
+    </div>
+  </div>
+</div>

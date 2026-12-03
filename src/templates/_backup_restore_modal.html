@@ -1,0 +1,20 @@
+{% load i18n %}
+<div class="modal-overlay" id="backup-restore-modal" style="display: none" data-dismiss>
+  <div class="modal-card">
+    <h2>{% trans "Restore this backup?" %}</h2>
+    {% include "_backup_facts.html" with seed="backup-restore" %}
+    <form method="post" id="backup-restore-form" data-working="backup-restoring">
+      {% csrf_token %}
+      {% include "_backup_key.html" with seed="backup-restore" arms=True %}
+      <div class="modal-actions">
+        <button type="button" class="btn" data-dismiss>{% trans "Cancel" %}</button>
+        <button type="button" class="btn danger" id="backup-restore-arm"
+                data-arm-slide="backup-restore">{% trans "Restore" %}</button>
+      </div>
+      {% include "_slide_confirm.html" with seed="backup-restore" %}
+    </form>
+  </div>
+</div>
+
+{% trans "Restoring" as restore_heading %}
+{% include "_busy_overlay.html" with id="backup-restoring" heading=restore_heading only %}

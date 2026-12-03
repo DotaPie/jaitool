@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+<div class="list-page">
+  <div class="page-head">
+    {% include "_page_title.html" %}
+  </div>
+
+  {% include "inventory/_info_bar.html" %}
+
+  <div class="table-tools">
+    <div class="toolbar-actions">
+      <div class="tool-group">
+        {% if needs_key %}
+        <button type="button" class="btn" data-url="{% url 'backup_reencrypt' %}" data-needs-key="1"
+                data-backup-dialog="backup-reencrypt">
+          {% include "icons/lucide/lock.html" %}{% trans "Re-encrypt backups" %}
+        </button>
+        {% endif %}
+        <form method="post" action="{% url 'backup_upload' %}" enctype="multipart/form-data" class="contents"
+              hx-post="{% url 'backup_upload' %}" hx-encoding="multipart/form-data" hx-swap="none"
+              data-working="backup-uploading">
+          {% csrf_token %}
+          <input type="file" name="file" accept="{{ suffix }}" class="drop-input" id="backup-file"
+                 data-autosubmit aria-label="{% trans 'Backup file to upload' %}">
+          {% if ask_key %}
+          {% trans "Backup key" as key_label %}
+          <input type="password" name="key" class="table-filter" autocomplete="off" autofocus
+                 placeholder="{{ key_label }}" aria-label="{{ key_label }}">
+          {% endif %}
+          <button type="button" class="btn" data-pick-file="backup-file">
+            {% include "icons/lucide/upload.html" %}{% trans "Upload backup" %}
+          </button>
+        </form>
+        <form method="post" action="{% url 'backup_create' %}" data-working="backup-creating">
+          {% csrf_token %}
+          <button type="submit" class="btn primary">
+            {% include "icons/lucide/archive.html" %}{% trans "Create backup" %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {% include "_backup_table.html" with rows=rows only %}
+
+  {% include "_backup_download_modal.html" %}
+  {% if needs_key %}{% include "_backup_reencrypt_modal.html" %}{% endif %}
+  {% include "_backup_restore_modal.html" %}
+  {% include "_backup_delete_modal.html" %}
+  {% trans "Creating" as create_heading %}
+  {% include "_busy_overlay.html" with id="backup-creating" heading=create_heading only %}
+  {% trans "Uploading" as upload_heading %}
+  {% include "_busy_overlay.html" with id="backup-uploading" heading=upload_heading progress=1 only %}
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+# Runtime dependencies. requirements.txt is generated from this file and pins every package.
+Django==6.1.4
+psycopg[binary]==3.3.9
+django-environ==0.14.0
+argon2-cffi==25.1.0
+django-simple-history==3.13.0
+django-htmx==1.29.0
+whitenoise==6.12.0
+Pillow==13.0.0
+gunicorn==27.0.1
+
+# QR codes and the bulk label PDF.
+segno==1.6.6
+reportlab==5.1.2
+
+# The s3 and azure file stores (MEDIA_STORAGE_BACKEND, BACKUP_STORAGE_BACKEND). Installed always, so
+# switching is a .env edit.
+django-storages[s3,azure]==1.14.6
+
+# The sign-in lockout (AXES_*).
+django-axes==9.1.0
+
+# Two-factor sign-in codes (TOTP).
+pyotp==2.12.2
+
+# Encrypts the stored secrets: two-factor keys and the SMTP password (core.crypto).
+cryptography==50.0.2
+
+# Encrypts downloaded backups in age format (BACKUP_KEY).
+pyrage==1.4.0

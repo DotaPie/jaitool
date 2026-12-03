@@ -1,0 +1,36 @@
+{% load i18n formatting %}
+<div class="modal-overlay" data-dismiss>
+  <div class="modal-card modal-wide">
+    <h2>{% blocktrans with name=assembly.display_name %}Copy {{ name }}{% endblocktrans %}</h2>
+    <ul class="tree">{% include "inventory/_assembly_contents_list.html" with node=tree %}</ul>
+    <form method="get" action="{% url 'inventory:assembly_create' %}" x-data="{ withContents: false }">
+      <input type="hidden" name="copy" value="{{ assembly.id }}">
+      {% if back_to %}<input type="hidden" name="back" value="{{ back_to }}">{% endif %}
+      {% if n_items %}
+      <label class="switch copy-toggle">
+        <input type="checkbox" name="contents" value="1" x-model="withContents">
+        <span>{% trans "Create & assign automatically everything above." %}</span>
+      </label>
+      {% endif %}
+      {% if shortfalls %}
+      <div class="notice-danger" x-show="withContents" x-cloak>
+        <p>{% trans "There is not enough stock on hand to copy the contents:" %}</p>
+        <ul>
+          {% for s in shortfalls %}
+          <li>{% blocktrans with name=s.name need=s.needed|qty have=s.available|qty %}<strong>{{ name }}</strong> needs {{ need }}, but only {{ have }} is on hand.{% endblocktrans %}</li>
+          {% endfor %}
+        </ul>
+        <p class="small">{% trans "Add more stock to these items, or untick the contents option to copy the assembly on its own." %}</p>
+      </div>
+      {% endif %}
+      <div class="modal-actions">
+        <button type="button" class="btn" data-dismiss>{% trans "Cancel" %}</button>
+        {% if shortfalls %}
+        <button type="submit" class="btn primary" x-show="!withContents" x-cloak>{% trans "Continue" %}</button>
+        {% else %}
+        <button type="submit" class="btn primary">{% trans "Continue" %}</button>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>

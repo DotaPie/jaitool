@@ -1,0 +1,1 @@
+{% for c in tcols|default:columns %}{% include "inventory/_th.html" with c=c s=tsort|default:sort %}{% endfor %}

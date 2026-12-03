@@ -1,0 +1,11 @@
+{% extends "setup/base.html" %}
+
+{% block body %}
+<form method="post" novalidate x-data="{ qr: {{ form.qr_sign_in_limited.value|yesno:"true,false,false" }} }">
+  {% csrf_token %}
+  <div class="form-rows">
+    {% include "_settings_security.html" %}
+  </div>
+  {% include "setup/_actions.html" %}
+</form>
+{% endblock %}

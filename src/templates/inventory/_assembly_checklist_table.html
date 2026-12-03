@@ -1,0 +1,33 @@
+{% load i18n formatting %}
+{% with page_obj=check_page search_param="q" search_value=q search_extra="frag=checklist" search_include="[name=csize]" hx_target="#checklist-region" hx_base=request.path page_param="cpage" size_param="csize" size_no_include=1 extra_qs=check_extra_qs size_extra=check_filter_qs sort=check_sort status_options=check_status_options status_initial=check_status_initial seed_id="check-status" sf_target="#checklist-region" sf_param="cstates" sf_include="#checklist-frag,[name=q],[name=csize]" %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+</div>
+<input type="hidden" id="checklist-frag" name="frag" value="checklist">
+<div class="table-scroll">
+<table class="table">
+  <thead>
+    <tr>{% include "inventory/_thead.html" with columns=check_columns sort=check_sort %}<th class="col-fill"></th></tr>
+  </thead>
+  <tbody>
+    {% for r in check_page %}
+    <tr class="row-link{% if r.picked %} row-picked{% endif %}" data-pick-row
+        hx-get="{% url 'inventory:assembly_add_candidates' assembly.id %}?blueprint={{ r.material.item_blueprint_id }}"
+        hx-trigger="pick" hx-target="#add-results" hx-swap="innerHTML" hx-include="#tsearch-pq">
+      <td class="col-id muted">#{{ r.blueprint.id }}</td>
+      <td class="col-thumb">{% include "inventory/_thumb.html" with image=r.blueprint.image %}</td>
+      <td class="col-name"><span class="assign-ico">{% include r.blueprint.kind_icon %}</span>{{ r.name }}</td>
+      <td class="col-num">{{ r.need|qty }}{% if r.unit %} {{ r.unit }}{% endif %}</td>
+      <td class="col-num"><span class="state-pill state-{{ r.state }}">{{ r.short|qty }}{% if r.unit %} {{ r.unit }}{% endif %}</span></td>
+      <td class="col-num muted">{{ r.available|qty }}{% if r.unit %} {{ r.unit }}{% endif %}</td>
+      <td class="col-fill"></td>
+    </tr>
+    {% endfor %}
+    {% if not check_page.paginator.count %}
+      {% include "inventory/_empty_row.html" %}
+    {% endif %}
+  </tbody>
+</table>
+</div>
+{% include "inventory/_pager.html" %}
+{% endwith %}

@@ -1,0 +1,40 @@
+{% extends "setup/base.html" %}
+{% load i18n %}
+
+{% block body %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="form-rows">
+    <label for="{{ form.email.id_for_label }}">{% trans "Email" %}{% if form.email.field.required %}<span class="req">*</span>{% endif %}</label>
+    <div class="field">
+      {{ form.email }}
+      {% for e in form.email.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    </div>
+
+    <label for="{{ form.first_name.id_for_label }}">{% trans "First name" %}{% if form.first_name.field.required %}<span class="req">*</span>{% endif %}</label>
+    <div class="field">
+      {{ form.first_name }}
+      {% for e in form.first_name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    </div>
+
+    <label for="{{ form.last_name.id_for_label }}">{% trans "Last name" %}{% if form.last_name.field.required %}<span class="req">*</span>{% endif %}</label>
+    <div class="field">
+      {{ form.last_name }}
+      {% for e in form.last_name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    </div>
+
+    <label for="{{ form.password.id_for_label }}">{% trans "Password" %}{% if form.password.field.required %}<span class="req">*</span>{% endif %}</label>
+    <div class="field">
+      {{ form.password }}
+      {% for e in form.password.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    </div>
+
+    <label for="{{ form.password2.id_for_label }}">{% trans "Repeat password" %}{% if form.password2.field.required %}<span class="req">*</span>{% endif %}</label>
+    <div class="field">
+      {{ form.password2 }}
+      {% for e in form.password2.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+    </div>
+  </div>
+  {% include "setup/_actions.html" %}
+</form>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% load i18n %}
+<dl class="backup-facts small">
+  <dt>{% trans "Backed up on" %}</dt><dd id="{{ seed }}-created"></dd>
+  <dt>{% trans "Name" %}</dt><dd id="{{ seed }}-name"></dd>
+  <dt id="{{ seed }}-database-dt">{% trans "Database" %}</dt><dd id="{{ seed }}-database"></dd>
+  <dt id="{{ seed }}-files-dt">{% trans "Files" %}</dt><dd id="{{ seed }}-files"></dd>
+  <dt>{% trans "Total" %}</dt><dd id="{{ seed }}-size"></dd>
+  <dt>{% trans "Source" %}</dt><dd id="{{ seed }}-source"></dd>
+  <dt id="{{ seed }}-by-dt">{% trans "Created by" %}</dt><dd id="{{ seed }}-by"></dd>
+</dl>

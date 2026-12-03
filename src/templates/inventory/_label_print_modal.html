@@ -1,0 +1,60 @@
+{% load i18n %}
+<div class="modal-overlay" data-dismiss>
+  <div class="modal-card label-print">
+    {{ spec|json_script:"label-print-spec" }}
+    <form id="label-print-form" method="post" action="{% url 'label_pdf' %}"
+          x-data="specForm('label-print-spec')" data-close-soon>
+      {% csrf_token %}
+      {% for token in tokens %}<input type="hidden" name="sel" value="{{ token }}">{% endfor %}
+      <input type="hidden" name="n" value="{{ tokens|length }}">
+
+      <h2>{% trans "Generate labels" %}</h2>
+      <div class="form-rows">
+        <label for="lp-copies">{% trans "Copies of each label" %}</label>
+        <div class="field">
+          <input id="lp-copies" type="number" name="copies" class="amount-input" min="1" max="{{ copies_max }}" step="1" value="{{ spec.copies }}" inputmode="numeric" required
+                 @input="invalid = !$el.validity.valid" :aria-invalid="invalid">
+          <template x-if="invalid"><p class="field-error">{% blocktrans with max=copies_max %}Enter a whole number from 1 to {{ max }}.{% endblocktrans %}</p></template>
+        </div>
+
+        <label for="lp-sheet">{% trans "Fill a sheet" %}</label>
+        <div class="field">
+          <input type="hidden" name="sheet" value="0">
+          <input id="lp-sheet" type="checkbox" name="sheet" value="1"
+                 {% if spec.sheet %}checked{% endif %} x-model="f.sheet">
+        </div>
+
+        <div class="contents" x-show="f.sheet" x-cloak>
+          <label for="lp-paper">{% trans "Paper" %}</label>
+          <div class="field">
+            <select id="lp-paper" name="paper" x-model="f.paper">
+              {% for value, label in choices.paper %}
+              <option value="{{ value }}"{% if value == spec.paper %} selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <label for="lp-cut">{% trans "Cut lines" %}</label>
+          <div class="field">
+            <input type="hidden" name="cut" value="0">
+            <input id="lp-cut" type="checkbox" name="cut" value="1"
+                   {% if spec.cut %}checked{% endif %} x-model="f.cut">
+          </div>
+        </div>
+      </div>
+
+      <div class="label-stage" id="label-print-stage"
+           hx-get="{% url 'label_print_preview' %}"
+           hx-trigger="change from:#label-print-form, input from:#label-print-form"
+           hx-include="#label-print-form" hx-params="not csrfmiddlewaretoken,sel"
+           hx-target="this" hx-swap="innerHTML" hx-sync="this:queue last">
+        {% include "inventory/_label_print_preview.html" %}
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn"
+                data-dismiss>{% trans "Cancel" %}</button>
+        <button type="submit" class="btn primary" :disabled="invalid">{% trans "Download PDF" %}</button>
+      </div>
+    </form>
+  </div>
+</div>

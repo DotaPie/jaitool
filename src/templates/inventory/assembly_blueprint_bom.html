@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+{% include "inventory/_subpage_head.html" %}
+
+<div id="costing-region" hx-get="{{ costing_url }}" hx-trigger="load" hx-swap="innerHTML">
+  <p class="muted">{% trans "Loading..." %}</p>
+</div>
+{% endblock %}

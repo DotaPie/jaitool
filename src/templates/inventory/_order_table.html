@@ -1,0 +1,42 @@
+{% load i18n formatting %}
+{% include "inventory/_info_bar.html" %}
+{% with search_param="q" search_value=q %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+  <div class="toolbar-actions">
+    <a class="btn" href="{{ suppliers_csv_url }}">{% include "icons/lucide/download.html" %}{% if suppliers_restricted %}{% trans "Download filtered suppliers (restricted)" %}{% else %}{% trans "Download filtered suppliers" %}{% endif %}</a>
+    <a class="btn" href="{{ orders_zip_url }}">{% include "icons/lucide/download.html" %}{% trans "Download filtered orders" %}</a>
+  </div>
+</div>
+<div class="table-scroll">
+<table class="table">
+  <thead>
+    <tr>{% include "inventory/_thead.html" %}<th class="col-fill"></th></tr>
+  </thead>
+  <tbody>
+    {% for r in page_obj %}
+    <tr class="row-link" data-href="{% url 'inventory:item_blueprint_preview' r.blueprint.id %}">
+      {% if 'id' in shown %}<td class="col-id muted">#{{ r.blueprint.id }}</td>{% endif %}
+      {% if 'thumb' in shown %}<td class="col-thumb">{% include "inventory/_thumb.html" with image=r.blueprint.image %}</td>{% endif %}
+      {% if 'name' in shown %}<td class="col-name"><span class="assign-ico">{% include r.blueprint.kind_icon %}</span>{{ r.blueprint.name }}</td>{% endif %}
+      {% if 'unit' in shown %}<td class="muted">{% if r.blueprint.is_individual %}{% trans "N/A" %}{% else %}{{ r.unit }}{% endif %}</td>{% endif %}
+      {% if 'supplier' in shown %}<td class="muted">{% if r.selected %}<a class="ref-link" href="{% url 'inventory:partner_preview' r.selected.supplier.id %}" data-no-row>{{ r.supplier }}</a>{% endif %}</td>{% endif %}
+      {% if 'code' in shown %}<td class="muted">{{ r.code }}</td>{% endif %}
+      {% if 'stock' in shown %}<td class="col-num muted">{{ r.stock|qty }}</td>{% endif %}
+      {% if 'to_order' in shown %}<td class="col-num">{{ r.to_order|qty }}</td>{% endif %}
+      {% if 'unit_price' in shown %}<td class="col-num">{% if r.unit_price != None %}{{ r.unit_price|money }}{% endif %}</td>{% endif %}
+      {% if 'total' in shown %}<td class="col-num">{% if r.total != None %}{{ r.total|money }}{% endif %}</td>{% endif %}
+      {% if 'lead' in shown %}<td class="col-num muted">{% if r.lead != None %}{{ r.lead }}{% endif %}</td>{% endif %}
+      {% if 'source' in shown %}<td class="muted">{{ r.source }}</td>{% endif %}
+      <td class="col-fill"></td>
+    </tr>
+    {% endfor %}
+    {% if not page_obj.paginator.count %}
+      {% include "inventory/_empty_row.html" %}
+    {% endif %}
+  </tbody>
+</table>
+</div>
+{% include "inventory/_pager.html" %}
+{% endwith %}
+{% include "_toasts_oob.html" %}

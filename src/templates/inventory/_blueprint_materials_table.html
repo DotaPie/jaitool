@@ -1,0 +1,63 @@
+{% load i18n formatting counts %}
+{% count_forms "remove_blueprints" as remove_ask %}
+{% with search_param="q" search_value=q search_extra="frag=items" extra_qs="frag=items" size_extra="frag=items" hx_target="#items-region" csv_export=1 %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+  <div class="toolbar-actions">
+    {% if can.edit %}<button type="submit" form="materials-form" class="btn">{% include "icons/lucide/close.html" %}{% trans "Remove selected blueprints" %}</button>
+    {% else %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/close.html" label=_("Remove selected blueprints") %}{% endif %}
+  </div>
+</div>
+<form method="post" action="{% url 'inventory:assembly_blueprint_remove_material' blueprint.id %}" id="materials-form" class="pick-form" novalidate x-data="pickAll()"
+      data-hold="remove" data-ask-one="{% trans 'Remove {name}?' %}"
+      data-ask-many="{{ remove_ask }}" data-go="{% trans 'Remove' %}" data-go-class="primary">
+  {% csrf_token %}
+  <div class="table-scroll">
+  <table class="table">
+    <thead>
+      <tr>
+        <th class="col-sel"><input type="checkbox" class="sel-all" @change="toggleAll($event.target.checked)"
+            aria-label="{% trans 'Select all' %}"></th>
+        {% include "inventory/_thead.html" %}<th class="col-actions"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for bp in page_obj %}
+      <tr class="row-link" data-href="{% url 'inventory:item_blueprint_preview' bp.id %}">
+        <td class="col-sel" data-no-row><input type="checkbox" class="sel-box" name="sel" value="{{ bp.line.id }}"
+                                                                     data-name="{{ bp.name }}" @change="syncHead()"></td>
+        <td class="col-id muted">#{{ bp.id }}</td>
+        <td class="col-thumb">{% include "inventory/_thumb.html" with image=bp.image %}</td>
+        <td class="col-name"><span class="assign-ico">{% include bp.kind_icon %}</span>{{ bp.name }}</td>
+        <td class="col-amount">
+          <div class="add-form" data-no-row>
+            <input type="number" name="qty" form="qty-{{ bp.line.id }}" min="0" step="any" class="amount-input" inputmode="decimal"
+                   value="{{ bp.line.qty|plain_qty }}" data-autosubmit
+                   aria-label="{% trans 'Amount' %}"{% if not can.edit %} disabled{% endif %}>
+          </div>
+        </td>
+        <td class="muted">{% if bp.category %}<a class="ref-link" href="{% url 'inventory:category_preview' bp.category.id %}" data-no-row>{{ bp.category.name }}</a>{% endif %}</td>
+        <td class="muted">{% if bp.is_individual %}{% trans "N/A" %}{% else %}{{ bp.unit }}{% endif %}</td>
+        <td class="col-actions">
+          <div class="actions-cell">
+            {% if can.edit %}<button type="button" class="icon-btn" value="{{ bp.line.id }}" @click.stop="only($el.value)"
+                    aria-label="{% trans 'Remove from assembly blueprint' %}">{% include "icons/lucide/close.html" %}</button>
+            {% else %}{% include "inventory/_off_btn.html" with cls="icon-btn" icon="icons/lucide/close.html" aria=_("Remove from assembly blueprint") only %}{% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+      {% if not page_obj.paginator.count %}
+        {% include "inventory/_empty_row.html" %}
+      {% endif %}
+    </tbody>
+  </table>
+  </div>
+</form>
+{% include "inventory/_pager.html" %}
+{% endwith %}
+{% for bp in page_obj %}
+<form method="post" action="{% url 'inventory:assembly_blueprint_update_material' blueprint.id %}" id="qty-{{ bp.line.id }}">
+  {% csrf_token %}<input type="hidden" name="line_id" value="{{ bp.line.id }}">
+</form>
+{% endfor %}

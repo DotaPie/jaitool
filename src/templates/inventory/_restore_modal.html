@@ -1,0 +1,25 @@
+{% load i18n %}
+<div class="modal-overlay" data-dismiss>
+  <div class="modal-card{% if trees %} modal-wide{% endif %}">
+    <h2>{% blocktrans count n=count %}Restore {{ n }} row{% plural %}Restore {{ n }} rows{% endblocktrans %}</h2>
+    {% if trees %}
+    <ul class="tree">
+      {% for node in trees %}{% include "inventory/_assembly_contents_list.html" with node=node %}{% endfor %}
+    </ul>
+    {% endif %}
+    <form method="post" action="{% url 'inventory:trash_restore' %}">
+      {% csrf_token %}
+      {% for token in tokens %}<input type="hidden" name="sel" value="{{ token }}">{% endfor %}
+      {% if trees %}
+      <label class="modal-check">
+        <span>{% blocktrans count n=trees|length %}Restore also items in this assembly?{% plural %}Restore also items in these assemblies?{% endblocktrans %}</span>
+        <input type="checkbox" class="switch" name="mode" value="tree" checked>
+      </label>
+      {% endif %}
+      <div class="modal-actions">
+        <button type="button" class="btn" data-dismiss>{% trans "Cancel" %}</button>
+        <button type="submit" class="btn primary">{% trans "Restore" %}</button>
+      </div>
+    </form>
+  </div>
+</div>

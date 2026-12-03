@@ -1,0 +1,17 @@
+{% load i18n %}
+{% if q %}
+<div class="entity-list">
+  {% for r in rows %}
+  <a class="entity-row state-{{ r.state }}" href="{{ r.url }}">
+    <span class="entity-ico">{% include r.icon %}</span>
+    <span class="phone-row-text">
+      <span class="entity-name">{{ r.name }}{% if r.id_note %} <span class="muted">{{ r.id_note }}</span>{% endif %}</span>
+      <span class="entity-name muted small">{{ r.sub }}</span>
+    </span>
+    <span class="entity-total"><span class="state-pill">{{ r.right }}</span></span>
+  </a>
+  {% empty %}
+  <p class="muted">{% trans "Nothing matches." %}</p>
+  {% endfor %}
+</div>
+{% endif %}

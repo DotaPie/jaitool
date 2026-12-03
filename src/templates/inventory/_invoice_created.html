@@ -1,0 +1,5 @@
+{% if tokens %}{% include "inventory/_label_print_modal.html" %}{% endif %}
+<div id="lines-region" hx-swap-oob="innerHTML">{% include "inventory/_invoice_lines_table.html" %}</div>
+<div id="bp-region" hx-swap-oob="innerHTML">{% include "inventory/_invoice_blueprint_picker.html" %}</div>
+<div id="lot-region" hx-swap-oob="innerHTML">{% include "inventory/_invoice_lot_picker.html" %}</div>
+{% include "_toasts_oob.html" %}

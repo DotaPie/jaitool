@@ -1,0 +1,16 @@
+{% load i18n %}
+<div class="modal-overlay" id="backup-delete-modal" style="display: none" data-dismiss>
+  <div class="modal-card">
+    <h2>{% trans "Delete this backup?" %}</h2>
+    {% include "_backup_facts.html" with seed="backup-delete" %}
+    <form method="post" id="backup-delete-form">
+      {% csrf_token %}
+      <div class="modal-actions">
+        <button type="button" class="btn" data-dismiss>{% trans "Cancel" %}</button>
+        <button type="button" class="btn danger" id="backup-delete-arm"
+                data-arm-slide="backup-delete">{% trans "Delete" %}</button>
+      </div>
+      {% include "_slide_confirm.html" with seed="backup-delete" %}
+    </form>
+  </div>
+</div>

@@ -1,0 +1,11 @@
+{% load i18n %}
+<div class="modal-overlay" x-show="showFieldsModal" x-cloak
+     @click.self="showFieldsModal = false" @keydown.escape.window="showFieldsModal = false">
+  <div class="modal-card">
+    <h2>{{ fields_ask }}</h2>
+    <div class="modal-actions">
+      <button type="button" class="btn" @click="showFieldsModal = false">{% trans "Cancel" %}</button>
+      <button type="button" class="btn {% if drops_values %}danger{% else %}primary{% endif %}" @click="confirmFields($event)">{% trans "Continue" %}</button>
+    </div>
+  </div>
+</div>

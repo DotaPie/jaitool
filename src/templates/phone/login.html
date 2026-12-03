@@ -1,0 +1,29 @@
+{% extends "phone/base.html" %}
+{% load i18n %}
+
+{% block bar %}
+<span class="brand">{% include "_logo.html" %}</span>
+{% endblock %}
+
+{% block content %}
+<form class="chart-card phone-login" method="post" action="{{ request.path }}" novalidate>
+  {% csrf_token %}
+  <h2>{% trans "Sign in" %}</h2>
+
+  <label for="id_username">{% trans 'Email' %}</label>
+  {{ form.username }}
+  {% for error in form.username.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+
+  <label for="id_password">{% trans 'Password' %}</label>
+  {{ form.password }}
+  {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+
+  <label class="modal-check">
+    <span>{% trans 'Remember me' %}</span>
+    {{ form.remember }}
+  </label>
+
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit" class="btn primary phone-cta">{% trans 'Sign in' %}</button>
+</form>
+{% endblock %}

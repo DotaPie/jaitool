@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+{% include "inventory/_subpage_head.html" %}
+
+<div id="history-region" hx-get="{{ history_url }}" hx-trigger="load" hx-swap="innerHTML">
+  {{ history_loading }}
+</div>
+{% endblock %}

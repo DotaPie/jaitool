@@ -1,0 +1,3 @@
+{% load i18n %}
+{% if state == "valid" %}<p class="field-error is-ready">{% trans "Valid key" %}</p>
+{% elif state == "invalid" %}<p class="field-error">{% trans "Invalid key" %}</p>{% endif %}

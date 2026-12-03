@@ -1,0 +1,5 @@
+{% load i18n %}
+{% if release.state == "ok" %}
+{% if release.url %}<a href="{{ release.url }}" target="_blank" rel="noopener">{{ release.version }}</a>{% else %}{{ release.version }}{% endif %}
+{% if release.newer %}<span class="tag status-blue">{% trans "Update available" %}</span>{% else %}<span class="tag status-done">{% trans "Up to date" %}</span>{% endif %}
+{% elif release.state == "unreachable" %}<span class="muted">{% trans "Unreachable" %}</span>{% endif %}

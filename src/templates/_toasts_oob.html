@@ -1,0 +1,5 @@
+{% if messages and request.htmx %}
+<div id="toast-region" hx-swap-oob="beforeend">
+  {% for message in messages %}{% include "_toast.html" %}{% endfor %}
+</div>
+{% endif %}

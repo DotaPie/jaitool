@@ -1,0 +1,7 @@
+{% load i18n %}
+{% if not user.is_active %}
+<div class="notice-danger notice-wide">
+  <p><span class="notice-ico">{% include "icons/lucide/lock.html" %}</span>{% trans "This account is disabled." %}</p>
+  <p class="small">{% trans "You can look around, but nothing can be saved. An administrator can enable it again from the Users page." %}</p>
+</div>
+{% endif %}

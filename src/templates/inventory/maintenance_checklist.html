@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load i18n %}
+
+{% block content_class %}wide{% endblock %}
+
+{% block content %}
+{% trans "Done" as done_label %}
+{% trans "What has to be done" as task_ph %}
+{% trans "Move up" as move_up %}
+{% trans "Move down" as move_down %}
+{% trans "Remove task" as drop_task %}
+{{ checklist_data|json_script:"checklist-data" }}
+{% include "inventory/_subpage_head.html" %}
+
+<div class="edit-layout">
+<form class="edit-main is-snug card" method="post" novalidate data-guard x-data="checklistBuilder()">
+  {% csrf_token %}
+  {% include "inventory/_form_actions.html" %}
+
+  <div class="card-scroll">
+  <div class="builder task-builder">
+    <template x-for="(t, i) in tasks" :key="t.key">
+      <div class="builder-row">
+        <input type="checkbox" class="switch" x-model="t.done" aria-label="{{ done_label }}">
+        <input type="text" x-model="t.text" class="task-text" maxlength="300" placeholder="{{ task_ph }}">
+        <div class="cf-tail">
+          <button type="button" class="icon-btn" @click="moveTask(i, -1)" :disabled="i === 0"
+                  aria-label="{{ move_up }}">{% include "icons/lucide/arrow_up.html" %}</button>
+          <button type="button" class="icon-btn" @click="moveTask(i, 1)" :disabled="i === tasks.length - 1"
+                  aria-label="{{ move_down }}">{% include "icons/lucide/arrow_down.html" %}</button>
+          <button type="button" class="icon-btn danger" @click="removeTask(i)"
+                  aria-label="{{ drop_task }}">{% include "icons/lucide/trash.html" %}</button>
+        </div>
+      </div>
+    </template>
+    <div><button type="button" class="btn" @click="addTask()">{% include "icons/lucide/plus.html" %}{% trans "Add task" %}</button></div>
+  </div>
+  </div>
+
+  <input type="hidden" name="checklist_json" :value="tasksJson">
+</form>
+</div>
+{% endblock %}

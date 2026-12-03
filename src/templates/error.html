@@ -1,0 +1,30 @@
+{% load static %}
+<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'en' }}" data-theme="porcelain" data-corners="round">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JAI Tool</title>
+  <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+  <script src="{% static 'js/theme.js' %}"></script>
+  <style>html{visibility:hidden}</style>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body class="error-page">
+  <a class="brand error-brand" href="/">
+    {% include "_logo.html" %}
+  </a>
+
+  <main class="error-main">
+    <div class="error-scene">
+      <img class="error-cat" src="{% static 'img/error-cat.svg' %}" alt="">
+      <div class="error-thought">
+        <svg class="error-cloud" viewBox="0 0 400 320" aria-hidden="true"><path d="M48 135A39.9 39.9 0 0 1 95 72A79.3 79.3 0 0 1 245 62A71 71 0 0 1 352 150A52.2 52.2 0 0 1 270 212A70.8 70.8 0 0 1 140 205A59.2 59.2 0 0 1 48 135ZM48 135L55 135.2M95 72L100.9 75.8M245 62L241.5 68.1M352 150L345 149.5M270 212L265.1 207M140 205L144.7 199.9"/><ellipse cx="122" cy="248" rx="11.5" ry="10.5" transform="rotate(-15 122 248)"/><ellipse cx="100" cy="276" rx="8.2" ry="7.4" transform="rotate(10 100 276)"/><ellipse cx="82" cy="300" rx="5.4" ry="5"/></svg>
+        <p>{{ error_joke }}...</p>
+      </div>
+    </div>
+    <h1 class="error-code">HTTP ERROR <span class="error-num">{{ code }}</span></h1>
+    {% if phrase %}<p class="error-phrase">{{ phrase }}</p>{% endif %}
+  </main>
+</body>
+</html>

@@ -1,0 +1,55 @@
+{% load i18n formatting %}
+{% url 'inventory:maintenance_create' as create_url %}
+{% include "inventory/_info_bar.html" %}
+{% with search_param="q" search_value=q sf_include="[name=q],[name=cols]" cp_include="[name=q],[name=states]" %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+  <div class="toolbar-actions">
+    <div class="tool-group">
+      {% if can.edit %}<button type="button" class="btn" @click="openBulkEdit('{% url 'inventory:maintenance_bulk_edit_form' %}')">{% include "icons/lucide/pencil.html" %}{% trans "Edit multiple" %}</button>
+      {% else %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/pencil.html" label=_("Edit multiple") %}{% endif %}
+      {% if can.delete %}<button type="button" class="btn danger-icon" @click="openBulkDelete()">{% include "icons/lucide/trash.html" %}{% trans "Delete multiple" %}</button>
+      {% else %}{% include "inventory/_off_btn.html" with cls="btn danger-icon" icon="icons/lucide/trash.html" label=_("Delete multiple") %}{% endif %}
+      {% if not new_url %}<a class="btn" href="{% url 'inventory:field_schema' 'maintenance' %}">{% include "icons/lucide/fields.html" %}{% trans "Edit custom fields" %}</a>{% endif %}
+    </div>
+    <div class="tool-group">
+      {% include "inventory/_thumbnail_button.html" %}
+      {% if can.edit %}<a class="btn primary" href="{% firstof new_url create_url %}">{% include "icons/lucide/plus.html" %}{% trans "New maintenance" %}</a>
+      {% else %}{% include "inventory/_off_btn.html" with cls="btn primary" icon="icons/lucide/plus.html" label=_("New maintenance") %}{% endif %}
+    </div>
+  </div>
+</div>
+<div class="table-scroll">
+<table class="table">
+  <thead>
+    <tr>
+      {% include "inventory/_sel_all.html" %}
+      {% include "inventory/_thead.html" %}<th class="col-actions"></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for m in page_obj %}
+    {% url 'inventory:maintenance_checklist' m.id as checklist_url %}
+    <tr class="row-link" data-href="{% url 'inventory:maintenance_preview' m.id %}">
+      <td class="col-sel" data-no-row><input class="sel-box" type="checkbox" value="maintenance:{{ m.id }}" data-name="{{ m.display_name }}" @change="syncHead()"></td>
+      {% if 'id' in shown %}<td class="col-id muted">#{{ m.id }}</td>{% endif %}
+      {% if 'thumb' in shown %}<td class="col-thumb">{% include "inventory/_thumb.html" with image=m.image %}</td>{% endif %}
+      {% if 'name' in shown %}<td class="col-name">{{ m.display_name }}</td>{% endif %}
+      {% if 'target' in shown %}<td class="muted">{% include "inventory/_serviced_cell.html" with stop=1 %}</td>{% endif %}
+      {% if 'maintainer' in shown %}<td class="muted">{% include "inventory/_maintainer_cell.html" with stop=1 short=1 %}</td>{% endif %}
+      {% if 'checklist' in shown %}<td class="col-num muted"><span class="state-pill state-{{ m.checklist_state }}">{{ m.done }}/{{ m.total }}</span></td>{% endif %}
+      {% if 'completed_on' in shown %}<td class="col-date muted">{{ m.completed_on|day }}</td>{% endif %}
+      {% include "inventory/_created_cells.html" with row=m %}
+      {% if 'status' in shown %}<td class="col-status"><span class="state-pill state-{{ m.status }}">{{ m.state_label }}</span></td>{% endif %}
+      {% include "inventory/_cf_cells.html" with cells=m.cf_cells %}
+      {% include "inventory/_row_actions.html" with checklist_url=checklist_url delete_url=m.delete_url del_name=m.display_name copy_create_url=create_url copy_id=m.id %}
+    </tr>
+    {% endfor %}
+    {% if not page_obj.paginator.count %}
+      {% include "inventory/_empty_row.html" %}
+    {% endif %}
+  </tbody>
+</table>
+</div>
+{% include "inventory/_pager.html" %}
+{% endwith %}

@@ -1,0 +1,19 @@
+{% load i18n %}
+{% trans "Delete" as op_label %}
+{% trans "Delete {name}?" as op_ask %}
+{% with cls=labelled|yesno:"btn danger-icon,icon-btn danger" %}
+{% if not can.delete or del_off %}
+<span class="{{ cls }} is-off" aria-disabled="true"
+      aria-label="{{ op_label }}">{% include "icons/lucide/trash.html" %}{% if labelled %}{{ op_label }}{% endif %}</span>
+{% elif modal_delete %}
+<button type="button" class="{{ cls }}" aria-label="{{ op_label }}"
+        data-token="{{ del_kind }}:{{ del_id }}" data-name="{{ del_name }}" @click.stop="openRowDelete($el.dataset.token, $el.dataset.name)">{% include "icons/lucide/trash.html" %}{% if labelled %}{{ op_label }}{% endif %}</button>
+{% elif del_modal_url %}
+<button type="button" class="{{ cls }}" aria-label="{{ op_label }}" data-no-row
+        hx-get="{{ del_modal_url }}" hx-target="#tree-modal" hx-swap="innerHTML">{% include "icons/lucide/trash.html" %}{% if labelled %}{{ op_label }}{% endif %}</button>
+{% elif delete_url %}
+<button type="button" class="{{ cls }}" aria-label="{{ op_label }}"
+        data-url="{{ delete_url }}" data-question="{{ op_ask }}" data-name="{{ del_name|default:'' }}"
+        data-no-row data-row-delete>{% include "icons/lucide/trash.html" %}{% if labelled %}{{ op_label }}{% endif %}</button>
+{% endif %}
+{% endwith %}

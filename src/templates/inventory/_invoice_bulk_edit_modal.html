@@ -1,0 +1,72 @@
+{% load i18n formatting %}
+{% trans "Change this field on every selected row" as pick_hint %}
+<div class="modal-overlay" data-dismiss>
+  <div class="modal-card modal-form">
+    <h2>{{ heading }}</h2>
+    <form method="post" action="{{ action }}" novalidate x-data="bulkEdit()">
+      {% csrf_token %}
+      {% for token in tokens %}<input type="hidden" name="sel" value="{{ token }}">{% endfor %}
+      <div class="bulk-body">
+        <div class="form-rows">
+
+          <label class="bulk-pick">
+            <input type="checkbox" name="apply_supplier" @change="pick.supplier = $event.target.checked" aria-label="{{ pick_hint }}">
+            <span>{% trans "Supplier" %}<span class="req">*</span></span>
+          </label>
+          <div class="field">
+            <select name="supplier" data-search :disabled="!pick.supplier" :class="{ 'is-unset': !cfValue.supplier }"
+                    @change="cfValue.supplier = $event.target.value">
+              <option value="" disabled selected>{% trans "- Choose a supplier -" %}</option>
+              {% for s in suppliers %}<option value="{{ s.pk }}">{{ s.name }}</option>{% endfor %}
+            </select>
+          </div>
+
+          <label class="bulk-pick">
+            <input type="checkbox" name="apply_date" @change="pick.date = $event.target.checked" aria-label="{{ pick_hint }}">
+            <span>{% trans "Date" %}<span class="req">*</span></span>
+          </label>
+          <div class="field"><input type="text" name="date" data-date :disabled="!pick.date"></div>
+
+          <label class="bulk-pick">
+            <input type="checkbox" name="apply_payment" @change="pick.payment = $event.target.checked" aria-label="{{ pick_hint }}">
+            <span>{% trans "Payment" %}<span class="req">*</span></span>
+          </label>
+          <div class="field">
+            <select name="payment" :disabled="!pick.payment" :class="{ 'is-unset': !cfValue.payment }"
+                    @change="cfValue.payment = $event.target.value">
+              <option value="" disabled selected>{% trans "- Choose a payment -" %}</option>
+              {% for value, label in payments %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+
+          <label class="bulk-pick">
+            <input type="checkbox" name="apply_delivery" @change="pick.delivery = $event.target.checked" aria-label="{{ pick_hint }}">
+            <span>{% trans "Delivery" %}<span class="req">*</span></span>
+          </label>
+          <div class="field">
+            <select name="delivery" :disabled="!pick.delivery" :class="{ 'is-unset': !cfValue.delivery }"
+                    @change="cfValue.delivery = $event.target.value">
+              <option value="" disabled selected>{% trans "- Choose a delivery -" %}</option>
+              {% for value, label in deliveries %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+
+          <label class="bulk-pick">
+            <input type="checkbox" name="apply_note" @change="pick.note = $event.target.checked" aria-label="{{ pick_hint }}">
+            <span>{% trans "Note" %}</span>
+          </label>
+          <div class="field"><textarea name="note" rows="3" :disabled="!pick.note"></textarea></div>
+
+          {% include "inventory/_bulk_cf_rows.html" %}
+
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-dismiss>{% trans "Cancel" %}</button>
+        <button type="submit" class="btn primary" :class="{ 'is-off': !anyPicked }"
+                :aria-disabled="!anyPicked"
+                @click="refuseEmpty($event)">{% trans "Apply" %}</button>
+      </div>
+    </form>
+  </div>
+</div>
