@@ -5,9 +5,6 @@
 # Where no SQL expression exists (a Python list, or python_keys), sort is only a flag the view maps.
 # ---------------------------------------------------------------------------
 
-import re
-from decimal import Decimal
-
 from django.db.models import Case, DecimalField, F, Func, TextField, Value, When
 from django.db.models.fields.json import KeyTextTransform
 from django.db.models.functions import Cast, NullIf
@@ -465,13 +462,3 @@ def order_python(rows, keyfunc, direction):
 
 def text_key(value):
     return str(value or "").strip().casefold() or None
-
-
-# custom_sort's rule, for a value already in Python.
-def custom_key(value):
-    text = "" if value is None else str(value).strip()
-    if not text:
-        return None
-    if re.match(_NUMBER, text):
-        return (0, Decimal(text.replace(",", ".")), "")
-    return (1, Decimal(0), text.casefold())

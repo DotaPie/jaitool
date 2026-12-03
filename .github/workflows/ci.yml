@@ -1,6 +1,6 @@
-# Every PR: the image builds, check --deploy has no warning, no model change lacks its migration,
-# every language has each string translated, none fuzzy, and compiles (or the container would not start),
-# and every page opens (the smoke test).
+# Every PR: no unused import or undefined name, the image builds, check --deploy has no warning,
+# no model change lacks its migration, every language has each string translated, none fuzzy,
+# and compiles (or the container would not start), and every page opens (the smoke test).
 name: CI
 
 on:
@@ -23,6 +23,10 @@ jobs:
         options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v7
+
+      # Pyflakes' rules only (F): definite mistakes, never style.
+      - name: Unused imports and undefined names
+        run: pipx run ruff==0.17.6 check --no-cache --select F --extend-exclude "*/migrations/*" src gunicorn.conf.py healthcheck.py
 
       - name: Build the image
         run: docker build -t jaitool-ci .

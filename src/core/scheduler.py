@@ -1,6 +1,6 @@
 # ---------------------------------------------------------------------------
 # The scheduler: a thread in every web process running the automatic backup, cleanup and digest.
-# Started from config.wsgi and config.asgi, so migrate, shell and tests never run one.
+# Started from config.wsgi, so migrate, shell and tests never run one.
 # Every process runs one, and LOCK_KEY lets one tick through at a time across all of them.
 # Each job decides for itself whether anything is owed; the tick only sets how soon it lands.
 # ---------------------------------------------------------------------------
