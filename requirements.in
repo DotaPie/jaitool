@@ -21,7 +21,7 @@ django-storages[s3,azure]==1.14.6
 django-axes==9.0.0
 
 # Two-factor sign-in codes (TOTP).
-pyotp==2.12.0
+pyotp==2.12.2
 
 # Encrypts the stored secrets: two-factor keys and the SMTP password (core.crypto).
 cryptography==50.0.2
