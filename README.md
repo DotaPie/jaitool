@@ -15,7 +15,11 @@
   <a href="https://ko-fi.com/dotapie"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white" alt="Support on Ko-fi"></a>
 </p>
 
-<p align="center"><strong>🔗 <a href="https://jaitool.com">https://jaitool.com</a></strong> (TODO)</p>
+<p align="center">
+  <strong>🔗 <a href="https://jaitool.com">https://jaitool.com</a></strong> ·
+  <a href="https://jaitool.com/documentation/">Documentation</a> ·
+  <a href="https://demo.jaitool.com">Demo</a>
+</p>
 
 JustAnotherInventoryTool (JAI Tool) is a simple, self-hosted inventory app for small teams.
 Plenty of features without the complexity of ERP software.
@@ -50,7 +54,7 @@ JAI Tool is still in beta while I pilot it in my own day-to-day work; 1.0.0 will
 
 ## Documentation
 
-**🔗 [https://jaitool.com/documentation](https://jaitool.com/documentation)** (TODO)
+**🔗 [https://jaitool.com/documentation](https://jaitool.com/documentation)**
 
 ## Quickstart
 
