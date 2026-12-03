@@ -54,7 +54,7 @@ from django.db.models import (
     When,
     prefetch_related_objects,
 )
-from django.db.models.functions import Cast, Coalesce, Concat, NullIf, Trunc
+from django.db.models.functions import Cast, Coalesce, NullIf, Trunc
 from django.db.models.lookups import Exact
 from django.utils import timezone
 
@@ -3210,10 +3210,6 @@ _SCHEMA_ENTITIES = {
 }
 
 
-def _schema_url(model):
-    return reverse("inventory:field_schema", args=[model._meta.model_name])
-
-
 @login_required
 def field_schema_edit(request, entity):
     if entity not in _SCHEMA_ENTITIES:
@@ -5228,13 +5224,13 @@ def _assembly_states(assemblies):
         scope = [r[0] for r in rows]
     have = _assembly_have(scope)
     need = defaultdict(list)
-    for bp, item_bp, qty in (BlueprintMaterial.objects.filter(
+    for bp, item_bp, amount in (BlueprintMaterial.objects.filter(
             assembly_blueprint__in={r[1] for r in rows})
             .values_list("assembly_blueprint", "item_blueprint", "qty")):
-        need[bp].append((item_bp, qty))
+        need[bp].append((item_bp, amount))
     out = {}
     for pk, bp, status in rows:
-        done = sum(1 for item_bp, qty in need[bp] if have.get((pk, item_bp), 0) >= qty)
+        done = sum(1 for item_bp, amount in need[bp] if have.get((pk, item_bp), 0) >= amount)
         total = len(need[bp])
         out[pk] = _Build(status, total > 0 and done == total, done, total)
     return out

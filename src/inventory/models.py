@@ -465,15 +465,6 @@ class Item(GeneratedNameMixin, CustomFieldsMixin, BaseModel, ImageMixin):
         return self.blueprint.is_individual
 
     @property
-    def is_unassigned(self):
-        return (not self.assigned_location_id and not self.assigned_user_id
-                and not self.assembly_id)
-
-    @property
-    def is_available(self):
-        return not (self.reserved or self.faulty or self.retired)
-
-    @property
     def effective_assigned_location(self):
         return self.assembly.assigned_location if self.assembly_id else self.assigned_location
 
@@ -622,10 +613,6 @@ class Assembly(GeneratedNameMixin, CustomFieldsMixin, BaseModel, ImageMixin):
         if not holds_due_date(self):
             self.due_date = None
         super().save(*args, **kwargs)
-
-    @property
-    def is_unassigned(self):
-        return not self.assigned_location_id and not self.assigned_user_id
 
 
 class AssemblyBlueprint(_BlueprintDefaultsMixin, BaseModel, ImageMixin):

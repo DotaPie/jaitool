@@ -190,7 +190,6 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
-ASGI_APPLICATION = "config.asgi.application"
 
 # Gunicorn never empties the template cache, so dev turns it off and an edited template shows on F5.
 _TEMPLATE_LOADERS = ["django.template.loaders.filesystem.Loader",

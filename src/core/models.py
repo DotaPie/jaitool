@@ -623,10 +623,6 @@ class BaseModel(models.Model):
     class Meta:
         abstract = True
 
-    @property
-    def is_deleted(self):
-        return self.deleted_at is not None
-
     def save(self, *args, **kwargs):
         user = get_current_user()
         if user is not None and getattr(user, "is_authenticated", False):

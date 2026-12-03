@@ -6,8 +6,8 @@ Stack: Django 6.1 (server-rendered) + PostgreSQL 16 (JSONB custom fields, `pg_tr
 in-place swaps, Alpine.js (CSP build) for small client state, Leaflet, django-simple-history, Pillow,
 segno + reportlab (QR labels), django-storages (S3 / Azure stores), django-axes + pyotp (sign-in),
 gunicorn + WhiteNoise, Docker Compose. htmx, Alpine, Leaflet and jsQR are
-vendored into `src/static/` by `vendor.sh`: no CDN, no npm, no build step. `app.css` and `app.js` are
-hand-written.
+vendored into `src/static/` by `dev-tools/vendor.sh`: no CDN, no npm, no build step. `app.css` and
+`app.js` are hand-written.
 
 ---
 
@@ -34,6 +34,9 @@ hand-written.
 - **A label and its control share one centre line:** the control must be a block child of its `.field`.
   Never fix it with label padding. Only a multi-row field start-aligns, label at the top.
 - **Simple over back-compat.** Delete the old thing outright: no redirects, shims or aliases.
+- **No orphans.** When a change removes or stops using something, grep for what only it used (helpers,
+  imports, templates, CSS classes, URL names, settings, strings) and delete whatever has no other user.
+  A name built at runtime counts as a use: `"col-" + key`, `state-{{ x }}`, `f"email/{name}.txt"`.
 - **Raise a schema decision first** (a field, a stored value, a bookmarkable URL) before building on it.
 - **Name code after the screen word:** a field, choice value or route uses the word its column heading and
   form label show.
@@ -61,6 +64,8 @@ hand-written.
 - Only when necessary: security, data loss, a silent failure, an order that matters, a weird parse, a
   value that looks arbitrary, code that looks pointless without it. Never narration, rationale or history.
 - One `#` line (`//` in JS) directly above what it governs. No docstrings. No backticks.
+- An import kept only for its side effect ends in `# noqa: F401`, under the usual one-line comment saying
+  why (CI's ruff check fails on an unused import otherwise).
 - Multi-line only inside a banner, one sentence per line. Every real .py file opens with one; a section
   heading is the same banner around one or two words:
   ```python
@@ -102,14 +107,16 @@ hand-written.
 
 ```
 src/
-  config/       settings.py, urls.py
-  core/         app-agnostic infrastructure, one module per concern
-  accounts/     User model, auth, permissions
-  inventory/    the domain
-  templates/    base.html, _sidebar.html, per-app dirs; partials are _underscored
-  static/       css/app.css, js/app.js, vendored libs
-  locale/       sk translations
-storage/        media/ + backups/, bind-mounted under /app/storage
+  config/         settings.py, urls.py
+  core/           app-agnostic infrastructure, one module per concern
+  accounts/       User model, auth, permissions
+  inventory/      the domain
+  templates/      base.html, _sidebar.html, per-app dirs; partials are _underscored
+  static/         css/app.css, js/app.js, vendored libs
+  locale/         sk translations
+storage/          media/ + backups/, bind-mounted under /app/storage
+deploy-examples/  prod/postgres-bundled, prod/postgres-external, dev: a docker-compose.yml + .env.example each
+dev-tools/        init-dev-linux-debian.sh (dev's compose and .env into the root, then up), vendor.sh
 ```
 
 - `core/models.py`: `BaseModel` (soft delete, history, audit columns), `SystemSettings`, `FieldSchema`,

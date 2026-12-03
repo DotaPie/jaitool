@@ -86,12 +86,6 @@ def clock():
     return dates.clock()
 
 
-# A template cannot read obj._meta.
-@register.filter
-def model_name(obj):
-    return obj._meta.model_name if obj is not None else ""
-
-
 MAX_PAGE_LINKS = 5
 
 
