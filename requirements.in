@@ -18,7 +18,7 @@ reportlab==5.1.0
 django-storages[s3,azure]==1.14.6
 
 # The sign-in lockout (AXES_*).
-django-axes==9.0.0
+django-axes==9.1.0
 
 # Two-factor sign-in codes (TOTP).
 pyotp==2.12.0
