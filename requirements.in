@@ -1,6 +1,6 @@
 # Runtime dependencies. requirements.txt is generated from this file and pins every package.
 Django==6.1.4
-psycopg[binary]==3.3.8
+psycopg[binary]==3.3.9
 django-environ==0.14.0
 argon2-cffi==25.1.0
 django-simple-history==3.13.0
