@@ -1,6 +1,6 @@
 # Every PR: no unused import or undefined name, the image builds, check --deploy has no warning,
 # no model change lacks its migration, every language has each string translated, none fuzzy,
-# and compiles (or the container would not start), and every page opens (the smoke test).
+# and compiles (or the container would not start), and the tests pass.
 name: CI
 
 on:
@@ -58,5 +58,5 @@ jobs:
             done
             python manage.py compilemessages > /dev/null'
 
-      - name: Smoke test
+      - name: Tests
         run: docker run --rm --network host --env-file ci.env -w /app/src --entrypoint python jaitool-ci manage.py test --noinput
