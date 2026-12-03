@@ -3,7 +3,7 @@
 This repository includes the third-party code listed below. Each part stays under its own license,
 quoted in full. Everything else is covered by [LICENSE](LICENSE).
 
-## htmx 2.0.4
+## htmx 2.0.11
 
 - Files: `src/static/js/htmx.min.js`
 - Source: https://github.com/bigskysoftware/htmx
@@ -25,7 +25,7 @@ AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT
 OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
-## Alpine.js (CSP build) 3.17.5
+## Alpine.js (CSP build) 3.17.6
 
 - Files: `src/static/js/alpine-csp.min.js`
 - Source: https://github.com/alpinejs/alpine

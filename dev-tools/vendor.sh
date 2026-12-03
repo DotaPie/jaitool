@@ -9,8 +9,8 @@ cd "$(dirname "$0")/../src/static"
 
 # Local path, source, SHA-256 of the source.
 FILES=(
-  "js/htmx.min.js       https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js       e209dda5c8235479f3166defc7750e1dbcd5a5c1808b7792fc2e6733768fb447"
-  "js/alpine-csp.min.js https://cdn.jsdelivr.net/npm/@alpinejs/csp@3.17.5/dist/cdn.min.js  48c170c92032e527cbae71b8ce75cf1f96ca06fa869a6120ef0fe438d8e92c36"
+  "js/htmx.min.js       https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js      d6fdc75f204e6bdefa99b69bf1e6d4ac69b8a364f77929f45c13476b4000f717"
+  "js/alpine-csp.min.js https://cdn.jsdelivr.net/npm/@alpinejs/csp@3.17.6/dist/cdn.min.js  4f1fac7f289fcd8ef4d00f8d0d99a002afe0bcc98c8807bc585b0992bf7fc892"
   "js/leaflet.js        https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js         db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a"
   "css/leaflet.css      https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css        a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6"
   "js/jsQR.js           https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js               bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859"
