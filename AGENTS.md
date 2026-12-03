@@ -2,7 +2,7 @@
 
 Design philosophy: **as simple as the problem, not one feature more.** Prefer the lower-complexity option.
 
-Stack: Django 6.1 (server-rendered) + PostgreSQL 16 (JSONB custom fields, `pg_trgm` search), HTMX for
+Stack: Django 6.1 (server-rendered) + PostgreSQL 18 (JSONB custom fields, `pg_trgm` search), HTMX for
 in-place swaps, Alpine.js (CSP build) for small client state, Leaflet, django-simple-history, Pillow,
 segno + reportlab (QR labels), django-storages (S3 / Azure stores), django-axes + pyotp (sign-in),
 gunicorn + WhiteNoise, Docker Compose. htmx, Alpine, Leaflet and jsQR are
