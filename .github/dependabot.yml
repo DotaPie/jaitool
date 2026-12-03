@@ -1,9 +1,13 @@
 version: 2
+# Minor and patch updates arrive as one PR per ecosystem; a major update still gets a PR of its own.
 updates:
   - package-ecosystem: pip
     directory: /
     schedule:
       interval: weekly
+    groups:
+      pip:
+        update-types: [minor, patch]
 
   - package-ecosystem: docker
     directory: /
@@ -17,3 +21,6 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      github-actions:
+        update-types: [minor, patch]
