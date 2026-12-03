@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# Smoke test: every list, form and entity page opens with a 200 for a superuser.
+# Every list, form and entity page opens with a 200 for a superuser.
 # Entity pages and their tabs come from views.ENTITY_PAGES and views._EXTRA_TABS, so a new one is covered.
 # It checks that pages render, not that what they show is right.
 # ---------------------------------------------------------------------------
@@ -34,10 +34,10 @@ PAGES = [
 ]
 
 
-class SmokeTest(TestCase):
+class PageTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.user = User.objects.create_superuser(email="smoke@example.com", password="Smoke-test-12345")
+        cls.user = User.objects.create_superuser(email="admin@example.com", password="Admin-test-12345")
         location = Location.objects.create(name="Shelf")
         partner = Partner.objects.create(name="Acme", role=Partner.Role.BOTH)
         category = Category.objects.create(name="Parts")
@@ -83,7 +83,7 @@ class SmokeTest(TestCase):
                  reverse("phone_invoice", args=[self.rows["invoice"].pk])]
         return urls
 
-    def test_pages_open(self):
+    def test_every_page_loads(self):
         for url in self.urls():
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)

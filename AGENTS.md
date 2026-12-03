@@ -101,7 +101,7 @@ src/
   static/         css/app.css, js/app.js, vendored libs
   locale/         sk translations
 storage/          media/ + backups/, bind-mounted under /app/storage
-deploy-examples/  prod/postgres-bundled, prod/postgres-external, dev: a docker-compose.yml + .env.example each
+deploy-examples/  prod/docker/postgres-bundled, prod/docker/postgres-external, dev/docker: compose + .env.example each
 dev-tools/        init-dev-linux-debian.sh (dev's compose and .env into the root, then up), vendor.sh
 ```
 
