@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# A newer push to a PR cancels its older run: only the newest commit's checks count.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   ci:
     runs-on: ubuntu-latest
