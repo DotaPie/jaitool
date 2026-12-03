@@ -26,6 +26,10 @@ Plenty of features without the complexity of ERP software.</p>
 - **Backups**: automatic and encrypted, restored from the app.
 - **Supported languages**: English and Slovak, the ones whose translations I could verify.
 
+## Documentation
+
+[jaitool.com/documentation](https://jaitool.com/documentation) (TODO)
+
 ## Quickstart
 
 You need Docker with the Compose plugin. The image runs on amd64 and arm64.
