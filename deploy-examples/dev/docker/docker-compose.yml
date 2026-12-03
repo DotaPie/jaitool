@@ -2,8 +2,8 @@ name: jaitool
 
 services:
   db:
-    # 16, here or elsewhere: the app's backups run pg_dump and pg_restore 16, which refuse another major version.
-    image: postgres:16
+    # 18, here or elsewhere: the app's backups run pg_dump and pg_restore 18, which refuse another major version.
+    image: postgres:18
     restart: unless-stopped
     # Security: the app connects as DATABASE_USER, never the superuser, or a restored dump could run shell commands.
     # create-app-role at the end makes DATABASE_USER on the first start only, with an empty volume.
@@ -11,8 +11,9 @@ services:
       POSTGRES_DB: jaitool
       POSTGRES_USER: postgres        # used once, to create DATABASE_USER; it keeps no password
       POSTGRES_PASSWORD: postgres    # used once, to create DATABASE_USER; removed right after
+    # Not .../data: from 18 on, the image keeps its data a level down, in a folder named after the version.
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
     configs:
       - source: create-app-role
         target: /docker-entrypoint-initdb.d/01-create-app-role.sql
