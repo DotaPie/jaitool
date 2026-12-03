@@ -7,7 +7,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# PG_MAJOR must be the Postgres server's major version, or the backups' pg_dump and pg_restore fail.
+# PG_MAJOR must match the server's major version: pg_dump refuses a newer server; a restore into an older one can fail.
 # Security: apt trusts whatever the PGDG key signs, so the key must match its published fingerprint.
 # fonts-dejavu-core: the QR labels' Slovak accents. gettext: the translations, compiled at every start.
 ARG PG_MAJOR=18

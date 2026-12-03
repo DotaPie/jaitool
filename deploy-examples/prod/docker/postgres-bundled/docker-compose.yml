@@ -1,6 +1,6 @@
 services:
   db:
-    # 18, here or elsewhere: the app's backups run pg_dump and pg_restore 18, which refuse another major version.
+    # 18, here or elsewhere: the backups' pg_dump 18 refuses a newer server, and a restore into an older one can fail.
     image: postgres:18
     restart: unless-stopped
     # Security: the app connects as DATABASE_USER, never the superuser, or a restored dump could run shell commands.
