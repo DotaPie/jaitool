@@ -16,9 +16,13 @@
 </p>
 
 <p align="center">
-  <strong>🔗 <a href="https://jaitool.com">https://jaitool.com</a></strong> ·
-  <a href="https://jaitool.com/documentation/">Documentation</a> ·
-  <a href="https://demo.jaitool.com">Demo</a>
+  <strong>🔗 <a href="https://jaitool.com">https://jaitool.com</a></strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/DotaPie/jaitool"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/DotaPie/jaitool-web/main/readme/github-mark-on-dark.svg"><img src="https://raw.githubusercontent.com/DotaPie/jaitool-web/main/readme/github-mark-on-light.svg" alt="" width="16" height="16" align="absmiddle"></picture> App repo</a> ·
+  <a href="https://github.com/DotaPie/jaitool-web">Web repo</a> ·
+  <a href="https://github.com/DotaPie/jaitool-demo">Demo repo</a>
 </p>
 
 JustAnotherInventoryTool (JAI Tool) is a simple, self-hosted inventory app for small teams.
@@ -55,6 +59,10 @@ JAI Tool is still in beta while I pilot it in my own day-to-day work; 1.0.0 will
 ## Documentation
 
 **🔗 [https://jaitool.com/documentation](https://jaitool.com/documentation)**
+
+## Demo
+
+**🔗 [https://jaitool.com/demo](https://jaitool.com/demo)**
 
 ## Quickstart
 
