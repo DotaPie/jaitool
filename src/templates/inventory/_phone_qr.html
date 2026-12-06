@@ -1,4 +1,4 @@
 <div class="contents" x-data="phoneQr()" data-url="{{ phone_qr_url }}">
   <button type="button" class="btn" @click="show()">{% include "icons/lucide/phone.html" %}{{ label }}</button>
-  {% include "_phone_qr_modal.html" only %}
+  {% include "_phone_qr_modal.html" with heading=label only %}
 </div>

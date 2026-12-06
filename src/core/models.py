@@ -163,19 +163,6 @@ class SystemSettings(models.Model):
         default=TwoFactor.OFF,
     )
 
-    allow_faulty_in_assembly = models.BooleanField(
-        _("allow faulty items in assemblies"),
-        default=False,
-    )
-    allow_reserved_in_assembly = models.BooleanField(
-        _("allow reserved items in assemblies"),
-        default=False,
-    )
-    allow_retired_in_assembly = models.BooleanField(
-        _("allow retired items in assemblies"),
-        default=False,
-    )
-
     # Always read and written through labels.spec_from, so a new option needs no data migration.
     label_spec = models.JSONField(default=dict, blank=True, editable=False)
 
@@ -229,12 +216,12 @@ class SystemSettings(models.Model):
         validators=[MinValueValidator(1), MaxValueValidator(1000)],
     )
 
-    cleanup_auto_enabled = models.BooleanField(
-        _("automatic cleanup"),
+    purge_deleted = models.BooleanField(
+        _("purge deleted items"),
         default=True,
     )
     cleanup_after_n = models.PositiveSmallIntegerField(
-        _("delete after"),
+        _("purge after"),
         default=30,
         validators=[MinValueValidator(1), MaxValueValidator(365)],
     )

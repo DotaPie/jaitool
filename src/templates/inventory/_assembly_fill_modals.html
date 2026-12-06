@@ -1,12 +1,12 @@
 {% load i18n formatting %}
 <div class="modal-overlay" x-show="assignOpen" x-cloak @click.self="assignOpen = false" @keydown.escape.window="assignOpen = false">
   <div class="modal-card">
-    <h2>{% if blueprint %}{% trans "Auto add from stock?" %}{% else %}{% trans "Auto add all from stock?" %}{% endif %}</h2>
+    <h2>{{ assign_label }}</h2>
+    <p class="modal-sub">{% blocktrans count n=assign_n %}Do you want to add the items of {{ n }} blueprint from stock?{% plural %}Do you want to add the items of {{ n }} blueprints from stock?{% endblocktrans %}</p>
     <ul class="modal-list">
       {% for p in assign_plan %}
       <li>{% if p.individual %}<strong>{{ p.qty|qty }} ×</strong>{% else %}<strong>{{ p.qty|qty }} {{ p.unit }}</strong>{% endif %} {{ p.name }}</li>
       {% endfor %}
-      {% if assign_more %}<li>...</li>{% endif %}
     </ul>
     <form method="post" action="{% url 'inventory:assembly_assign_from_stock' assembly.id %}">
       {% csrf_token %}
@@ -21,12 +21,12 @@
 
 <div class="modal-overlay" x-show="createOpen" x-cloak @click.self="createOpen = false" @keydown.escape.window="createOpen = false">
   <div class="modal-card">
-    <h2>{% if blueprint %}{% trans "Auto create missing items?" %}{% else %}{% trans "Auto create all missing items?" %}{% endif %}</h2>
+    <h2>{{ create_label }}</h2>
+    <p class="modal-sub">{% blocktrans count n=create_n %}Do you want to create the missing items of {{ n }} blueprint?{% plural %}Do you want to create the missing items of {{ n }} blueprints?{% endblocktrans %}</p>
     <ul class="modal-list">
       {% for p in create_plan %}
       <li>{% if p.individual %}<strong>{{ p.qty|qty }} ×</strong>{% else %}<strong>{{ p.qty|qty }} {{ p.unit }}</strong>{% endif %} {{ p.name }}</li>
       {% endfor %}
-      {% if create_more %}<li>...</li>{% endif %}
     </ul>
     <form method="post" action="{% url 'inventory:assembly_create_missing' assembly.id %}">
       {% csrf_token %}

@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DotaPie/jaitool"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/DotaPie/jaitool-web/main/readme/github-mark-on-dark.svg"><img src="https://raw.githubusercontent.com/DotaPie/jaitool-web/main/readme/github-mark-on-light.svg" alt="" width="16" height="16" align="absmiddle"></picture> App repo</a> ·
+  <a href="https://github.com/DotaPie/jaitool">App repo</a> ·
   <a href="https://github.com/DotaPie/jaitool-web">Web repo</a> ·
   <a href="https://github.com/DotaPie/jaitool-demo">Demo repo</a>
 </p>

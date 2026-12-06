@@ -9,19 +9,19 @@
       <button type="button" class="btn" @click="openBulkMove()">{% include "icons/lucide/move.html" %}{% trans "Assign multiple" %}</button>
       <button type="button" class="btn" @click="openBulkEdit('{% url 'inventory:assembly_bulk_edit_form' %}')">{% include "icons/lucide/pencil.html" %}{% trans "Edit multiple" %}</button>
       {% else %}
-      {% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/move.html" label=_("Assign multiple") %}
-      {% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/pencil.html" label=_("Edit multiple") %}
+      {% include "inventory/_off_btn.html" with why=can.edit_why cls="btn" icon="icons/lucide/move.html" label=_("Assign multiple") %}
+      {% include "inventory/_off_btn.html" with why=can.edit_why cls="btn" icon="icons/lucide/pencil.html" label=_("Edit multiple") %}
       {% endif %}
       {% if can.delete %}
       <button type="button" class="btn danger-icon" @click="openBulkTreeDelete('{% url 'inventory:assembly_bulk_delete_confirm' %}')">{% include "icons/lucide/trash.html" %}{% trans "Delete multiple" %}</button>
       {% else %}
-      {% include "inventory/_off_btn.html" with cls="btn danger-icon" icon="icons/lucide/trash.html" label=_("Delete multiple") %}
+      {% include "inventory/_off_btn.html" with why=can.delete_why cls="btn danger-icon" icon="icons/lucide/trash.html" label=_("Delete multiple") %}
       {% endif %}
       <button type="button" class="btn" @click="generateLabels()">{% include "icons/lucide/qr.html" %}{% trans "Generate labels" %}</button>
     </div>
     <div class="tool-group">
       {% if can.edit %}<a class="btn primary" href="{% url 'inventory:assembly_create' %}">{% include "icons/lucide/plus.html" %}{% trans "New assembly" %}</a>
-      {% else %}{% include "inventory/_off_btn.html" with cls="btn primary" icon="icons/lucide/plus.html" label=_("New assembly") %}{% endif %}
+      {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn primary" icon="icons/lucide/plus.html" label=_("New assembly") %}{% endif %}
     </div>
   </div>
 </div>
@@ -36,7 +36,7 @@
   <tbody>
     {% for a in page_obj %}
     <tr class="row-link" data-href="{% url 'inventory:assembly_preview' a.id %}">
-      <td class="col-sel" data-no-row><input class="sel-box" type="checkbox" value="assembly:{{ a.id }}" @change="syncHead()"></td>
+      <td class="col-sel" data-no-row><input class="sel-box" type="checkbox" value="assembly:{{ a.id }}" data-name="{{ a.display_name }}"{% if a.due_date %} data-due="{{ a.due_date|date:'Y-m-d' }}"{% endif %} @change="syncHead()"></td>
       {% if 'id' in shown %}<td class="col-id muted">#{{ a.id }}</td>{% endif %}
       {% if 'thumb' in shown %}<td class="col-thumb">{% include "inventory/_thumb.html" with image=a.image %}</td>{% endif %}
       {% if 'name' in shown %}<td class="col-name">{{ a.display_name }}</td>{% endif %}
@@ -56,8 +56,9 @@
           <a class="icon-btn" href="{% url 'inventory:assembly_items' a.id %}" data-no-row
              aria-label="{% trans 'Add items' %}">{% include "icons/lucide/item_plus.html" %}</a>
           {% if can.edit %}<button type="button" class="icon-btn" aria-label="{% trans 'Assign' %}"
-                  data-token="assembly:{{ a.id }}" @click.stop="openRowMove($el.dataset.token)">{% include "icons/lucide/move.html" %}</button>
-          {% else %}{% include "inventory/_off_btn.html" with cls="icon-btn" icon="icons/lucide/move.html" aria=_("Assign") only %}{% endif %}
+                  data-token="assembly:{{ a.id }}" data-name="{{ a.display_name }}"{% if a.due_date %} data-due="{{ a.due_date|date:'Y-m-d' }}"{% endif %}
+                  @click.stop="openRowMove($el.dataset.token, $el.dataset.due, $el.dataset.name)">{% include "icons/lucide/move.html" %}</button>
+          {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="icon-btn" icon="icons/lucide/move.html" aria=_("Assign") only %}{% endif %}
           {% url 'inventory:assembly_copy' a.id as copy_modal_url %}
           {% url 'inventory:assembly_delete' a.id as del_modal_url %}
           {% include "inventory/_entity_ops.html" with copy_modal_url=copy_modal_url del_modal_url=del_modal_url can=can only %}

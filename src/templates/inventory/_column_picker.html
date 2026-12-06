@@ -28,7 +28,7 @@
       {% for co in g.options %}
       {% if g.custom and cf_vocab %}
       <div class="dropdown-item cf-row">
-        <label class="cf-row-label"{% if co.of_all %} title="{{ co.of_all }}"{% endif %}>
+        <label class="cf-row-label"{% if co.of_all %} data-tip="{{ co.of_all }}"{% endif %}>
           <input type="checkbox" x-model="checked['{{ co.key|escapejs }}']"
                  @change="apply()">
           <span>{{ co.label }}{% if co.of %} ({{ co.of }}){% endif %}</span>

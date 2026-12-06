@@ -7,9 +7,8 @@
 {% trans "New assembly blueprint" as head_new %}
 <div class="page-head">
   {% include "_page_title.html" with title=head_new %}
-  {% url 'inventory:assembly_blueprint_list' as back_url %}{% include "_back_button.html" with fallback=back_to|default:back_url %}
 </div>
-{% if tabs %}{% include "inventory/_entity_tabs.html" with guard=1 %}{% endif %}
+{% if tabs %}{% include "inventory/_entity_tabs.html" %}{% endif %}
 <div class="edit-layout">
 <form class="edit-main card" method="post" enctype="multipart/form-data" novalidate data-guard
       x-data="{ alarm: {{ form.alarm_on|yesno:'true,false' }} }">
@@ -22,7 +21,7 @@
   <div class="card-scroll">
   <div class="form-body">
     <div class="form-rows form-rows--fixed">
-      <label for="{{ form.name.id_for_label }}">{% trans "Name" %}<span class="req">*</span><span class="label-ico">{% include "icons/lucide/unique.html" %}</span></label>
+      <label for="{{ form.name.id_for_label }}">{% trans "Name" %}<span class="req">*</span><span class="label-ico" role="img" aria-label="{% trans 'Unique' %}">{% include "icons/lucide/unique.html" %}</span></label>
       <div class="field">
         {{ form.name }}
         {% for e in form.name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}

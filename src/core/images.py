@@ -164,3 +164,13 @@ def sync_derivatives(instance, field="image"):
     # save=False: no recursion into Model.save, and the raw upload never lands on disk.
     fieldfile.save(display_name, display, save=False)
     default_storage.save(thumb_name(fieldfile.name) or fallback_name, thumb)
+
+
+# For a mass edit: one upload stored once, in the instance's folder, for every row to take by name.
+def store_upload(instance, upload, field="image"):
+    fieldfile = getattr(instance, field)
+    (display, display_name), (thumb, fallback_name) = derive(upload, upload.name)
+    name = fieldfile.storage.save(fieldfile.field.generate_filename(instance, display_name), display,
+                                  max_length=fieldfile.field.max_length)
+    default_storage.save(thumb_name(name) or fallback_name, thumb)
+    return name

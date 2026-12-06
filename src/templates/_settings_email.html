@@ -53,7 +53,7 @@
     {% if summary_users %}
     <button type="button" class="btn" @click="send = 'summary'">{% include "icons/lucide/overview.html" %}{% trans "Summary" %}</button>
     {% else %}
-    <span class="btn is-off" aria-disabled="true">{% include "icons/lucide/overview.html" %}{% trans "Summary" %}</span>
+    <span class="btn is-off" aria-disabled="true" data-why="{% trans 'Nobody gets the summary' %}">{% include "icons/lucide/overview.html" %}{% trans "Summary" %}</span>
     {% endif %}
   </div>
   {% endif %}

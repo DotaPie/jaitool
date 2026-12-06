@@ -29,7 +29,7 @@
         {% if lock_minutes %}
         <button type="button" id="perm-unlock" class="btn primary" @click="unlockOpen = true">{% include "icons/lucide/unlock.html" %}{{ lbl_unlock }}</button>
         {% else %}
-        <span id="perm-unlock" class="btn primary is-off" aria-disabled="true">{% include "icons/lucide/unlock.html" %}{{ lbl_unlock }}</span>
+        <span id="perm-unlock" class="btn primary is-off" aria-disabled="true" data-why="{% trans 'Not locked' %}">{% include "icons/lucide/unlock.html" %}{{ lbl_unlock }}</span>
         {% endif %}
       </div>
 
@@ -39,7 +39,7 @@
         {% if obj.two_factor_secret %}
         <button type="button" id="perm-two-factor" class="btn primary" @click="removeOpen = true">{% include "icons/lucide/two_factor.html" %}{{ lbl_remove }}</button>
         {% else %}
-        <span id="perm-two-factor" class="btn primary is-off" aria-disabled="true">{% include "icons/lucide/two_factor.html" %}{{ lbl_remove }}</span>
+        <span id="perm-two-factor" class="btn primary is-off" aria-disabled="true" data-why="{% trans 'Two-factor authentication is not set up' %}">{% include "icons/lucide/two_factor.html" %}{{ lbl_remove }}</span>
         {% endif %}
       </div>
       {% endif %}
@@ -55,7 +55,8 @@
 {% if lock_minutes %}
 <div class="modal-overlay" x-show="unlockOpen" x-cloak @click.self="unlockOpen = false" @keydown.escape.window="unlockOpen = false">
   <div class="modal-card">
-    <h2>{% blocktrans with who=obj.email %}Unlock {{ who }}?{% endblocktrans %}</h2>
+    <h2>{{ lbl_unlock }}</h2>
+    <p class="modal-sub">{% blocktrans with who=obj.email %}Do you want to unlock {{ who }}?{% endblocktrans %}</p>
     <form method="post" action="{% url 'inventory:user_unlock' obj.pk %}">
       {% csrf_token %}
       <div class="modal-actions">
@@ -70,7 +71,8 @@
 {% if two_factor != "off" and obj.two_factor_secret %}
 <div class="modal-overlay" x-show="removeOpen" x-cloak @click.self="removeOpen = false" @keydown.escape.window="removeOpen = false">
   <div class="modal-card">
-    <h2>{% trans "Remove two-factor authentication?" %}</h2>
+    <h2>{{ lbl_remove }}</h2>
+    <p class="modal-sub">{% blocktrans with who=obj.email %}Do you want to remove two-factor authentication from {{ who }}?{% endblocktrans %}</p>
     <form method="post" action="{% url 'inventory:user_two_factor_remove' obj.pk %}">
       {% csrf_token %}
       <div class="modal-actions">

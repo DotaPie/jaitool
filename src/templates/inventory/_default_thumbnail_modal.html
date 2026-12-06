@@ -10,7 +10,7 @@
     <input type="file" name="image" accept="image/*" x-ref="file" @change="onFiles($event.target.files)"
            class="visually-hidden">
     <input type="checkbox" name="image-clear" x-ref="clear" class="visually-hidden" tabindex="-1" aria-hidden="true">
-    {% include "inventory/_image_modal.html" %}
+    {% include "inventory/_image_modal.html" with default_thumbnail=1 %}
     {% for e in form.image.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
   </form>
 </div>

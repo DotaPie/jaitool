@@ -7,14 +7,14 @@
   {% include "inventory/_table_controls.html" %}
   <div class="toolbar-actions">
     {% if has_labels %}<button type="button" class="btn" hx-get="{% url 'inventory:assembly_labels' assembly.id %}" hx-target="#tree-modal" hx-swap="innerHTML">{% include "icons/lucide/qr.html" %}{% trans "Generate labels" %}</button>
-    {% else %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/qr.html" label=_("Generate labels") %}{% endif %}
+    {% else %}{% include "inventory/_off_btn.html" with why=_("No individual items") cls="btn" icon="icons/lucide/qr.html" label=_("Generate labels") %}{% endif %}
     {% if can.edit %}<button type="submit" form="members-form" class="btn">{% include "icons/lucide/close.html" %}{% trans "Remove selected items" %}</button>
-    {% else %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/close.html" label=_("Remove selected items") %}{% endif %}
+    {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn" icon="icons/lucide/close.html" label=_("Remove selected items") %}{% endif %}
   </div>
 </div>
 <input type="hidden" id="members-frag" name="frag" value="members">
 <form method="post" action="{% url 'inventory:assembly_remove_item' assembly.id %}" id="members-form" class="pick-form" novalidate x-data="pickAll()"
-      data-stamp-pick data-hold="remove" data-ask-one="{% trans 'Remove {name}?' %}"
+      data-stamp-pick data-hold="remove" data-ask-one="{% trans 'Do you want to remove {name}?' %}"
       data-ask-many="{{ remove_ask }}" data-go="{% trans 'Remove' %}" data-go-class="primary">
   {% csrf_token %}
   <input type="hidden" name="pick" value="">
@@ -37,10 +37,10 @@
         <td class="col-id muted">#{{ it.id }}</td>
         <td class="col-thumb">{% include "inventory/_thumb.html" with image=it.image %}</td>
         <td class="col-name">
-          {% if m.kind == "placement" %}<span class="assign-ico">{% include "icons/lucide/lot.html" %}</span><span class="assign-ico">{% include "icons/lucide/split.html" %}</span>{% else %}<span class="assign-ico">{% include "icons/lucide/item.html" %}</span>{% endif %}
-          {% if it.faulty %}<span class="state-icon">{% include "icons/lucide/faulty.html" %}</span>{% endif %}
-          {% if it.retired %}<span class="state-icon">{% include "icons/lucide/retired.html" %}</span>{% endif %}
-          {% if it.reserved %}<span class="state-icon">{% include "icons/lucide/reserved.html" %}</span>{% endif %}
+          {% if m.kind == "placement" %}<span class="assign-ico" role="img" aria-label="{% trans 'Lot item' %}">{% include "icons/lucide/lot.html" %}</span><span class="assign-ico" role="img" aria-label="{% trans 'Part of a lot' %}">{% include "icons/lucide/split.html" %}</span>{% else %}<span class="assign-ico" role="img" aria-label="{% trans 'Individual item' %}">{% include "icons/lucide/item.html" %}</span>{% endif %}
+          {% if it.faulty %}<span class="state-icon" role="img" aria-label="{% trans 'Faulty' %}">{% include "icons/lucide/faulty.html" %}</span>{% endif %}
+          {% if it.retired %}<span class="state-icon" role="img" aria-label="{% trans 'Retired' %}">{% include "icons/lucide/retired.html" %}</span>{% endif %}
+          {% if it.reserved %}<span class="state-icon" role="img" aria-label="{% trans 'Reserved' %}">{% include "icons/lucide/reserved.html" %}</span>{% endif %}
           {{ it.display_name }}
         </td>
         <td class="col-num muted">
@@ -56,7 +56,7 @@
           <div class="actions-cell">
             {% if can.edit %}<button type="button" class="icon-btn" value="{{ m.token }}" @click.stop="only($el.value)"
                     aria-label="{% trans 'Remove from assembly' %}">{% include "icons/lucide/close.html" %}</button>
-            {% else %}{% include "inventory/_off_btn.html" with cls="icon-btn" icon="icons/lucide/close.html" aria=_("Remove from assembly") only %}{% endif %}
+            {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="icon-btn" icon="icons/lucide/close.html" aria=_("Remove from assembly") only %}{% endif %}
           </div>
         </td>
       </tr>

@@ -7,15 +7,16 @@
     <div class="tool-group">
       <button type="button" class="btn" @click="openBulkDownload('{{ bulk_zip_url }}')">{% include "icons/lucide/download.html" %}{% trans "Download multiple" %}</button>
       {% if can.edit %}<button type="button" class="btn" @click="openBulkEdit('{{ bulk_edit_url }}')">{% include "icons/lucide/pencil.html" %}{% trans "Edit multiple" %}</button>
-      {% else %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/pencil.html" label=_("Edit multiple") %}{% endif %}
+      {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn" icon="icons/lucide/pencil.html" label=_("Edit multiple") %}{% endif %}
       {% if can.delete %}<button type="button" class="btn danger-icon" @click="openBulkDelete()">{% include "icons/lucide/trash.html" %}{% trans "Delete multiple" %}</button>
-      {% else %}{% include "inventory/_off_btn.html" with cls="btn danger-icon" icon="icons/lucide/trash.html" label=_("Delete multiple") %}{% endif %}
-      <a class="btn" href="{% url 'inventory:field_schema' 'invoice' %}">{% include "icons/lucide/fields.html" %}{% trans "Edit custom fields" %}</a>
+      {% else %}{% include "inventory/_off_btn.html" with why=can.delete_why cls="btn danger-icon" icon="icons/lucide/trash.html" label=_("Delete multiple") %}{% endif %}
+      {% if can.edit %}<a class="btn" href="{% url 'inventory:field_schema' 'invoice' %}">{% include "icons/lucide/fields.html" %}{% trans "Edit custom fields" %}</a>
+      {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn" icon="icons/lucide/fields.html" label=_("Edit custom fields") %}{% endif %}
     </div>
     <div class="tool-group">
       {% include "inventory/_thumbnail_button.html" %}
       {% if can.edit %}<a class="btn primary" href="{% url 'inventory:invoice_create' %}">{% include "icons/lucide/plus.html" %}{% trans "New invoice" %}</a>
-      {% else %}{% include "inventory/_off_btn.html" with cls="btn primary" icon="icons/lucide/plus.html" label=_("New invoice") %}{% endif %}
+      {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn primary" icon="icons/lucide/plus.html" label=_("New invoice") %}{% endif %}
     </div>
   </div>
 </div>
@@ -38,7 +39,7 @@
       {% if 'id' in shown %}<td class="col-id muted">#{{ i.id }}</td>{% endif %}
       {% if 'thumb' in shown %}<td class="col-thumb">{% include "inventory/_thumb.html" with image=i.image %}</td>{% endif %}
       {% if 'name' in shown %}<td class="col-name">
-        {% if not i.has_file %}<span class="assign-ico">{% include "icons/lucide/nofile.html" %}</span>{% endif %}
+        {% if not i.has_file %}<span class="assign-ico" role="img" aria-label="{% trans 'No file or image' %}">{% include "icons/lucide/nofile.html" %}</span>{% endif %}
         {{ i.display_name }}
       </td>{% endif %}
       {% if 'supplier' in shown %}<td class="muted"><a class="ref-link" href="{% url 'inventory:partner_preview' i.supplier.id %}" data-no-row>{{ i.supplier.name }}</a></td>{% endif %}
@@ -52,7 +53,7 @@
       {% if i.has_file %}
       {% include "inventory/_row_actions.html" with items_url=items_url download_url=download_url delete_url=delete_url del_name=i.display_name copy_create_url=invoice_create_url copy_id=i.id %}
       {% else %}
-      {% include "inventory/_row_actions.html" with items_url=items_url download_off=True delete_url=delete_url del_name=i.display_name copy_create_url=invoice_create_url copy_id=i.id %}
+      {% include "inventory/_row_actions.html" with items_url=items_url download_off=_("No files") delete_url=delete_url del_name=i.display_name copy_create_url=invoice_create_url copy_id=i.id %}
       {% endif %}
     </tr>
     {% endfor %}

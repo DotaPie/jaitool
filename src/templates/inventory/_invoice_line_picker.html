@@ -5,7 +5,7 @@
   <div class="toolbar-actions">
     {% trans "Add items on phone" as phone_label %}{% include "inventory/_phone_qr.html" with label=phone_label %}
     {% if can.edit %}<button type="submit" form="link-items-form" class="btn">{% include "icons/lucide/item_plus.html" %}{% trans "Add selected items" %}</button>
-    {% else %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/item_plus.html" label=_("Add selected items") %}{% endif %}
+    {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn" icon="icons/lucide/item_plus.html" label=_("Add selected items") %}{% endif %}
   </div>
 </div>
 <form method="post" action="{{ add_url }}" id="link-items-form" class="pick-form" novalidate x-data="pickAll()">
@@ -37,7 +37,7 @@
           <div class="actions-cell">
             {% if can.edit %}<button type="button" class="icon-btn" value="{{ it.id }}" @click="only($el.value)" data-no-row
                     aria-label="{% trans 'Add' %}">{% include "icons/lucide/item_plus.html" %}</button>
-            {% else %}{% include "inventory/_off_btn.html" with cls="icon-btn" icon="icons/lucide/item_plus.html" aria=_("Add") only %}{% endif %}
+            {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="icon-btn" icon="icons/lucide/item_plus.html" aria=_("Add") only %}{% endif %}
           </div>
         </td>
       </tr>

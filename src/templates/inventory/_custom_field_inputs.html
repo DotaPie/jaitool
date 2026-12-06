@@ -3,7 +3,7 @@
   <div class="contents">
     <label>
       <span x-text="f.label"></span>
-      <template x-if="f.unique"><span class="label-ico">{% include "icons/lucide/unique.html" %}</span></template>
+      <template x-if="f.unique"><span class="label-ico" role="img" aria-label="{% trans 'Unique' %}">{% include "icons/lucide/unique.html" %}</span></template>
     </label>
     <div class="field">
       <template x-if="f.type === 'text'"><input type="text" x-model="values[f.key]"></template>

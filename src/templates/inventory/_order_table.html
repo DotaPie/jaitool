@@ -18,11 +18,12 @@
     <tr class="row-link" data-href="{% url 'inventory:item_blueprint_preview' r.blueprint.id %}">
       {% if 'id' in shown %}<td class="col-id muted">#{{ r.blueprint.id }}</td>{% endif %}
       {% if 'thumb' in shown %}<td class="col-thumb">{% include "inventory/_thumb.html" with image=r.blueprint.image %}</td>{% endif %}
-      {% if 'name' in shown %}<td class="col-name"><span class="assign-ico">{% include r.blueprint.kind_icon %}</span>{{ r.blueprint.name }}</td>{% endif %}
+      {% if 'name' in shown %}<td class="col-name"><span class="assign-ico" role="img" aria-label="{{ r.blueprint.kind_label }}">{% include r.blueprint.kind_icon %}</span>{{ r.blueprint.name }}</td>{% endif %}
       {% if 'unit' in shown %}<td class="muted">{% if r.blueprint.is_individual %}{% trans "N/A" %}{% else %}{{ r.unit }}{% endif %}</td>{% endif %}
       {% if 'supplier' in shown %}<td class="muted">{% if r.selected %}<a class="ref-link" href="{% url 'inventory:partner_preview' r.selected.supplier.id %}" data-no-row>{{ r.supplier }}</a>{% endif %}</td>{% endif %}
       {% if 'code' in shown %}<td class="muted">{{ r.code }}</td>{% endif %}
       {% if 'stock' in shown %}<td class="col-num muted">{{ r.stock|qty }}</td>{% endif %}
+      {% if 'on_order' in shown %}<td class="col-num muted">{{ r.on_order|qty }}</td>{% endif %}
       {% if 'to_order' in shown %}<td class="col-num">{{ r.to_order|qty }}</td>{% endif %}
       {% if 'unit_price' in shown %}<td class="col-num">{% if r.unit_price != None %}{{ r.unit_price|money }}{% endif %}</td>{% endif %}
       {% if 'total' in shown %}<td class="col-num">{% if r.total != None %}{{ r.total|money }}{% endif %}</td>{% endif %}

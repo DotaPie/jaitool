@@ -26,8 +26,14 @@ vendored into `src/static/` by `dev-tools/vendor.sh`: no CDN, no npm, no build s
   imports, templates, CSS classes, URL names, settings, strings) and delete whatever has no other user.
   A name built at runtime counts as a use: `"col-" + key`, `state-{{ x }}`, `f"email/{name}.txt"`.
 - **Raise a schema decision first** (a field, a stored value, a bookmarkable URL) before building on it.
+- **At most one new migration per app per release.** If the app already has one that the latest release tag lacks
+  (`git ls-tree --name-only <tag> src/<app>/migrations/`), add the change to it, a data change as `RunPython`, rather
+  than making another file. A dev database that already ran it needs `migrate <app> <previous>`, then `migrate`.
 - **Name code after the screen word:** a field, choice value or route uses the word its column heading and
   form label show.
+- **Import names:** a CSV column `name` is only ever the row's own record; one naming another record is
+  `<entity>_name` (`customer_name`, `item_blueprint_name`). A template beside the records one is named after
+  the record tab it fills, plus the tab's word for its kind when the tab adds several ("Add items - Shipping").
 - **One action, one icon and name, everywhere:** change it in every place it appears (row, toolbar, `/m`).
 - **Icons are Lucide (`icons/lucide/`), copied verbatim** from the release named in `THIRD-PARTY-NOTICES.md`:
   its inner SVG inside the file's `<svg>` wrapper. A brand logo comes from Octicons (`icons/octicons/`). Never
@@ -36,8 +42,17 @@ vendored into `src/static/` by `dev-tools/vendor.sh`: no CDN, no npm, no build s
   per language plus its `ss-ico-flag-<language>` template in `base.html`. English uses the US flag.
 - **A pickable "none" in a dropdown is `-`**, plain text. Only a `PromptSelect` prompt greys the trigger.
   A switch's None stays worded and italic.
-- **A popup lists at most 5 things**, then one `...` line (`_POPUP_SHOWN` / `POPUP_SHOWN`).
-- **No helper text unless asked:** no hints, subtitles, counts or notes beside a label.
+- **A popup's heading is its action**, named as the button that opened it ("Delete multiple"), with one
+  short grey sentence right under it (`.modal-sub`): "Do you want to delete 3 items?". One row is named in
+  the sentence; two or more are counted in it and all listed under it (`.modal-list`, which scrolls past five).
+  A popup listing amounts to create or add counts and lists even one, since its list carries the amounts.
+- **Tooltips, never `title`:** a control that shows no text (an icon button, a compacted toolbar button)
+  gets its name on hover from its `aria-label`; a greyed-out one gets `data-why`, a short reason such as
+  "Part of an assembly" or `can.edit_why` ("Needs Create/Edit permission on Items"). `data-tip` is a hint.
+  An icon that marks a kind or a state (a status, an entity type, Locked, Unique), text beside it or not, is a
+  `<span role="img" aria-label="...">`, which names it the same way. An icon on a button or a heading is not.
+- **No helper text unless asked:** no hints, subtitles, counts or notes beside a label, except a
+  popup's sentence.
 - **Every user-facing string ships in all supported languages (`settings.LANGUAGES`) in the same
   change.** Mark it (`{% trans %}`, `_()`), run the first two commands, fill every new and fuzzy entry
   in each `.po`, then restart `web`, which compiles them:

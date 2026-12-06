@@ -7,15 +7,16 @@
   <div class="toolbar-actions">
     <div class="tool-group">
       {% if can.edit %}<button type="button" class="btn" @click="openBulkEdit('{% url 'inventory:maintenance_bulk_edit_form' %}')">{% include "icons/lucide/pencil.html" %}{% trans "Edit multiple" %}</button>
-      {% else %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/pencil.html" label=_("Edit multiple") %}{% endif %}
+      {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn" icon="icons/lucide/pencil.html" label=_("Edit multiple") %}{% endif %}
       {% if can.delete %}<button type="button" class="btn danger-icon" @click="openBulkDelete()">{% include "icons/lucide/trash.html" %}{% trans "Delete multiple" %}</button>
-      {% else %}{% include "inventory/_off_btn.html" with cls="btn danger-icon" icon="icons/lucide/trash.html" label=_("Delete multiple") %}{% endif %}
-      {% if not new_url %}<a class="btn" href="{% url 'inventory:field_schema' 'maintenance' %}">{% include "icons/lucide/fields.html" %}{% trans "Edit custom fields" %}</a>{% endif %}
+      {% else %}{% include "inventory/_off_btn.html" with why=can.delete_why cls="btn danger-icon" icon="icons/lucide/trash.html" label=_("Delete multiple") %}{% endif %}
+      {% if not new_url %}{% if can.edit %}<a class="btn" href="{% url 'inventory:field_schema' 'maintenance' %}">{% include "icons/lucide/fields.html" %}{% trans "Edit custom fields" %}</a>
+      {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn" icon="icons/lucide/fields.html" label=_("Edit custom fields") %}{% endif %}{% endif %}
     </div>
     <div class="tool-group">
       {% include "inventory/_thumbnail_button.html" %}
       {% if can.edit %}<a class="btn primary" href="{% firstof new_url create_url %}">{% include "icons/lucide/plus.html" %}{% trans "New maintenance" %}</a>
-      {% else %}{% include "inventory/_off_btn.html" with cls="btn primary" icon="icons/lucide/plus.html" label=_("New maintenance") %}{% endif %}
+      {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn primary" icon="icons/lucide/plus.html" label=_("New maintenance") %}{% endif %}
     </div>
   </div>
 </div>

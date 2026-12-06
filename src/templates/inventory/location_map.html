@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load i18n static %}
 
-{% block content_class %}wide{% endblock %}
+{% block content_class %}wide fill{% endblock %}
 
 {% block extra_head %}
 {% if point %}
@@ -11,15 +11,15 @@
 {% endblock %}
 
 {% block content %}
-{% include "inventory/_subpage_head.html" %}
+<div>{% include "inventory/_subpage_head.html" %}</div>
 
 {% if point %}
 {{ map_config|json_script:"map-config" }}
 <div class="map-box" x-data="locationMap()" x-init="start()">
   <div class="map-canvas" x-ref="canvas"></div>
   <template x-ref="pin"><span class="map-pin">{% include "icons/lucide/location.html" %}</span></template>
-  <template x-ref="zoomIn">{% include "icons/lucide/plus.html" %}</template>
-  <template x-ref="zoomOut">{% include "icons/lucide/minus.html" %}</template>
+  <template x-ref="zoomIn" data-label="{% trans 'Zoom in' %}">{% include "icons/lucide/plus.html" %}</template>
+  <template x-ref="zoomOut" data-label="{% trans 'Zoom out' %}">{% include "icons/lucide/minus.html" %}</template>
   <button type="button" class="icon-btn" x-ref="center" x-cloak @click="recenter()" aria-label="{% trans 'Center map' %}">{% include "icons/lucide/locate.html" %}</button>
 
   <div class="map-corner">
@@ -32,7 +32,7 @@
   </div>
   </div>
 </div>
-{% elif no_pin %}
+{% else %}
 <div class="map-box">
   <a class="btn map-retry" href="?retry=1">{% include "icons/lucide/restore.html" %}{% trans "Try again" %}</a>
   <div class="map-corner">
@@ -43,6 +43,4 @@
   </div>
 </div>
 {% endif %}
-
-<div id="location-map-rows">{% include "inventory/_location_map_rows.html" %}</div>
 {% endblock %}

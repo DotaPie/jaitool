@@ -4,7 +4,7 @@
   {% include "inventory/_table_controls.html" %}
   <div class="toolbar-actions">
     {% if can.edit %}<button type="submit" form="add-blueprints-form" class="btn">{% include "icons/lucide/template_plus.html" %}{% trans "Add selected blueprints" %}</button>
-    {% else %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/template_plus.html" label=_("Add selected blueprints") %}{% endif %}
+    {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn" icon="icons/lucide/template_plus.html" label=_("Add selected blueprints") %}{% endif %}
   </div>
 </div>
 <form method="post" action="{% url 'inventory:assembly_blueprint_add_material' blueprint.id %}" id="add-blueprints-form" class="pick-form" novalidate x-data="pickAll()">
@@ -25,7 +25,7 @@
                                                                      @change="syncHead()"></td>
         <td class="col-id muted">#{{ bp.id }}</td>
         <td class="col-thumb">{% include "inventory/_thumb.html" with image=bp.image %}</td>
-        <td class="col-name"><span class="assign-ico">{% include bp.kind_icon %}</span>{{ bp.name }}</td>
+        <td class="col-name"><span class="assign-ico" role="img" aria-label="{{ bp.kind_label }}">{% include bp.kind_icon %}</span>{{ bp.name }}</td>
         <td class="muted">{% if bp.category %}<a class="ref-link" href="{% url 'inventory:category_preview' bp.category.id %}" data-no-row>{{ bp.category.name }}</a>{% endif %}</td>
         <td class="muted">{% if bp.is_individual %}{% trans "N/A" %}{% else %}{{ bp.unit }}{% endif %}</td>
         <td class="col-actions">
@@ -34,7 +34,7 @@
                    placeholder="{% trans 'Amount' %}" aria-label="{% trans 'Amount' %}" data-no-row>
             {% if can.edit %}<button type="button" class="icon-btn" value="{{ bp.id }}" @click="only($el.value)" data-no-row
                     aria-label="{% trans 'Add' %}">{% include "icons/lucide/template_plus.html" %}</button>
-            {% else %}{% include "inventory/_off_btn.html" with cls="icon-btn" icon="icons/lucide/template_plus.html" aria=_("Add") only %}{% endif %}
+            {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="icon-btn" icon="icons/lucide/template_plus.html" aria=_("Add") only %}{% endif %}
           </div>
         </td>
       </tr>

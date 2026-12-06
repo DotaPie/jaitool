@@ -1,13 +1,17 @@
 {% load i18n counts %}
-{% trans "Delete {name}?" as ask_one %}
+{% trans "Do you want to delete {name}?" as ask_one %}
+{% trans "Delete" as head_row %}
+{% trans "Delete multiple" as head_bulk %}
 {% count_forms ask_many_key as ask_many %}
 <div class="modal-overlay" x-show="deleteOpen" x-cloak
      @click.self="deleteOpen = false" @keydown.escape.window="deleteOpen = false">
   <div class="modal-card">
-    <h2 x-text="deleteNames.length === 1 ? '{{ ask_one|escapejs }}'.split('{name}').join(deleteNames[0]) : countText('{{ ask_many|escapejs }}', deleteNames.length)"></h2>
-    <ul class="modal-list" x-show="deleteNames.length > 1">
-      <template x-for="(n, i) in shownNames()" :key="i"><li x-text="n"></li></template>
+    <h2 x-text="deleteMode === 'row' ? '{{ head_row|escapejs }}' : '{{ head_bulk|escapejs }}'"></h2>
+    <p class="modal-sub" x-text="deleteNames.length === 1 ? '{{ ask_one|escapejs }}'.split('{name}').join(deleteNames[0]) : countText('{{ ask_many|escapejs }}', deleteNames.length)"></p>
+    <ul class="modal-list" x-show="shownNames(deleteNames).length">
+      <template x-for="(n, i) in shownNames(deleteNames)" :key="i"><li x-text="n"></li></template>
     </ul>
+    {% if warn %}<div class="notice-danger"><p>{{ warn }}</p></div>{% endif %}
     <div class="modal-actions">
       <button type="button" class="btn" @click="deleteOpen = false">{% trans "Cancel" %}</button>
       <button type="button" class="btn danger" @click="submitDelete()">{% trans "Delete" %}</button>

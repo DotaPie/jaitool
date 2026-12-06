@@ -6,7 +6,7 @@
   <div class="toolbar-actions">
     <div class="tool-group">
       {% if can.edit %}<a class="btn primary" href="{% url 'inventory:assembly_blueprint_create' %}">{% include "icons/lucide/plus.html" %}{% trans "New assembly blueprint" %}</a>
-      {% else %}{% include "inventory/_off_btn.html" with cls="btn primary" icon="icons/lucide/plus.html" label=_("New assembly blueprint") %}{% endif %}
+      {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn primary" icon="icons/lucide/plus.html" label=_("New assembly blueprint") %}{% endif %}
     </div>
   </div>
 </div>
@@ -34,7 +34,7 @@
       {% if 'cost' in shown %}<td class="col-num{% if not b.material_count %} muted{% endif %}">{% if b.material_count %}{{ b.cost_one|money }}{% if not b.cost_complete %} <span class="muted">⚠</span>{% endif %}{% else %}{% trans "N/A" %}{% endif %}</td>{% endif %}
       {% include "inventory/_created_cells.html" with row=b %}
       {% if b.in_use %}
-      {% include "inventory/_row_actions.html" with fields_url=fields_url bom_url=bom_url blueprint_items_url=blueprint_items_url del_off=True copy_create_url=bp_create_url copy_id=b.id %}
+      {% include "inventory/_row_actions.html" with fields_url=fields_url bom_url=bom_url blueprint_items_url=blueprint_items_url del_off=_("In use") copy_create_url=bp_create_url copy_id=b.id %}
       {% else %}
       {% include "inventory/_row_actions.html" with fields_url=fields_url bom_url=bom_url blueprint_items_url=blueprint_items_url delete_url=delete_url del_name=b.name copy_create_url=bp_create_url copy_id=b.id %}
       {% endif %}

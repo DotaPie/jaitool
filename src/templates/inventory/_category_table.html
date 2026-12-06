@@ -5,12 +5,13 @@
   {% include "inventory/_table_controls.html" %}
   <div class="toolbar-actions">
     <div class="tool-group">
-      <a class="btn" href="{% url 'inventory:field_schema' 'category' %}">{% include "icons/lucide/fields.html" %}{% trans "Edit custom fields" %}</a>
+      {% if can.edit %}<a class="btn" href="{% url 'inventory:field_schema' 'category' %}">{% include "icons/lucide/fields.html" %}{% trans "Edit custom fields" %}</a>
+      {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn" icon="icons/lucide/fields.html" label=_("Edit custom fields") %}{% endif %}
     </div>
     <div class="tool-group">
       {% include "inventory/_thumbnail_button.html" %}
       {% if can.edit %}<a class="btn primary" href="{% url 'inventory:category_create' %}">{% include "icons/lucide/plus.html" %}{% trans "New category" %}</a>
-      {% else %}{% include "inventory/_off_btn.html" with cls="btn primary" icon="icons/lucide/plus.html" label=_("New category") %}{% endif %}
+      {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn primary" icon="icons/lucide/plus.html" label=_("New category") %}{% endif %}
     </div>
   </div>
 </div>
@@ -30,7 +31,7 @@
       {% include "inventory/_created_cells.html" with row=c %}
       {% include "inventory/_cf_cells.html" with cells=c.cf_cells %}
       {% if c.in_use %}
-      {% include "inventory/_row_actions.html" with del_off=True copy_create_url=category_create_url copy_id=c.id %}
+      {% include "inventory/_row_actions.html" with del_off=_("In use") copy_create_url=category_create_url copy_id=c.id %}
       {% else %}
       {% include "inventory/_row_actions.html" with delete_url=delete_url del_name=c.name copy_create_url=category_create_url copy_id=c.id %}
       {% endif %}

@@ -11,7 +11,7 @@
 
   {% if not can.edit %}
   <div class="files-drop">
-    <div class="dropzone is-off">
+    <div class="dropzone is-off" data-why="{{ can.edit_why }}">
       <div class="drop-face">
         <span class="drop-ico">{% include "icons/lucide/upload.html" %}</span>
         <span class="drop-lead">{% trans "Drop files here, or click to choose" %}</span>
@@ -101,7 +101,7 @@
     {% include "inventory/_files_table.html" %}
   </div>
 
-  {% include "inventory/_delete_modal.html" with ask_many_key="delete_files" %}
+  {% include "inventory/_delete_modal.html" with ask_many_key="delete_files" warn=_("This can't be undone.") %}
 </div>
 
 {{ drop_rules|json_script:"drop-rules" }}

@@ -8,11 +8,11 @@
   {% include "inventory/_table_controls.html" %}
   <div class="toolbar-actions">
     {% trans "Add items on phone" as phone_label %}{% include "inventory/_phone_qr.html" with label=phone_label %}
-    {% if not can.edit or not pick_addable %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/item_plus.html" label=_("Add selected items") %}
+    {% if not can.edit or not pick_addable %}{% include "inventory/_off_btn.html" with why=can.edit_why|default:_("Nothing missing") cls="btn" icon="icons/lucide/item_plus.html" label=_("Add selected items") %}
     {% else %}<button type="submit" form="add-items-form" class="btn">{% include "icons/lucide/item_plus.html" %}{% trans "Add selected items" %}</button>{% endif %}
-    {% if not can.edit or not assign_plan %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/item_plus.html" label=assign_label %}
+    {% if not can.edit or not assign_plan %}{% include "inventory/_off_btn.html" with why=can.edit_why|default:_("Nothing in stock to add") cls="btn" icon="icons/lucide/item_plus.html" label=assign_label %}
     {% else %}<button type="button" class="btn" @click="assignOpen = true">{% include "icons/lucide/item_plus.html" %}{{ assign_label }}</button>{% endif %}
-    {% if not can.edit or not create_plan %}{% include "inventory/_off_btn.html" with cls="btn primary" icon="icons/lucide/plus.html" label=create_label %}
+    {% if not can.edit or items_off or not create_plan %}{% include "inventory/_off_btn.html" with why=can.edit_why|default:items_off|default:_("Nothing missing") cls="btn primary" icon="icons/lucide/plus.html" label=create_label %}
     {% else %}<button type="button" class="btn primary" @click="createOpen = true">{% include "icons/lucide/plus.html" %}{{ create_label }}</button>{% endif %}
   </div>
 </div>
@@ -37,14 +37,14 @@
         <td class="col-id muted">#{{ it.id }}</td>
         <td class="col-thumb">{% include "inventory/_thumb.html" with image=it.image %}</td>
         <td class="col-name">
-          {% if it.is_individual %}<span class="assign-ico">{% include "icons/lucide/item.html" %}</span>
-          {% else %}<span class="assign-ico">{% include "icons/lucide/lot.html" %}</span>{% endif %}
-          {% if it.faulty %}<span class="state-icon">{% include "icons/lucide/faulty.html" %}</span>{% endif %}
-          {% if it.retired %}<span class="state-icon">{% include "icons/lucide/retired.html" %}</span>{% endif %}
-          {% if it.reserved %}<span class="state-icon">{% include "icons/lucide/reserved.html" %}</span>{% endif %}
+          {% if it.is_individual %}<span class="assign-ico" role="img" aria-label="{% trans 'Individual item' %}">{% include "icons/lucide/item.html" %}</span>
+          {% else %}<span class="assign-ico" role="img" aria-label="{% trans 'Lot item' %}">{% include "icons/lucide/lot.html" %}</span>{% endif %}
+          {% if it.faulty %}<span class="state-icon" role="img" aria-label="{% trans 'Faulty' %}">{% include "icons/lucide/faulty.html" %}</span>{% endif %}
+          {% if it.retired %}<span class="state-icon" role="img" aria-label="{% trans 'Retired' %}">{% include "icons/lucide/retired.html" %}</span>{% endif %}
+          {% if it.reserved %}<span class="state-icon" role="img" aria-label="{% trans 'Reserved' %}">{% include "icons/lucide/reserved.html" %}</span>{% endif %}
           {{ it.display_name }}
         </td>
-        <td class="col-name"><a class="ref-link" href="{% url 'inventory:item_blueprint_preview' it.blueprint.id %}" data-no-row><span class="assign-ico">{% include it.blueprint.kind_icon %}</span>{{ it.blueprint.name }}</a></td>
+        <td class="col-name"><a class="ref-link" href="{% url 'inventory:item_blueprint_preview' it.blueprint.id %}" data-no-row><span class="assign-ico" role="img" aria-label="{{ it.blueprint.kind_label }}">{% include it.blueprint.kind_icon %}</span>{{ it.blueprint.name }}</a></td>
         <td class="col-num muted">{% if r.individual %}<span>{% trans "N/A" %}</span>{% else %}{{ r.free|qty }} {{ it.blueprint.unit }}{% endif %}</td>
         <td class="muted">{% if it.blueprint.category %}<a class="ref-link" href="{% url 'inventory:category_preview' it.blueprint.category.id %}" data-no-row>{{ it.blueprint.category.name }}</a>{% endif %}</td>
         <td class="muted">{% if it.customer %}{{ it.customer.name }}{% endif %}</td>
@@ -55,7 +55,7 @@
             <input type="number" name="amount-{{ it.id }}" min="0" step="any" class="amount-input" inputmode="decimal"
                    value="{{ r.suggest }}" placeholder="{% trans 'Amount' %}" aria-label="{% trans 'Amount' %}" data-no-row>
             {% endif %}
-            {% if not can.edit or not pick_addable %}{% include "inventory/_off_btn.html" with cls="icon-btn" icon="icons/lucide/item_plus.html" aria=_("Add") only %}
+            {% if not can.edit or not pick_addable %}{% include "inventory/_off_btn.html" with why=can.edit_why|default:_("Nothing missing") cls="icon-btn" icon="icons/lucide/item_plus.html" aria=_("Add") only %}
             {% else %}<button type="button" class="icon-btn" value="{{ it.id }}" @click="only($el.value)" data-no-row
                     aria-label="{% trans 'Add' %}">{% include "icons/lucide/item_plus.html" %}</button>{% endif %}
           </div>

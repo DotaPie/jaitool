@@ -1,15 +1,23 @@
 {% load i18n imaging %}
 <div class="contents"
-     x-data="imageField('{% if image %}{{ image|thumb_url|escapejs }}{% endif %}', '{% if image %}{{ image|image_url|escapejs }}{% endif %}', true)"
+     x-data="imageField('{% if image %}{{ image|thumb_url|escapejs }}{% endif %}', '{% if image %}{{ image|image_url|escapejs }}{% endif %}', true{% if mixed_images %}, true{% endif %})"
      @blueprint-picture.window="inherit($event.detail)">
+  {% if bulk %}
+  <label class="bulk-pick">
+    <input type="checkbox" name="apply_image" @change="pick.image = $event.target.checked" aria-label="{{ pick_hint }}">
+    <span>{% trans "Thumbnail" %}</span>
+  </label>
+  {% else %}
   <label>
     <span>{% trans "Thumbnail" %}</span>
   </label>
+  {% endif %}
   <div class="field">
-    <button type="button" class="image-thumb" @click="open()"
+    <button type="button" class="image-thumb" @click="open()"{% if bulk %} :disabled="!pick.image"{% endif %}
             :aria-label="'{% trans 'Edit thumbnail' %}'">
       <template x-if="preview"><img class="image-thumb-img" :src="preview" alt=""></template>
-      <template x-if="!preview"><span class="image-thumb-empty">{% include "icons/lucide/image_off.html" %}</span></template>
+      <template x-if="!preview && !mixed"><span class="image-thumb-empty">{% include "icons/lucide/image_off.html" %}</span></template>
+      <template x-if="mixed"><span class="image-thumb-empty">{% include "icons/lucide/gallery.html" %}</span></template>
       <span class="image-thumb-edit" aria-hidden="true">{% include "icons/lucide/pencil.html" %}</span>
     </button>
   </div>
@@ -19,9 +27,9 @@
   {% endif %}
 
   <input type="file" name="image" id="id_image" accept="image/*"
-         x-ref="file" @change="onFiles($event.target.files)" class="visually-hidden">
+         x-ref="file" @change="onFiles($event.target.files)" class="visually-hidden"{% if bulk %} :disabled="!pick.image"{% endif %}>
   <input type="checkbox" name="image-clear" id="image-clear_id"
-         x-model="cleared" class="visually-hidden" tabindex="-1" aria-hidden="true">
+         x-model="cleared" class="visually-hidden" tabindex="-1" aria-hidden="true"{% if bulk %} :disabled="!pick.image"{% endif %}>
 
   <div class="modal-overlay" x-show="modalOpen" x-cloak
        @click.self="cancel()" @keydown.escape.window="cancel()">

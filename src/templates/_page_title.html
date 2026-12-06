@@ -1,3 +1,4 @@
-{% if head %}<h1 class="page-title">{% if head.section_icon %}<span class="page-ico">{% include head.section_icon %}</span>{% endif %}{{ head.section }}<span class="page-dot">·</span><span class="page-row">{% include "inventory/_row_title.html" %}</span></h1>
-{% else %}<h1 class="page-title">{% if section_icon %}<span class="page-ico">{% include section_icon %}</span>{% endif %}{{ section }}{% if title %}<span class="page-dot">·</span><span class="page-row">{{ title }}</span>{% endif %}</h1>
+{% load i18n %}{% if head %}<h1 class="page-title">{% if head.section_icon %}<span class="page-ico">{% include head.section_icon %}</span>{% endif %}{{ head.section }}<span class="page-sep">{% include "icons/lucide/chevron_right.html" %}</span><span class="page-row">{% include "inventory/_row_title.html" %}{% if head.kind %} <span class="muted">({{ head.kind }})</span>{% endif %}</span></h1>
+{% else %}<h1 class="page-title">{% if section_icon %}<span class="page-ico">{% include section_icon %}</span>{% endif %}{{ section }}{% if title %}<span class="page-sep">{% include "icons/lucide/chevron_right.html" %}</span><span class="page-row">{{ title }}</span>{% endif %}</h1>
 {% endif %}
+<a class="side-icon page-docs" href="{{ DOCS_PAGE }}" target="_blank" rel="noopener" aria-label="{% trans 'Documentation for this page' %}">{% include "icons/lucide/info.html" %}</a>

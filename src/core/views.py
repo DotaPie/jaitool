@@ -8,12 +8,14 @@ import smtplib
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
+from django.contrib.sessions.models import Session
 from django.http import Http404, HttpResponse, StreamingHttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.template.defaultfilters import filesizeformat
 from django.utils.dates import WEEKDAYS_ABBR
 from django.utils.http import content_disposition_header
+from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 from django.views.decorators.debug import sensitive_post_parameters
@@ -38,7 +40,7 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 # Whitelisted: the value is written into the page's Alpine state.
-SETTINGS_TABS = ("general", "security", "backups", "cleanup", "email", "alerts", "assemblies")
+SETTINGS_TABS = ("general", "security", "backups", "cleanup", "email", "alerts")
 EMAIL_FIELDS = ("email_enabled", "smtp_host", "smtp_port", "smtp_security", "smtp_username",
                 "smtp_password", "email_from")
 
@@ -82,7 +84,13 @@ def system_settings(request):
     if request.method == "POST" and form.is_valid():
         # Unsaved when nothing moved: a no-op must not write a history row.
         if form.has_changed():
+            required = ("two_factor" in form.changed_data
+                        and form.cleaned_data["two_factor"] == SystemSettings.TwoFactor.REQUIRED)
             form.save()
+
+            # Security: a session that never gave a code would go on, and could sign a phone in by QR.
+            if required:
+                Session.objects.exclude(session_key=request.session.session_key).delete()
             ok(request, _("Settings saved"))
         else:
             ok(request, _("Nothing changed"))
@@ -92,22 +100,12 @@ def system_settings(request):
             request, f"{reverse('system_settings')}?tab={_asked_tab(request.GET.get('tab'))}")
     if request.method == "POST":
         fail(request, _("Check the form"))
-    assembly_toggles = [
-        form[name]
-        for name in (
-            "allow_faulty_in_assembly",
-            "allow_reserved_in_assembly",
-            "allow_retired_in_assembly",
-        )
-    ]
     if any(name.startswith("qr_") or name == "two_factor" for name in form.errors):
         open_tab = "security"
     elif any(name.startswith("backup_") for name in form.errors):
         open_tab = "backups"
     elif any(name.startswith("cleanup_") for name in form.errors):
         open_tab = "cleanup"
-    elif any(name.endswith("_in_assembly") for name in form.errors):
-        open_tab = "assemblies"
     elif any(name.startswith("alert_") for name in form.errors):
         open_tab = "alerts"
     elif any(name in EMAIL_FIELDS or name.startswith("summary_") for name in form.errors):
@@ -125,10 +123,10 @@ def system_settings(request):
     return render(
         request,
         "system_settings.html",
-        {"form": form, "assembly_toggles": assembly_toggles, "open_tab": open_tab,
+        {"form": form, "open_tab": open_tab,
          **schedule_context(form),
          "alert_groups": [(_("%(group)s (admin only)") % {"group": group} if admin else group,
-                           [form["alert_" + key] for key, _label, _default in events])
+                           [form["alert_" + key] for key, _label, _default in events if "alert_" + key in form.fields])
                           for group, admin, events in alerts.GROUPS],
          "mail_users": choices.ordered(_mail_users()),
          "summary_users": summary_users, "summary_pick": summary_pick, "everyone": EVERYONE,
@@ -150,9 +148,14 @@ def _mail_form(request):
     if form.is_valid():
         return form.instance
 
-    # A send answers with a toast only, so the field error that stops it must be in the toast.
-    why = form.errors.get("smtp_password")
-    fail(request, why[0] if why else _("Check the form"))
+    # A send answers with a toast only, so the reason it stops must be in the toast.
+    if any(n in form.errors and not str(form.data.get(n) or "").strip() for n in SystemSettingsForm.EMAIL_REQUIRED):
+        fail(request, _("Email provider not configured"))
+        return None
+    name, errors = next(iter(form.errors.items()))
+    field = form.fields.get(name)
+    fail(request, _("%(field)s: %(error)s") % {"field": capfirst(field.label), "error": errors[0]}
+         if field is not None else errors[0])
     return None
 
 

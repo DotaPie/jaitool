@@ -6,8 +6,8 @@
   <div class="toolbar-actions">
     <div class="tool-group">
       {% if not can.edit %}
-      {% if lot %}{% include "inventory/_off_btn.html" with cls="btn primary" icon="icons/lucide/plus.html" label=_("New lot item blueprint") %}
-      {% else %}{% include "inventory/_off_btn.html" with cls="btn primary" icon="icons/lucide/plus.html" label=_("New individual item blueprint") %}{% endif %}
+      {% if lot %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn primary" icon="icons/lucide/plus.html" label=_("New lot item blueprint") %}
+      {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn primary" icon="icons/lucide/plus.html" label=_("New individual item blueprint") %}{% endif %}
       {% elif lot %}
       <a class="btn primary" href="{% url 'inventory:item_blueprint_create' %}?tracking=lot">{% include "icons/lucide/plus.html" %}{% trans "New lot item blueprint" %}</a>
       {% else %}
@@ -43,7 +43,7 @@
       {% if 'fields' in shown %}<td class="col-num muted">{{ bp.custom_fields|length }}</td>{% endif %}
       {% include "inventory/_created_cells.html" with row=bp %}
       {% if bp.in_use %}
-      {% include "inventory/_row_actions.html" with fields_url=fields_url suppliers_url=suppliers_url del_off=True copy_create_url=blueprint_create_url copy_id=bp.id %}
+      {% include "inventory/_row_actions.html" with fields_url=fields_url suppliers_url=suppliers_url del_off=_("In use") copy_create_url=blueprint_create_url copy_id=bp.id %}
       {% else %}
       {% include "inventory/_row_actions.html" with fields_url=fields_url suppliers_url=suppliers_url delete_url=delete_url del_name=bp.name copy_create_url=blueprint_create_url copy_id=bp.id %}
       {% endif %}

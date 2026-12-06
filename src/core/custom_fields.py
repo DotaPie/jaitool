@@ -26,7 +26,7 @@ KEY_RE = re.compile(r"[a-z0-9_]+")
 
 
 def type_labels():
-    return {"text": _("Textbox"), "checkbox": _("Checkbox"), "radio": _("Radio"),
+    return {"text": _("Text"), "checkbox": _("Checkbox"), "radio": _("Radio"),
             "dropdown": _("Dropdown"), "date": _("Date")}
 
 
@@ -148,6 +148,20 @@ def values_from(fields, data, dup_check=None):
     if duplicate:
         return None, _("%(fields)s already used") % {"fields": ", ".join(duplicate)}
     return cleaned, None
+
+
+# Every row of a batch would get the same value, so a unique field must be left blank.
+def batch_clash(fields, values):
+    for f in fields or []:
+        if f.get("type") == "text" and f.get("unique") and (values or {}).get(f.get("key")):
+            return _("%(field)s must be unique") % {"field": f.get("label") or f.get("key")}
+    return None
+
+
+# A copy starts without unique values: its source still holds them.
+def without_unique(fields, values):
+    unique = {f.get("key") for f in fields or [] if f.get("type") == "text" and f.get("unique")}
+    return {k: v for k, v in (values or {}).items() if k not in unique}
 
 
 # The keys an edit turned into a date from another type: their stored values may not read as one.

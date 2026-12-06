@@ -1,10 +1,10 @@
 {% load i18n %}
 {% trans "Delete" as op_label %}
-{% trans "Delete {name}?" as op_ask %}
+{% trans "Do you want to delete {name}?" as op_ask %}
 {% with cls=labelled|yesno:"btn danger-icon,icon-btn danger" %}
 {% if not can.delete or del_off %}
-<span class="{{ cls }} is-off" aria-disabled="true"
-      aria-label="{{ op_label }}">{% include "icons/lucide/trash.html" %}{% if labelled %}{{ op_label }}{% endif %}</span>
+<span class="{{ cls }} is-off" aria-disabled="true" aria-label="{{ op_label }}"
+      data-why="{% if not can.delete %}{{ can.delete_why }}{% else %}{{ del_off }}{% endif %}">{% include "icons/lucide/trash.html" %}{% if labelled %}{{ op_label }}{% endif %}</span>
 {% elif modal_delete %}
 <button type="button" class="{{ cls }}" aria-label="{{ op_label }}"
         data-token="{{ del_kind }}:{{ del_id }}" data-name="{{ del_name }}" @click.stop="openRowDelete($el.dataset.token, $el.dataset.name)">{% include "icons/lucide/trash.html" %}{% if labelled %}{{ op_label }}{% endif %}</button>

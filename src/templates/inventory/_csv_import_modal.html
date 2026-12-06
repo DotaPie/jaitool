@@ -8,6 +8,7 @@
       <input type="file" name="file" accept=".csv,text/csv" x-ref="file" class="visually-hidden"
              @change="take($event.target.files)">
       <h2>{% trans "Import" %}</h2>
+      <p class="modal-sub">{% trans "Creates new records from a CSV file." %}</p>
       <div class="form-rows">
         {% if parts %}
         <label for="csv-what">{% trans "Select template" %}<span class="req">*</span></label>

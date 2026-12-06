@@ -1,7 +1,8 @@
 {% load i18n %}
 <div class="modal-overlay" id="backup-restore-modal" style="display: none" data-dismiss>
   <div class="modal-card">
-    <h2>{% trans "Restore this backup?" %}</h2>
+    <h2>{% trans "Restore" %}</h2>
+    <p class="modal-sub">{% trans "Do you want to restore this backup?" %}</p>
     {% include "_backup_facts.html" with seed="backup-restore" %}
     <form method="post" id="backup-restore-form" data-working="backup-restoring">
       {% csrf_token %}
