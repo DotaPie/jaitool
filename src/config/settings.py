@@ -71,7 +71,7 @@ BACKUP_KEY = _backup_key()
 # A DEV_ switch is never true in prod.
 DEBUG = env.bool("DEV_DJANGO_DEBUG", default=False)
 
-# Baked into the image by the build workflow; a dev-<sha> version never parses, so a dev build never offers an update.
+# Baked in by the build workflow; a <branch>-<sha> version never parses, so a branch build never offers an update.
 APP_VERSION = env("APP_VERSION", default="dev")
 GITHUB_REPO = env("GITHUB_REPO", default="DotaPie/jaitool")
 
