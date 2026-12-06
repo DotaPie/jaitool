@@ -19,7 +19,7 @@ from core.forms import ChoiceSlider, LocationSelect, SwitchSelect
 from core.images import ImageUploadMixin
 from core.models import DefaultThumbnail, FieldSchema, SystemSettings, round_price
 
-from .models import AssemblyBlueprint, DECIMAL_UNITS, GENERATED_TAIL, Assembly, Category, Customer, GeneratedNameMixin, Invoice, InvoiceLine, Item, ItemBlueprint, Location, Maintenance, Partner, name_owner, sentence
+from .models import AssemblyBlueprint, DECIMAL_UNITS, GENERATED_TAIL, Assembly, Category, Customer, GeneratedNameMixin, Invoice, Item, ItemBlueprint, Location, Maintenance, Partner, name_owner, sentence
 
 
 # ---------------------------------------------------------------------------
@@ -635,15 +635,22 @@ class CustomFieldForm(forms.Form):
 
 
 class AssignedBlueprintForm(forms.Form):
-    blueprint = forms.ModelChoiceField(queryset=AssemblyBlueprint.objects.all())
-    name = forms.ModelChoiceField(queryset=ItemBlueprint.objects.all())
-    amount = forms.DecimalField(initial=1, max_digits=12, decimal_places=3)
+    assembly_blueprint = forms.ModelChoiceField(queryset=AssemblyBlueprint.objects.all())
+    item_blueprint = forms.ModelChoiceField(queryset=ItemBlueprint.objects.all())
+    amount = forms.DecimalField(max_digits=12, decimal_places=3)
 
     def clean_amount(self):
         amount = self.cleaned_data["amount"]
         if amount <= 0:
             raise forms.ValidationError(_("The amount has to be greater than zero."))
         return amount
+
+    def clean(self):
+        cleaned = super().clean()
+        blueprint, amount = cleaned.get("item_blueprint"), cleaned.get("amount")
+        if blueprint and amount is not None and blueprint.fractional(amount):
+            self.add_error("amount", _("Enter a whole number."))
+        return cleaned
 
 
 def _default_warehouse():
@@ -653,11 +660,8 @@ def _default_warehouse():
 
 class AssignedItemForm(forms.Form):
     assembly = forms.ModelChoiceField(queryset=Assembly.objects.all())
-    name = forms.ModelChoiceField(queryset=Item.objects.all(), required=False)
-    quantity = forms.DecimalField(initial=1, max_digits=12, decimal_places=3)
-    blueprint = forms.ModelChoiceField(queryset=ItemBlueprint.objects.all(), required=False)
-    warehouse_location = forms.ModelChoiceField(queryset=Location.objects.filter(warehouse=True),
-                                                required=False, initial=_default_warehouse)
+    item = forms.ModelChoiceField(queryset=Item.objects.all())
+    quantity = forms.DecimalField(max_digits=12, decimal_places=3)
 
     def clean_quantity(self):
         quantity = self.cleaned_data["quantity"]
@@ -666,30 +670,24 @@ class AssignedItemForm(forms.Form):
         return quantity
 
 
-class _CaselessChoiceField(forms.ChoiceField):
-    def to_python(self, value):
-        return super().to_python(value).strip().lower()
+class MissingItemForm(AssignedItemForm):
+    field_order = ["assembly", "item_blueprint", "quantity", "warehouse_location"]
+    item = None
+    item_blueprint = forms.ModelChoiceField(queryset=ItemBlueprint.objects.all())
+    warehouse_location = forms.ModelChoiceField(queryset=Location.objects.filter(warehouse=True),
+                                                required=False, initial=_default_warehouse)
 
 
 class InvoiceItemForm(forms.Form):
-    # Each value is the key of the Add tab or popup the method matches.
-    ADD_METHODS = {"create": InvoiceLine.Kind.NEW,
-                   "link existing individual items": InvoiceLine.Kind.EXISTING,
-                   "link existing lot items": "lot",
-                   "non-stock": InvoiceLine.Kind.NONSTOCK,
-                   "shipping": InvoiceLine.Kind.SHIPPING,
-                   "vat": InvoiceLine.Kind.VAT}
-
     invoice = forms.ModelChoiceField(queryset=Invoice.objects.all())
-    add_method = _CaselessChoiceField(choices=[(k, k) for k in ADD_METHODS])
 
     # Text, not a pick: the item is looked up by views._line_row, a lot or an individual one.
-    name = forms.CharField(required=False, max_length=300)
+    item_name = forms.CharField(required=False, max_length=300)
+    blueprint = forms.ModelChoiceField(queryset=ItemBlueprint.objects.all(), required=False)
     description = forms.CharField(required=False, max_length=300)
     quantity = forms.DecimalField(required=False, max_digits=12, decimal_places=3)
-    blueprint = forms.ModelChoiceField(queryset=ItemBlueprint.objects.all(), required=False)
 
-    # Which of these a row must fill is decided per method by views._LINE_READS.
+    # Which of these a row must fill is decided per template by views._LINE_TEMPLATES.
     unit_price = forms.DecimalField(required=False, min_value=0)
     vat_rate = forms.DecimalField(required=False, min_value=0, max_value=100, max_digits=5,
                                   decimal_places=2)

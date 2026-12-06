@@ -18,7 +18,7 @@
       <tbody>
         {% for c in columns %}
         <tr>
-          <td>{{ c.name }}{% if c.required %}<span class="req">*</span>{% endif %}{% if c.unique %}<span class="label-ico">{% include "icons/lucide/unique.html" %}</span>{% endif %}</td>
+          <td>{{ c.name }}{% if c.required %}<span class="req">*</span>{% endif %}{% if c.unique %}<span class="label-ico" role="img" aria-label="{% trans 'Unique' %}">{% include "icons/lucide/unique.html" %}</span>{% endif %}</td>
           <td class="col-hint">{{ c.hint }}</td>
         </tr>
         {% endfor %}
