@@ -260,6 +260,7 @@ class User(DefaultThumbnailMixin, CustomFieldsMixin, ImageDerivativesMixin, Abst
             area: {
                 "level": self.level(area),
                 "view": self.can_view(area),
+                "view_why": "" if self.can_view(area) else perms.needs(perms.Level.VIEW, area),
                 "add": self.can_add(area),
                 "edit": self.can_edit(area),
                 "delete": self.can_delete(area),

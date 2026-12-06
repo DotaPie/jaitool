@@ -34,7 +34,8 @@ class EmailAuthenticationForm(AuthenticationForm):
     def get_invalid_login_error(self):
         if not getattr(self.request, "axes_locked_out", False):
             password = self.cleaned_data.get("password")
-            user = User.objects.filter(email=self.cleaned_data.get("username"), is_active=False).first()
+            user = User.objects.filter(email__iexact=self.cleaned_data.get("username") or "",
+                                       is_active=False).first()
 
             # Hashed either way, or the time taken would single out a disabled account.
             if user is None:

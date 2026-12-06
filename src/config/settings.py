@@ -284,7 +284,9 @@ AXES_COOLOFF_TIME = timedelta(minutes=15)
 # Not an axes setting: LockoutHandler's ceiling across every address, so many addresses cannot each take 5.
 ACCOUNT_FAILURE_LIMIT = 15
 
+# Forgot password's links. A new account's link, and an admin's from the Actions tab, last WELCOME_LINK_TIMEOUT.
 PASSWORD_RESET_TIMEOUT = 60 * 15
+WELCOME_LINK_TIMEOUT = 60 * 60 * 24 * 7
 
 # Remember me sets SESSION_COOKIE_AGE, which restarts on use; unticked, the session ends with the browser.
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 30
