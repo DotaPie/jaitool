@@ -11,10 +11,8 @@ env/
 /staticfiles/
 /docker-compose.yml
 *.mo
-/storage/*/*
-!/storage/*/.gitkeep
-/certs/*
-!/certs/.gitkeep
+/storage/
+/certs/
 db.sqlite3
 
 # Environment / secrets

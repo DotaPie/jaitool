@@ -89,7 +89,7 @@ class ProxySchemeMiddleware:
             if request.is_secure():
                 logger.error(
                     "The public address is %s but this request arrived over https, so the session and "
-                    "CSRF cookies are NOT marked secure. Set PUBLIC_URL to the https address and"
+                    "CSRF cookies are NOT marked secure. Set PUBLIC_URL to the https address and "
                     "recreate the container (docker compose up -d web).", settings.PUBLIC_URL)
         return self.get_response(request)
 
