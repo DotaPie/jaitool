@@ -1,14 +1,14 @@
 {% load i18n %}
 <div class="modal-overlay" data-dismiss>
   <div class="modal-card">
+    <h2>{% trans "Delete" %}</h2>
     {% if held %}
-    <h2>{% blocktrans with name=target.email loc=home.name %}Delete {{ name }} and assign these to {{ loc }}?{% endblocktrans %}</h2>
+    <p class="modal-sub">{% blocktrans count n=held_n with name=target.email loc=home.name %}Do you want to delete {{ name }} and assign the {{ n }} record they hold to {{ loc }}?{% plural %}Do you want to delete {{ name }} and assign the {{ n }} records they hold to {{ loc }}?{% endblocktrans %}</p>
     <ul class="modal-list">
       {% for obj in held %}<li>{{ obj.display_name }}</li>{% endfor %}
-      {% if held_more %}<li>...</li>{% endif %}
     </ul>
     {% else %}
-    <h2>{% blocktrans with name=target.email %}Delete {{ name }}?{% endblocktrans %}</h2>
+    <p class="modal-sub">{% blocktrans with name=target.email %}Do you want to delete {{ name }}?{% endblocktrans %}</p>
     {% endif %}
     <form method="post" action="{% url 'inventory:user_delete' target.pk %}">
       {% csrf_token %}

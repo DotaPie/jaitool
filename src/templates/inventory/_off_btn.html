@@ -1,1 +1,1 @@
-<span class="{{ cls }} is-off" aria-disabled="true"{% if aria %} aria-label="{{ aria }}"{% endif %}>{% include icon %}{{ label }}{% if short %}<span class="btn-short">{{ short }}</span>{% endif %}</span>
+<span class="{{ cls }} is-off" aria-disabled="true"{% if aria %} aria-label="{{ aria }}"{% endif %}{% if why %} data-why="{{ why }}"{% endif %}>{% include icon %}{{ label }}{% if short %}<span class="btn-short">{{ short }}</span>{% endif %}</span>

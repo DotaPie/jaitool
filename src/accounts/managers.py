@@ -7,6 +7,10 @@ from django.contrib.auth.base_user import BaseUserManager
 class UserManager(BaseUserManager):
     use_in_migrations = True
 
+    # Sign-in looks the account up here: ignoring case, as the unique constraint does.
+    def get_by_natural_key(self, username):
+        return self.get(**{self.model.USERNAME_FIELD + "__iexact": username})
+
     def _create_user(self, email, password, **extra_fields):
         if not email:
             raise ValueError("Users must have an email address")

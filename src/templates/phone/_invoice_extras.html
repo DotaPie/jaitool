@@ -1,7 +1,7 @@
 {% load i18n formatting %}
 <p class="muted small phone-or">{% trans "or" %}</p>
 <div class="phone-pair">
-  {% if has_shipping %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/plus.html" label=_("Add shipping") %}
+  {% if has_shipping %}{% include "inventory/_off_btn.html" with why=_("Already added") cls="btn" icon="icons/lucide/plus.html" label=_("Add shipping") %}
   {% else %}
   <form method="post" action="{{ add_url }}" class="contents" novalidate x-data="formPopup()">
     {% csrf_token %}
@@ -10,6 +10,7 @@
     <div class="modal-overlay" x-show="open" x-cloak @click.self="open = false" @keydown.escape.window="open = false">
       <div class="modal-card">
         <h2>{% trans "Add shipping" %}</h2>
+        <p class="modal-sub">{% trans "Adds the shipping cost to this invoice." %}</p>
         <div class="form-rows form-rows--stacked">
           <label for="shipping-price">{% trans "Shipping price" %} ({% currency %})<span class="req">*</span></label>
           <div class="field">
@@ -26,7 +27,7 @@
   </form>
   {% endif %}
 
-  {% if has_vat %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/plus.html" label=_("Add VAT") %}
+  {% if has_vat %}{% include "inventory/_off_btn.html" with why=_("Already added") cls="btn" icon="icons/lucide/plus.html" label=_("Add VAT") %}
   {% else %}
   <form method="post" action="{{ add_url }}" class="contents" novalidate x-data="formPopup({ calculated: false })">
     {% csrf_token %}
@@ -35,6 +36,7 @@
     <div class="modal-overlay" x-show="open" x-cloak @click.self="open = false" @keydown.escape.window="open = false">
       <div class="modal-card">
         <h2>{% trans "Add VAT" %}</h2>
+        <p class="modal-sub">{% trans "Adds the VAT to this invoice." %}</p>
         <div class="form-rows form-rows--stacked">
           <label for="vat-calculated">{% trans "Calculate from price" %}</label>
           <div class="field">

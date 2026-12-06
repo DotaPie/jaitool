@@ -15,6 +15,7 @@
   </template>
   <div>
     <button type="button" class="btn" :class="{ 'is-off': addOff }" :aria-disabled="addOff ? 'true' : null"
+            data-why-empty="{% trans 'Pick a user in the empty row first' %}" data-why-all="{% trans 'Every user is added' %}" :data-why="addWhy"
             @click="addUser()"{% if lock %} :disabled="{{ lock }}"{% endif %}>{% include "icons/lucide/plus.html" %}{% trans "Add user" %}</button>
   </div>
 </div>

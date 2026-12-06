@@ -1,11 +1,12 @@
 {% load i18n %}
 <div class="modal-overlay" data-dismiss>
   <div class="modal-card modal-wide">
-    <h2>{% blocktrans with name=assembly.display_name %}Delete {{ name }}?{% endblocktrans %}</h2>
+    <h2>{% trans "Delete" %}</h2>
+    <p class="modal-sub">{% blocktrans with name=assembly.display_name %}Do you want to delete {{ name }}?{% endblocktrans %}</p>
     <ul class="tree">{% include "inventory/_assembly_contents_list.html" with node=tree %}</ul>
     <form method="post" action="{% url 'inventory:assembly_delete' assembly.id %}">
       {% csrf_token %}
-      <label class="modal-check">
+      <label class="modal-check"{% if tree_off %} aria-disabled="true" data-why="{{ tree_off }}"{% endif %}>
         <span>{% blocktrans count n=1 %}Delete also items in this assembly?{% plural %}Delete also items in these assemblies?{% endblocktrans %}</span>
         <input type="checkbox" class="switch" name="mode" value="tree"{% if tree_off %} disabled{% endif %}>
       </label>

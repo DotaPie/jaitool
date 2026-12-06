@@ -2,12 +2,24 @@
 {% trans "Change this field on every selected row" as pick_hint %}
 <div class="modal-overlay" data-dismiss>
   <div class="modal-card modal-form">
-    <h2>{{ heading }}</h2>
-    <form method="post" action="{{ action }}" novalidate x-data="bulkEdit()">
+    <h2>{% trans "Edit multiple" %}</h2>
+    <p class="modal-sub">{{ sub }}</p>
+    <form method="post" action="{{ action }}" enctype="multipart/form-data" novalidate x-data="bulkEdit()">
       {% csrf_token %}
       {% for token in tokens %}<input type="hidden" name="sel" value="{{ token }}">{% endfor %}
       <div class="bulk-body">
         <div class="form-rows">
+
+          {% if single %}
+          <label class="bulk-pick">
+            <input type="checkbox" name="apply_name" @change="pick.name = $event.target.checked" aria-label="{{ pick_hint }}">
+            <span>{% trans "Name" %}</span>
+            <span class="label-ico" role="img" aria-label="{% trans 'Unique' %}">{% include "icons/lucide/unique.html" %}</span>
+          </label>
+          <div class="field"><input type="text" name="name" maxlength="200" :disabled="!pick.name"></div>
+          {% endif %}
+
+          {% include "inventory/_image_field.html" with image=common_image bulk=True %}
 
           <label class="bulk-pick">
             <input type="checkbox" name="apply_supplier" @change="pick.supplier = $event.target.checked" aria-label="{{ pick_hint }}">
@@ -64,7 +76,7 @@
       <div class="modal-actions">
         <button type="button" class="btn" data-dismiss>{% trans "Cancel" %}</button>
         <button type="submit" class="btn primary" :class="{ 'is-off': !anyPicked }"
-                :aria-disabled="!anyPicked"
+                :aria-disabled="!anyPicked" data-why="{% trans 'Tick a field first' %}"
                 @click="refuseEmpty($event)">{% trans "Apply" %}</button>
       </div>
     </form>

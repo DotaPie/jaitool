@@ -7,7 +7,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# PG_MAJOR must be the Postgres server's major version, or the backups' pg_dump and pg_restore fail.
+# PG_MAJOR must match the server's major version: pg_dump refuses a newer server; a restore into an older one can fail.
 # Security: apt trusts whatever the PGDG key signs, so the key must match its published fingerprint.
 # fonts-dejavu-core: the QR labels' Slovak accents. gettext: the translations, compiled at every start.
 ARG PG_MAJOR=18
@@ -31,7 +31,7 @@ COPY src ./src
 COPY entrypoint.sh gunicorn.conf.py healthcheck.py ./
 RUN chmod +x entrypoint.sh
 
-# Set by the build workflow: dev-<sha> on a branch, the tag on a release. Late, so a new version reuses the layers above.
+# Set by the build workflow: <branch>-<sha>, or the tag on a release. Late, so a new version reuses the layers above.
 ARG APP_VERSION=dev
 ENV APP_VERSION=$APP_VERSION
 

@@ -3,6 +3,7 @@
 <div class="modal-overlay" id="backup-reencrypt-modal" style="display: none" data-dismiss>
   <div class="modal-card">
     <h2>{% trans "Re-encrypt backups" %}</h2>
+    <p class="modal-sub">{% trans "Encrypts the backups again with the current backup key." %}</p>
     <form id="backup-reencrypt-form" hx-post="{% url 'backup_reencrypt' %}" hx-target="#backup-reencrypt-body">
       <div class="modal-key" id="backup-reencrypt-keyrow" hidden>
         <input type="password" name="key" id="backup-reencrypt-key" class="table-filter" autocomplete="off" disabled

@@ -13,12 +13,12 @@
           <input type="checkbox" class="sel-box" value="{{ img.pk }}" data-name="{{ img.original_name }}" @change="syncHead()"
                  aria-label="{{ img.original_name }}">
         </label>
-        {% if can.edit %}
+        {% if can.delete %}
         <button type="button" class="icon-btn danger gal-del" data-name="{{ img.original_name }}"
                 @click.stop="openRowDelete('{{ img.pk }}', $el.dataset.name)"
                 aria-label="{{ lbl_del }}">{% include "icons/lucide/trash.html" %}</button>
         {% else %}
-        <span class="icon-btn danger gal-del is-off" aria-disabled="true"
+        <span class="icon-btn danger gal-del is-off" aria-disabled="true" data-why="{{ can.delete_why }}"
               @click.stop aria-label="{{ lbl_del }}">{% include "icons/lucide/trash.html" %}</span>
         {% endif %}
       </div>
@@ -33,7 +33,7 @@
     <span class="gal-add-text">{% trans "Add images" %}</span>
   </button>
   {% else %}
-  <span class="gal-tile gal-add is-off" aria-disabled="true">
+  <span class="gal-tile gal-add is-off" aria-disabled="true" data-why="{{ can.edit_why }}">
     <span class="gal-add-ico">{% include "icons/lucide/plus.html" %}</span>
     <span class="gal-add-text">{% trans "Add images" %}</span>
   </span>

@@ -138,6 +138,7 @@ class PasswordSet(auth_views.PasswordResetConfirmView):
     form_class = PasswordSetForm
     success_url = reverse_lazy("home")
     post_reset_login = True
+    token_generator = passwords.any_tokens
 
     # Two backends are configured, so login() must be told which one; axes only refuses, it never authenticates.
     post_reset_login_backend = "django.contrib.auth.backends.ModelBackend"

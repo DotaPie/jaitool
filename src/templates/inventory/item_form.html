@@ -10,12 +10,11 @@
 
 <div class="page-head">
   {% include "_page_title.html" with title=head_new %}
-  {% if head %}{% url head.list_url as back_url %}{% else %}{% url list_url as back_url %}{% endif %}{% include "_back_button.html" with fallback=back_to|default:back_url %}
 </div>
-{% if tabs %}{% include "inventory/_entity_tabs.html" with guard=1 %}{% endif %}
+{% if tabs %}{% include "inventory/_entity_tabs.html" %}{% endif %}
 <div class="edit-layout">
 <form class="edit-main card" method="post" enctype="multipart/form-data" novalidate data-guard
-      x-data="itemForm('{{ selected_blueprint_id|escapejs }}', '{{ form.assign_mode.value|default:"location"|escapejs }}', {{ form.next_id|default:"null" }})" x-init="init()">
+      x-data="itemForm('{{ selected_blueprint_id|escapejs }}', '{{ form.assign_mode.value|default:"location"|escapejs }}', {{ form.next_id|default:"null" }}, {{ lot|yesno:"false,true" }})" x-init="init()">
   {% csrf_token %}
   {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
   {% if instance %}{% include "inventory/_form_actions.html" %}
@@ -38,14 +37,14 @@
       </div>
       {% endif %}
 
-      <label for="{{ form.blueprint.id_for_label }}">{% trans "Blueprint" %}<span class="req">*</span>{% if instance %}<span class="label-ico">{% include "icons/lucide/lock.html" %}</span>{% endif %}</label>
+      <label for="{{ form.blueprint.id_for_label }}">{% trans "Blueprint" %}<span class="req">*</span>{% if instance %}<span class="label-ico" role="img" aria-label="{% trans 'Locked' %}">{% include "icons/lucide/lock.html" %}</span>{% endif %}</label>
       <div class="field">
         {% if locked_blueprint %}<a class="ref-link" href="{% url 'inventory:item_blueprint_preview' locked_blueprint.id %}">{{ locked_blueprint.name }}</a>
         {% else %}{{ form.blueprint }}{% endif %}
         {% for e in form.blueprint.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
       </div>
 
-      <label for="{{ form.name.id_for_label }}">{% trans "Name" %}<span class="label-ico">{% include "icons/lucide/unique.html" %}</span></label>
+      <label for="{{ form.name.id_for_label }}">{% trans "Name" %}<span class="label-ico" role="img" aria-label="{% trans 'Unique' %}">{% include "icons/lucide/unique.html" %}</span></label>
       <div class="field">
         {{ form.name }}
         {% for e in form.name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
@@ -57,9 +56,9 @@
         <label>{% trans "State" %}</label>
         <div class="field">
           <div class="radio-group stacked">
-            <label class="inline"><span class="state-icon">{% include "icons/lucide/faulty.html" %}</span>{% trans "Faulty" %}{{ form.faulty }}</label>
-            <label class="inline"><span class="state-icon">{% include "icons/lucide/reserved.html" %}</span>{% trans "Reserved" %}{{ form.reserved }}</label>
-            <label class="inline"><span class="state-icon">{% include "icons/lucide/retired.html" %}</span>{% trans "Retired" %}{{ form.retired }}</label>
+            <label class="inline"><span class="state-icon" role="img" aria-label="{% trans 'Faulty' %}">{% include "icons/lucide/faulty.html" %}</span>{% trans "Faulty" %}{{ form.faulty }}</label>
+            <label class="inline"><span class="state-icon" role="img" aria-label="{% trans 'Reserved' %}">{% include "icons/lucide/reserved.html" %}</span>{% trans "Reserved" %}{{ form.reserved }}</label>
+            <label class="inline"><span class="state-icon" role="img" aria-label="{% trans 'Retired' %}">{% include "icons/lucide/retired.html" %}</span>{% trans "Retired" %}{{ form.retired }}</label>
           </div>
         </div>
       </div>
@@ -84,11 +83,12 @@
         {% endif %}
       </div>
 
+      {% if not lot %}
       <div class="contents">
         {% if instance.assembly %}
-        <label>{% trans "Customer" %}<span class="label-ico">{% include "icons/lucide/lock.html" %}</span></label>
+        <label>{% trans "Customer" %}<span class="label-ico" role="img" aria-label="{% trans 'Locked' %}">{% include "icons/lucide/lock.html" %}</span></label>
         <div class="field">
-          <div class="field-text">{% with cust=instance.assembly.customer %}{% if cust %}<a class="ref-link" href="{% url 'inventory:customer_preview' cust.id %}">{{ cust.name }}</a>{% else %}-{% endif %}{% endwith %} <a class="ref-link" href="{% url 'inventory:assembly_preview' instance.assembly.id %}"><span class="state-icon via-ico">{% include "icons/lucide/link.html" %}</span>{{ instance.assembly.display_name }}</a></div>
+          <div class="field-text">{% with cust=instance.assembly.customer %}{% if cust %}<a class="ref-link" href="{% url 'inventory:customer_preview' cust.id %}">{{ cust.name }}</a>{% else %}-{% endif %}{% endwith %} <a class="ref-link" href="{% url 'inventory:assembly_preview' instance.assembly.id %}"><span class="state-icon via-ico" role="img" aria-label="{% trans 'Inherited from an assembly' %}">{% include "icons/lucide/link.html" %}</span>{{ instance.assembly.display_name }}</a></div>
         </div>
         {% else %}
         <label for="{{ form.customer.id_for_label }}">{% trans "Customer" %}</label>
@@ -98,6 +98,7 @@
         </div>
         {% endif %}
       </div>
+      {% endif %}
 
       {% if not instance.assembly %}
       <label>{% trans "Assigned to" %}<span class="req">*</span></label>
@@ -134,9 +135,9 @@
         </div>
       </div>
       {% else %}
-      <label>{% trans "Assigned to" %}<span class="req">*</span><span class="label-ico">{% include "icons/lucide/lock.html" %}</span></label>
+      <label>{% trans "Assigned to" %}<span class="req">*</span><span class="label-ico" role="img" aria-label="{% trans 'Locked' %}">{% include "icons/lucide/lock.html" %}</span></label>
       <div class="field">
-        <div class="field-text">{% with loc=instance.assembly.assigned_location usr=instance.assembly.assigned_user %}{% if loc %}<a class="ref-link" href="{% url 'inventory:location_preview' loc.id %}"><span class="state-icon">{% include "icons/lucide/location.html" %}</span>{{ loc.name }}</a>{% elif usr %}<span class="state-icon">{% include "icons/lucide/user.html" %}</span>{% user_link usr %}{% else %}-{% endif %}{% endwith %} <a class="ref-link" href="{% url 'inventory:assembly_preview' instance.assembly.id %}"><span class="state-icon via-ico">{% include "icons/lucide/link.html" %}</span>{{ instance.assembly.display_name }}</a></div>
+        <div class="field-text">{% with loc=instance.assembly.assigned_location usr=instance.assembly.assigned_user %}{% if loc %}<a class="ref-link" href="{% url 'inventory:location_preview' loc.id %}"><span class="state-icon" role="img" aria-label="{% trans 'Location' %}">{% include "icons/lucide/location.html" %}</span>{{ loc.name }}</a>{% elif usr %}<span class="state-icon" role="img" aria-label="{% trans 'User' %}">{% include "icons/lucide/user.html" %}</span>{% user_link usr %}{% else %}-{% endif %}{% endwith %} <a class="ref-link" href="{% url 'inventory:assembly_preview' instance.assembly.id %}"><span class="state-icon via-ico" role="img" aria-label="{% trans 'Inherited from an assembly' %}">{% include "icons/lucide/link.html" %}</span>{{ instance.assembly.display_name }}</a></div>
       </div>
       {% endif %}
     </div>

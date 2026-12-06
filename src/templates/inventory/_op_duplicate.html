@@ -2,12 +2,12 @@
 {% trans "Duplicate" as op_label %}
 {% with cls=labelled|yesno:"btn,icon-btn" %}
 {% if not can.edit and copy_create_url or not can.edit and copy_modal_url %}
-<span class="{{ cls }} is-off" aria-disabled="true"
-      aria-label="{{ op_label }}">{% include "icons/lucide/copy.html" %}{% if labelled %}{{ op_label }}{% endif %}</span>
+<span class="{{ cls }} is-off" aria-disabled="true" aria-label="{{ op_label }}"
+      data-why="{{ can.edit_why }}">{% include "icons/lucide/copy.html" %}{% if labelled %}{{ op_label }}{% endif %}</span>
 {% elif copy_create_url %}
-<a class="{{ cls }}" href="{{ copy_create_url }}?copy={{ copy_id }}{% if copy_back %}&amp;back={{ copy_back|urlencode }}{% endif %}" data-no-row aria-label="{{ op_label }}">{% include "icons/lucide/copy.html" %}{% if labelled %}{{ op_label }}{% endif %}</a>
+<a class="{{ cls }}" href="{{ copy_create_url }}?copy={{ copy_id }}" data-no-row aria-label="{{ op_label }}">{% include "icons/lucide/copy.html" %}{% if labelled %}{{ op_label }}{% endif %}</a>
 {% elif copy_modal_url %}
 <button type="button" class="{{ cls }}" aria-label="{{ op_label }}" data-no-row
-        hx-get="{{ copy_modal_url }}{% if copy_back %}?back={{ copy_back|urlencode }}{% endif %}" hx-target="#tree-modal" hx-swap="innerHTML">{% include "icons/lucide/copy.html" %}{% if labelled %}{{ op_label }}{% endif %}</button>
+        hx-get="{{ copy_modal_url }}" hx-target="#tree-modal" hx-swap="innerHTML">{% include "icons/lucide/copy.html" %}{% if labelled %}{{ op_label }}{% endif %}</button>
 {% endif %}
 {% endwith %}

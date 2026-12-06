@@ -1,7 +1,8 @@
 {% load i18n formatting %}
 <div class="modal-overlay" data-dismiss>
   <div class="modal-card modal-wide">
-    <h2>{% blocktrans count n=batch_n|default:1 %}Create {{ n }} assembly?{% plural %}Create {{ n }} assemblies?{% endblocktrans %}</h2>
+    <h2>{% trans "New assembly" %}</h2>
+    <p class="modal-sub">{% blocktrans count n=batch_n|default:1 %}Do you want to create {{ n }} assembly?{% plural %}Do you want to create {{ n }} assemblies?{% endblocktrans %}</p>
     <ul class="tree">
       {% for m in bp_tree.materials %}
       <li class="tree-item{% if m.blueprint.id in short_ids %} tree-short{% endif %}">
@@ -10,8 +11,8 @@
       </li>
       {% endfor %}
     </ul>
-    <label class="switch copy-toggle">
-      <input type="checkbox" name="fill_contents" value="1">
+    <label class="switch copy-toggle"{% if items_off %} aria-disabled="true" data-why="{{ items_off }}"{% endif %}>
+      <input type="checkbox" name="fill_contents" value="1"{% if items_off %} disabled{% endif %}>
       <span>{% trans "Create & assign automatically everything above." %}</span>
     </label>
     <input type="hidden" name="confirm_contents" value="1">

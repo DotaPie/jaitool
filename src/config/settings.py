@@ -71,7 +71,7 @@ BACKUP_KEY = _backup_key()
 # A DEV_ switch is never true in prod.
 DEBUG = env.bool("DEV_DJANGO_DEBUG", default=False)
 
-# Baked into the image by the build workflow; a dev-<sha> version never parses, so a dev build never offers an update.
+# Baked in by the build workflow; a <branch>-<sha> version never parses, so a branch build never offers an update.
 APP_VERSION = env("APP_VERSION", default="dev")
 GITHUB_REPO = env("GITHUB_REPO", default="DotaPie/jaitool")
 
@@ -284,7 +284,9 @@ AXES_COOLOFF_TIME = timedelta(minutes=15)
 # Not an axes setting: LockoutHandler's ceiling across every address, so many addresses cannot each take 5.
 ACCOUNT_FAILURE_LIMIT = 15
 
+# Forgot password's links. A new account's link, and an admin's from the Actions tab, last WELCOME_LINK_TIMEOUT.
 PASSWORD_RESET_TIMEOUT = 60 * 15
+WELCOME_LINK_TIMEOUT = 60 * 60 * 24 * 7
 
 # Remember me sets SESSION_COOKIE_AGE, which restarts on use; unticked, the session ends with the browser.
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 30

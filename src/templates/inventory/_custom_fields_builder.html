@@ -42,7 +42,8 @@
 <div class="modal-overlay" x-show="optionsAt >= 0" x-cloak
      @click.self="optionsAt = -1" @keydown.escape.window="optionsAt = -1">
   <div class="modal-card modal-wide">
-    <h2>{% trans "Options" %}</h2>
+    <h2>{{ list_options }}</h2>
+    <p class="modal-sub">{% trans "One option per line." %}</p>
     <div class="stack">
       <textarea class="cf-options-list" x-ref="optionsList" x-model="optionsDraft"
                 aria-label="{% trans 'Options' %}"></textarea>

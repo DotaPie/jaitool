@@ -167,13 +167,10 @@ class SystemSettingsForm(forms.ModelForm):
             "qr_sign_out_after_n",
             "qr_sign_out_after_unit",
             "two_factor",
-            "allow_faulty_in_assembly",
-            "allow_reserved_in_assembly",
-            "allow_retired_in_assembly",
             "backup_auto_enabled",
             *schedule_fields("backup"),
             "backup_keep",
-            "cleanup_auto_enabled",
+            "purge_deleted",
             *schedule_fields("cleanup"),
             "cleanup_after_n",
             "cleanup_after_unit",
@@ -200,7 +197,7 @@ class SystemSettingsForm(forms.ModelForm):
                 attrs={"min": 1, "max": 1000, "class": "amount-input"}),
             "default_vat_rate": forms.NumberInput(
                 attrs={"min": 0, "max": 100, "step": "0.01", "class": "amount-input"}),
-            "cleanup_auto_enabled": forms.CheckboxInput(attrs={"x-model": "cleanup"}),
+            "purge_deleted": forms.CheckboxInput(attrs={"x-model": "purge"}),
             "cleanup_after_n": forms.NumberInput(
                 attrs={"min": 1, "max": 365, "class": "amount-input"}),
             "email_enabled":forms.CheckboxInput(attrs={"x-model": "mail"}),
@@ -239,6 +236,9 @@ class SystemSettingsForm(forms.ModelForm):
         )
         current = alerts.levels(self.instance)
         for key, label, _default in alerts.EVENTS:
+            # With the update check off nothing can be newer, so the row is left out and save keeps its level.
+            if key == "update" and not self.instance.update_check_enabled:
+                continue
             self.fields["alert_" + key] = forms.ChoiceField(
                 choices=alerts.LEVELS, label=label, initial=current[key], widget=LevelSelect())
 
@@ -292,7 +292,8 @@ class SystemSettingsForm(forms.ModelForm):
         picked = {key: self.cleaned_data["alert_" + key] for key, _label, _default in alerts.EVENTS
                   if "alert_" + key in self.cleaned_data}
         if picked:
-            self.instance.overview_levels = picked
+            kept = {k: v for k, v in (self.instance.overview_levels or {}).items() if k in alerts.LABELS}
+            self.instance.overview_levels = {**kept, **picked}
         return super().save(commit)
 
 
@@ -331,7 +332,7 @@ class SetupBackupsForm(SetupForm):
 
 
 class SetupCleanupForm(SetupForm):
-    ASKED = ("cleanup_auto_enabled", *schedule_fields("cleanup"), "cleanup_after_n", "cleanup_after_unit")
+    ASKED = ("purge_deleted", *schedule_fields("cleanup"), "cleanup_after_n", "cleanup_after_unit")
 
 
 class SetupEmailForm(SetupForm):

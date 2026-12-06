@@ -31,10 +31,10 @@
       <td class="col-actions">
         <div class="actions-cell">
           {% if row.broken %}
-          <span class="icon-btn is-off" aria-disabled="true"
-                aria-label="{{ lbl_download }}">{% include "icons/lucide/download.html" %}</span>
-          <span class="icon-btn is-off" aria-disabled="true"
-                aria-label="{{ lbl_restore }}">{% include "icons/lucide/restore.html" %}</span>
+          <span class="icon-btn is-off" aria-disabled="true" aria-label="{{ lbl_download }}"
+                data-why="{% trans 'Unreadable' %}">{% include "icons/lucide/download.html" %}</span>
+          <span class="icon-btn is-off" aria-disabled="true" aria-label="{{ lbl_restore }}"
+                data-why="{% trans 'Unreadable' %}">{% include "icons/lucide/restore.html" %}</span>
           {% else %}
           {% if row.needs_key %}
           <button type="button" class="icon-btn" aria-label="{{ lbl_download }}"
@@ -50,6 +50,10 @@
           <a class="icon-btn" href="{% url 'backup_download' row.name %}"
              aria-label="{{ lbl_download }}">{% include "icons/lucide/download.html" %}</a>
           {% endif %}
+          {% if row.newer %}
+          <span class="icon-btn is-off" aria-disabled="true" aria-label="{{ lbl_restore }}"
+                data-why="{% trans 'Made by a newer version' %}">{% include "icons/lucide/restore.html" %}</span>
+          {% else %}
           <button type="button" class="icon-btn" aria-label="{{ lbl_restore }}"
                   data-url="{% url 'backup_restore' row.name %}" data-name="{{ row.name }}"
                   data-created="{{ row.created_at|stamp }}" data-size="{{ row.total|filesizeformat }}"
@@ -59,6 +63,7 @@
                   data-by="{{ row.creator }}"{% if row.needs_key %}
                   data-needs-key="1"{% endif %}
                   data-backup-dialog="backup-restore">{% include "icons/lucide/restore.html" %}</button>
+          {% endif %}
           {% endif %}
           <button type="button" class="icon-btn danger" aria-label="{{ lbl_delete }}"
                   data-url="{% url 'backup_delete' row.name %}" data-name="{{ row.name }}"

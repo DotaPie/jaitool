@@ -6,12 +6,12 @@
     <button type="button" class="btn" @click="openBulkDownload('{{ zip_url }}')">
       {% include "icons/lucide/download.html" %}<span>{% trans "Download multiple" %}</span>
     </button>
-    {% if can.edit %}
+    {% if can.delete %}
     <button type="button" class="btn danger-icon" @click="openBulkDelete()">
       {% include "icons/lucide/trash.html" %}<span>{% trans "Delete multiple" %}</span>
     </button>
     {% else %}
-    {% include "inventory/_off_btn.html" with cls="btn danger-icon" icon="icons/lucide/trash.html" label=_("Delete multiple") %}
+    {% include "inventory/_off_btn.html" with why=can.delete_why cls="btn danger-icon" icon="icons/lucide/trash.html" label=_("Delete multiple") %}
     {% endif %}
   </div>
 </div>
@@ -43,12 +43,12 @@
         <div class="actions-cell">
           <a class="icon-btn" href="{{ f.download_url }}"
              aria-label="{% trans 'Download' %}">{% include "icons/lucide/download.html" %}</a>
-          {% if can.edit %}
+          {% if can.delete %}
           <button type="button" class="icon-btn danger" data-name="{{ f.original_name }}"
                   @click="openRowDelete('{{ f.pk }}', $el.dataset.name)"
                   aria-label="{% trans 'Delete' %}">{% include "icons/lucide/trash.html" %}</button>
           {% else %}
-          {% include "inventory/_off_btn.html" with cls="icon-btn danger" icon="icons/lucide/trash.html" aria=_("Delete") only %}
+          {% include "inventory/_off_btn.html" with why=can.delete_why cls="icon-btn danger" icon="icons/lucide/trash.html" aria=_("Delete") only %}
           {% endif %}
         </div>
       </td>

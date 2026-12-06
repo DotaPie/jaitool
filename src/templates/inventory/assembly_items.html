@@ -7,7 +7,6 @@
 <div x-data="assemblyItems('{{ items_view }}')" @pick="view = 'available'">
 <div class="page-head">
   {% include "_page_title.html" %}
-  {% url head.list_url as back_url %}{% include "_back_button.html" with fallback=back_url %}
 </div>
 {% include "inventory/_entity_tabs.html" %}
 

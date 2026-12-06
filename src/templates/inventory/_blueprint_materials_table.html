@@ -5,11 +5,11 @@
   {% include "inventory/_table_controls.html" %}
   <div class="toolbar-actions">
     {% if can.edit %}<button type="submit" form="materials-form" class="btn">{% include "icons/lucide/close.html" %}{% trans "Remove selected blueprints" %}</button>
-    {% else %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/close.html" label=_("Remove selected blueprints") %}{% endif %}
+    {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn" icon="icons/lucide/close.html" label=_("Remove selected blueprints") %}{% endif %}
   </div>
 </div>
 <form method="post" action="{% url 'inventory:assembly_blueprint_remove_material' blueprint.id %}" id="materials-form" class="pick-form" novalidate x-data="pickAll()"
-      data-hold="remove" data-ask-one="{% trans 'Remove {name}?' %}"
+      data-hold="remove" data-ask-one="{% trans 'Do you want to remove {name}?' %}"
       data-ask-many="{{ remove_ask }}" data-go="{% trans 'Remove' %}" data-go-class="primary">
   {% csrf_token %}
   <div class="table-scroll">
@@ -28,7 +28,7 @@
                                                                      data-name="{{ bp.name }}" @change="syncHead()"></td>
         <td class="col-id muted">#{{ bp.id }}</td>
         <td class="col-thumb">{% include "inventory/_thumb.html" with image=bp.image %}</td>
-        <td class="col-name"><span class="assign-ico">{% include bp.kind_icon %}</span>{{ bp.name }}</td>
+        <td class="col-name"><span class="assign-ico" role="img" aria-label="{{ bp.kind_label }}">{% include bp.kind_icon %}</span>{{ bp.name }}</td>
         <td class="col-amount">
           <div class="add-form" data-no-row>
             <input type="number" name="qty" form="qty-{{ bp.line.id }}" min="0" step="any" class="amount-input" inputmode="decimal"
@@ -42,7 +42,7 @@
           <div class="actions-cell">
             {% if can.edit %}<button type="button" class="icon-btn" value="{{ bp.line.id }}" @click.stop="only($el.value)"
                     aria-label="{% trans 'Remove from assembly blueprint' %}">{% include "icons/lucide/close.html" %}</button>
-            {% else %}{% include "inventory/_off_btn.html" with cls="icon-btn" icon="icons/lucide/close.html" aria=_("Remove from assembly blueprint") only %}{% endif %}
+            {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="icon-btn" icon="icons/lucide/close.html" aria=_("Remove from assembly blueprint") only %}{% endif %}
           </div>
         </td>
       </tr>

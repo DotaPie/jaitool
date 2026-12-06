@@ -1,11 +1,13 @@
 {% load i18n %}
-<h2>{% trans "Edit thumbnail" %}</h2>
+<h2>{% if default_thumbnail %}{% trans "Edit default thumbnail" %}{% else %}{% trans "Edit thumbnail" %}{% endif %}</h2>
+<p class="modal-sub">{% if default_thumbnail %}{% trans "New records start with this picture." %}{% else %}{% trans "Choose a new picture, or clear the current one." %}{% endif %}</p>
 <div class="image-compare">
   <figure class="image-slot">
     <figcaption>{% trans "Current" %}</figcaption>
     <div class="image-slot-box">
       <template x-if="curUrl"><img :src="curUrl" alt=""></template>
-      <template x-if="!curUrl"><span class="image-slot-empty">{% include "icons/lucide/image_off.html" %}</span></template>
+      <template x-if="!curUrl && !mixed"><span class="image-slot-empty">{% include "icons/lucide/image_off.html" %}</span></template>
+      <template x-if="mixed"><span class="image-slot-empty">{% include "icons/lucide/gallery.html" %}</span></template>
     </div>
   </figure>
   <figure class="image-slot">
@@ -24,7 +26,7 @@
 </div>
 <div class="modal-actions">
   <button type="button" class="btn" @click="cancel()">{% trans "Cancel" %}</button>
-  <button type="button" class="btn danger-icon" x-show="preview || stagedUrl"
+  <button type="button" class="btn danger-icon" x-show="preview || stagedUrl || mixed"
           @click="removeNow()">{% include "icons/lucide/trash.html" %}{% trans "Remove" %}</button>
   <button type="button" class="btn primary" @click="apply()">{% trans "Save" %}</button>
 </div>

@@ -94,7 +94,7 @@
       <div class="dropdown-item cf-filter-head">
         <input type="checkbox" x-model="checked['{{ g.on_key|escapejs }}']" aria-label="{{ g.label }}"
                @change="cfEnable('{{ g.key|escapejs }}', $event.target.checked)">
-        <button type="button" class="cf-filter-toggle"{% if g.of_all %} title="{{ g.of_all }}"{% endif %}
+        <button type="button" class="cf-filter-toggle"{% if g.of_all %} data-tip="{{ g.of_all }}"{% endif %}
                 @click="cfOnly(cfOpen['{{ g.key|escapejs }}'] ? '' : '{{ g.key|escapejs }}')"
                 :aria-expanded="cfOpen['{{ g.key|escapejs }}'] ? 'true' : 'false'">
           <span>{{ g.label }}{% if g.of %} ({{ g.of }}){% endif %}</span>

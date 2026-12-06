@@ -33,7 +33,7 @@
           <input type="number" name="qty" min="0" step="any" class="amount-input" inputmode="decimal"
                  placeholder="{% trans 'Amount' %}" aria-label="{% trans 'Quantity' %}" data-no-row>
           {% if can.edit %}<button type="submit" class="icon-btn" aria-label="{% trans 'Add' %}" data-no-row>{% include "icons/lucide/item_plus.html" %}</button>
-          {% else %}{% include "inventory/_off_btn.html" with cls="icon-btn" icon="icons/lucide/item_plus.html" aria=_("Add") only %}{% endif %}
+          {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="icon-btn" icon="icons/lucide/item_plus.html" aria=_("Add") only %}{% endif %}
         </form>
       </td>
     </tr>

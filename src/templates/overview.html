@@ -5,20 +5,20 @@
 
 {% block content %}
 <div class="list-page" x-data="tabbed('{{ open_tab }}')">
-  <div class="toolbar">
+  <div class="page-head">
     {% include "_page_title.html" %}
   </div>
 
   <nav class="entity-tabs" aria-label="{% trans 'Sections' %}">
     <button type="button" class="entity-tab" :class="{ active: tab === 'summary' }"
-            @click="tab = 'summary'">{% include "icons/lucide/list.html" %}{% include "_tab_label.html" with label=_("Summary") only %}</button>
+            @click="go('summary')">{% include "icons/lucide/list.html" %}{% include "_tab_label.html" with label=_("Summary") only %}</button>
     <button type="button" class="entity-tab" :class="{ active: tab === 'attention' }"
-            @click="tab = 'attention'">{% include "icons/lucide/warning.html" %}{% include "_overview_tab_label.html" with tab="attention" count=attention_count only %}</button>
+            @click="go('attention')">{% include "icons/lucide/warning.html" %}{% include "_overview_tab_label.html" with tab="attention" count=attention_count only %}</button>
     <button type="button" class="entity-tab" :class="{ active: tab === 'ongoing' }"
-            @click="tab = 'ongoing'">{% include "icons/lucide/activity.html" %}{% include "_overview_tab_label.html" with tab="ongoing" count=ongoing_count only %}</button>
+            @click="go('ongoing')">{% include "icons/lucide/activity.html" %}{% include "_overview_tab_label.html" with tab="ongoing" count=ongoing_count only %}</button>
     {% if user.is_superuser %}
     <button type="button" class="entity-tab" :class="{ active: tab === 'history' }"
-            @click="tab = 'history'">{% include "icons/lucide/history.html" %}{% include "_tab_label.html" with label=_("History") only %}</button>
+            @click="go('history')">{% include "icons/lucide/history.html" %}{% include "_tab_label.html" with label=_("History") only %}</button>
     {% endif %}
   </nav>
 

@@ -153,6 +153,9 @@ LABEL_ROUTES = ("label_print_form", "label_pdf")
 # A tab listing another area's rows needs that area as well as its own.
 TAB_AREAS = {"assembly_maintenance": "maintenance", "item_maintenance": "maintenance"}
 
+# These create items, so they need the Items area as well as their own.
+CREATES_ITEMS = {"invoice_create_items", "assembly_create_missing"}
+
 METHOD_LEVEL = {"GET": Level.VIEW, "HEAD": Level.VIEW, "OPTIONS": Level.VIEW,
                 "POST": Level.EDIT, "PUT": Level.EDIT, "PATCH": Level.EDIT, "DELETE": Level.DELETE}
 
@@ -163,7 +166,7 @@ READ_POSTS = {"assembly_blueprint_costing", "label_pdf"}
 def level_needed(name, method):
     if method not in ("POST", "PUT", "PATCH", "DELETE") or name in READ_POSTS:
         return Level.VIEW
-    if name.endswith("_delete") and not name.endswith(("_files_delete", "_gallery_delete")):
+    if name.endswith("_delete"):
         return Level.DELETE
     return METHOD_LEVEL.get(method, Level.EDIT)
 
@@ -242,7 +245,9 @@ def route_rules(request, kwargs):
         return _label_rules(params)
     for prefix, target in ROUTE_PREFIXES:
         if name.startswith(prefix):
-            return ADMIN if target == ADMIN else [target]
+            if target == ADMIN:
+                return ADMIN
+            return [target, ("items",)] if name in CREATES_ITEMS else [target]
     return None if name in OPEN_ROUTES else DENY
 
 
@@ -288,19 +293,34 @@ def allowed(user, rules, need):
     return all(any(user.level(area) >= need for area in rule) for rule in rules)
 
 
-def _can(edit, delete):
-    return {"edit": edit, "delete": delete}
+# The tooltip of a control greyed out by permission: the rung it needs, and where.
+def needs(level, area):
+    return _("Needs %(level)s permission on %(area)s") % {"level": Level(level).label, "area": dict(AREAS)[area]}
+
+
+def why_not(user, rules, need):
+    if allowed(user, rules, need):
+        return ""
+    for rule in rules if isinstance(rules, list) else ():
+        if not any(user.level(area) >= need for area in rule):
+            return needs(need, rule[0])
+    return why(need)
+
+
+def _can(user, rules):
+    return {"edit": allowed(user, rules, Level.EDIT), "delete": allowed(user, rules, Level.DELETE),
+            "edit_why": why_not(user, rules, Level.EDIT), "delete_why": why_not(user, rules, Level.DELETE)}
 
 
 def _page_can(request):
     user, match = request.user, request.resolver_match
     rules = route_rules(request, match.kwargs) if match and user.is_authenticated else None
-    return _can(allowed(user, rules, Level.EDIT), allowed(user, rules, Level.DELETE))
+    return _can(user, rules)
 
 
 # For a page whose controls post to another area than its own route.
 def area_can(user, area):
-    return _can(user.can_edit(area), user.can_delete(area))
+    return _can(user, [(area,)])
 
 
 # What the current route lets this user do, so a control greys exactly where the gate above would refuse.

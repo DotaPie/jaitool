@@ -1,6 +1,8 @@
 # Builds the image and pushes it to GHCR under the name of the repo that runs it, so a fork publishes to its own.
-# Push to dev: :dev. Manual run: :<branch>, feat/foo as :feat-foo. Both get version dev-<sha>.
-# Tag 0.9.0 (no v) on a commit in main: :0.9.0 and :latest, version 0.9.0. A tag anywhere else fails the run.
+# Tag 0.9.0 (no v) on a commit in main: <repo>:0.9.0 and :latest, version 0.9.0. A tag anywhere else fails the run.
+# A push to dev or a manual run: <repo>-dev:<branch>-latest and :<branch>-<sha>, version <branch>-<sha>.
+# Builds that are not releases get a package of their own, as GitHub features a package's newest upload on its page.
+# A manual run on main fails: main is built only from a version tag.
 name: Build
 
 on:
@@ -13,7 +15,7 @@ permissions:
   contents: read
   packages: write
 
-# A newer push cancels the older run of the same branch, so :dev is always the newest commit.
+# A newer push cancels the older run of the same branch, so :<branch>-latest is always its newest commit.
 concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
@@ -31,20 +33,32 @@ jobs:
           git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
             || { echo "::error::Tag $GITHUB_REF_NAME is not on main, nothing was published."; exit 1; }
 
+      - if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: |
+          echo "::error::main is built only from a version tag, nothing was published."
+          exit 1
+
+      # A tag allows only letters, digits, . _ and -, so feat/foo is spelled feat-foo.
       - id: version
         run: |
           if [ "$GITHUB_REF_TYPE" = tag ]; then
+            echo "branch=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
             echo "app=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+            echo "image=ghcr.io/$GITHUB_REPOSITORY" >> "$GITHUB_OUTPUT"
           else
-            echo "app=dev-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+            branch=$(printf '%s' "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._-' '-')
+            echo "branch=$branch" >> "$GITHUB_OUTPUT"
+            echo "app=$branch-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+            echo "image=ghcr.io/$GITHUB_REPOSITORY-dev" >> "$GITHUB_OUTPUT"
           fi
 
       - id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ghcr.io/${{ github.repository }}
+          images: ${{ steps.version.outputs.image }}
           tags: |
-            type=ref,event=branch
+            type=raw,value=${{ steps.version.outputs.branch }}-latest,enable=${{ github.ref_type != 'tag' }}
+            type=raw,value=${{ steps.version.outputs.app }},enable=${{ github.ref_type != 'tag' }}
             type=semver,pattern={{version}}
 
       - uses: docker/login-action@v4

@@ -8,7 +8,7 @@
            @change="pick['cf_{{ f.key|escapejs }}'] = $event.target.checked"
            aria-label="{{ pick_hint }}">
     <span>{{ f.label }}</span>
-    {% if f.unique %}<span class="label-ico">{% include "icons/lucide/unique.html" %}</span>{% endif %}
+    {% if f.unique %}<span class="label-ico" role="img" aria-label="{% trans 'Unique' %}">{% include "icons/lucide/unique.html" %}</span>{% endif %}
   </label>
   <div class="field">
     {% if f.type == "checkbox" %}

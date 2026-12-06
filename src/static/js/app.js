@@ -68,7 +68,7 @@ function _dueParts() {
   };
 }
 
-function itemForm(selectedId, assignMode, nextId) {
+function itemForm(selectedId, assignMode, nextId, individualPage) {
   return mergeParts(mergeParts(blueprintValues(nextId), _dueParts()), {
     blueprintId: selectedId || "",
     assignMode: assignMode || "unassigned",
@@ -79,9 +79,10 @@ function itemForm(selectedId, assignMode, nextId) {
       var t = this.blueprints[this.blueprintId];
       return t && t.decimal ? "0.001" : "1";
     },
+    // Before a blueprint is picked, the page's own kind, or a new individual item opens in the lot layout.
     get isIndividual() {
       var t = this.blueprints[this.blueprintId];
-      return !!(t && t.individual);
+      return t ? !!t.individual : individualPage;
     },
     init() {
       this.seedValues();
@@ -253,6 +254,12 @@ function _userRows(ids, userCount) {
     },
     get addOff() {
       return this.users.some(function (r) { return !r.id; }) || this.users.length >= userCount;
+    },
+
+    // The button's data-why-empty or data-why-all, whichever keeps it greyed.
+    get addWhy() {
+      var d = this.$el.dataset;
+      return this.users.some(function (r) { return !r.id; }) ? d.whyEmpty : d.whyAll;
     },
     addUser() {
       if (this.addOff) { return; }
@@ -677,7 +684,6 @@ function searchSelect(sel) {
   var strings = document.body.dataset;
   var findable = "search" in sel.dataset;
   var swatched = "swatch" in sel.dataset;
-  var fit = "fit" in sel.dataset;
   var square = swatched ? '<span class="swatch" aria-hidden="true"></span>' : "";
   var wrap = document.createElement("div");
   wrap.className = swatched ? "search-select with-swatch" : "search-select";
@@ -705,7 +711,7 @@ function searchSelect(sel) {
   }
 
   var panel = document.createElement("div");
-  panel.className = fit ? "dropdown-panel ss-panel ss-fit" : "dropdown-panel ss-panel";
+  panel.className = "dropdown-panel ss-panel";
   panel.hidden = true;
   var search = document.createElement("div");
   search.className = "dropdown-item cf-find-search";
@@ -753,6 +759,10 @@ function searchSelect(sel) {
       if (!tpl) { return; }
       var ico = document.createElement("span");
       ico.className = "assign-ico";
+      if (tpl.dataset.label) {
+        ico.setAttribute("role", "img");
+        ico.setAttribute("aria-label", tpl.dataset.label);
+      }
       ico.appendChild(tpl.content.cloneNode(true));
       el.appendChild(ico);
     });
@@ -834,7 +844,7 @@ function searchSelect(sel) {
 
     // After it is shown: anchorBelow measures, and a hidden box measures 0.
     var row = list.querySelector(".ss-item");
-    list.style.maxHeight = row && !fit ? SS_ROWS * row.getBoundingClientRect().height + "px" : "";
+    list.style.maxHeight = row ? SS_ROWS * row.getBoundingClientRect().height + "px" : "";
     placeSearchPanels();
     point(cursor);
     if (findable) { box.focus(); }
@@ -915,7 +925,8 @@ function placeSearchPanels() {
   if (!_ssOpen) { return; }
   var trigger = _ssOpen.parentNode && _ssOpen.parentNode.querySelector(".ss-trigger");
   if (!trigger) { return; }
-  _ssOpen.style[_ssOpen.classList.contains("ss-fit") ? "minWidth" : "width"] = trigger.offsetWidth + "px";
+  // At least as wide as the trigger, wider for a longer option, up to .ss-panel's max-width.
+  _ssOpen.style.minWidth = trigger.offsetWidth + "px";
   anchorBelow(_ssOpen, trigger, 4);
 }
 document.addEventListener("scroll", placeSearchPanels, true);
@@ -1331,6 +1342,14 @@ function bulkEdit() {
       var p = this.pick;
       return Object.keys(p).some(function (k) { return !!p[k]; });
     },
+
+    // As in the Assign dialog: only a user or a non-warehouse location holds a due date.
+    get dueShown() {
+      if (this.targetType === "user") { return true; }
+      var opt = this.locationId &&
+        this.$root.querySelector('select[name="assigned_location"] option[value="' + this.locationId + '"]');
+      return !!(opt && opt.dataset.site);
+    },
     refuseEmpty(e) {
       if (!this.anyPicked) { e.preventDefault(); }
     },
@@ -1343,6 +1362,13 @@ function tabbed(tab, extra) {
     tab: tab,
     init() {
       this.$watch("tab", function (t) { history.replaceState(null, "", "?tab=" + t); });
+    },
+
+    // With unsaved changes, another tab asks first, as a link away does.
+    go(t) {
+      if (t === this.tab) { return; }
+      if (_guardIsDirty()) { openUnsaved("?tab=" + t); return; }
+      this.tab = t;
     },
   }, extra || {});
 }
@@ -1854,10 +1880,12 @@ function csvDrop() {
   });
 }
 
-function imageField(thumbUrl, fullUrl, editable) {
+// mixed: Edit multiple's rows have different pictures, which stay until one is chosen or removed.
+function imageField(thumbUrl, fullUrl, editable, mixed) {
   return {
     editable: editable !== false,
-    hadInitial: !!(thumbUrl || fullUrl),
+    hadInitial: !!(thumbUrl || fullUrl || mixed),
+    mixed: !!mixed,
     preview: thumbUrl || "",
     full: fullUrl || thumbUrl || "",
     cleared: false,  // ClearableFileInput's "image-clear" flag
@@ -1913,6 +1941,7 @@ function imageField(thumbUrl, fullUrl, editable) {
       // An inherited picture needs the clear flag too, or Item.save puts the blueprint's picture back.
       this.cleared = this.hadInitial || this.inherited;
       this.inherited = false;
+      this.mixed = false;
       this._own = true;
       this.modalOpen = false;
     },
@@ -1923,6 +1952,7 @@ function imageField(thumbUrl, fullUrl, editable) {
         this.full = this.stagedUrl;
         this.cleared = false;
         this.inherited = false;
+        this.mixed = false;
         this._own = true;
       }
       this.modalOpen = false;
@@ -2137,11 +2167,15 @@ function confirmRowDelete(url, question, name, go, goClass) {
   if (!modal) { return; }
   _heldRemove = null;
   modal.querySelector("#row-delete-form").action = url;
-  // split/join, not replace: replace() reads "$&" in a name as a pattern.
-  modal.querySelector("#row-delete-title").textContent = question.split("{name}").join(name || "");
-  fillModalList(modal.querySelector("#row-delete-list"), []);
   var btn = modal.querySelector("#row-delete-go");
-  btn.textContent = go || btn.dataset.label;
+
+  // The action is the heading and the confirm button both; the question goes under it.
+  var label = go || btn.dataset.label;
+  modal.querySelector("#row-delete-title").textContent = label;
+  // split/join, not replace: replace() reads "$&" in a name as a pattern.
+  modal.querySelector("#row-delete-sub").textContent = question.split("{name}").join(name || "");
+  fillModalList(modal.querySelector("#row-delete-list"), []);
+  btn.textContent = label;
   btn.className = "btn " + (goClass || "danger");
   showPlace(false);
   modal.style.display = "flex";
@@ -2206,11 +2240,9 @@ function holdCreate(e, form) {
   _heldSel = [];
 }
 
-// The server's side of the same cut is views._POPUP_SHOWN.
-var POPUP_SHOWN = 5;
-
+// One is named in the sentence; two or more are listed, and .modal-list scrolls past five.
 function popupNames(names) {
-  return names.length > POPUP_SHOWN ? names.slice(0, POPUP_SHOWN).concat(["..."]) : names;
+  return names.length > 1 ? names : [];
 }
 
 function fillModalList(ul, names) {
@@ -2220,7 +2252,7 @@ function fillModalList(ul, names) {
     li.textContent = n;
     ul.appendChild(li);
   });
-  ul.hidden = !names.length;
+  ul.hidden = !ul.children.length;
 }
 
 function rowDeleteSubmit(e) {
@@ -2446,6 +2478,10 @@ function lockColumns(box) {
   });
   if (lock.length) { table.dataset.lock = lock.join(" "); } else { delete table.dataset.lock; }
   box.classList.toggle("is-locked", lock.length > 0 && box.scrollLeft > 0);
+  box.classList.toggle("is-wide", box.scrollWidth - box.clientWidth > 1);
+
+  // The right fade sits only while more columns lie that way; the left one rides on is-locked.
+  box.classList.toggle("can-right", box.scrollLeft + box.clientWidth < box.scrollWidth - 1);
 }
 document.addEventListener("scroll", function (e) {
   if (e.target.classList && e.target.classList.contains("table-scroll")) { lockColumns(e.target); }
@@ -2458,40 +2494,102 @@ function openRow(url, newTab) {
 }
 
 // ---------------------------------------------------------------------------
-// Page load
+// Tooltips
 // ---------------------------------------------------------------------------
 
-// Not history.back(): on an entity page that means the previous tab, not where the row was entered from.
-document.addEventListener("DOMContentLoaded", function () {
-  var strip = document.querySelector(".entity-tabs");
-  var back = document.querySelector("a.back-btn");
-  var first = strip && strip.querySelector("a.entity-tab");
-  if (!strip || !back || !first) { return; }
+// data-why says why a control is greyed out, shown only while it is; data-tip is a hint, always shown.
+// Otherwise a control showing no text gets its name, and so does an icon that says something on its own.
+var TIP_TARGETS = "[data-why], [data-tip], a, button, .btn, .icon-btn, .entity-tab, .side-icon, span[role='img'][aria-label]";
+var TIP_OFF = ".is-off, [aria-disabled='true'], :disabled";
 
-  // The Overview tab, which every tab's URL starts with; its trailing slash keeps items/7/ off items/70/.
-  var base = first.getAttribute("href");
-  var key = "jaitool:from:" + base;
+// A name waits, so moving across a row of icons flashes nothing; a reason or a hint shows at once.
+var TIP_DELAY = 1000;
+var TIP_FADE = 150;
+var tipBox = null, tipOwner = null, tipTimer = 0;
 
-  // Private mode or disabled storage throws, and the fallback href is already correct.
-  try {
-    // Reached through a Back button: a return trip, so the page just left must not become this one's Back.
-    var returning = sessionStorage.getItem("jaitool:return") === window.location.pathname;
-    sessionStorage.removeItem("jaitool:return");
-    if (document.referrer && !returning) {
-      var ref = new URL(document.referrer, window.location.href);
+// Rendered text only: a compact toolbar shrinks its labels to font-size 0, the compact sidebar to zero width.
+function showsText(el) {
+  var walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (var n = walk.nextNode(); n; n = walk.nextNode()) {
+    if (!n.nodeValue.trim()) { continue; }
+    var p = n.parentElement, s = getComputedStyle(p), r = p.getBoundingClientRect();
+    if (parseFloat(s.fontSize) > 0 && s.visibility !== "hidden" && r.width > 0 && r.height > 0) { return true; }
+  }
+  return false;
+}
 
-      // Same origin only: the value is written into an href.
-      if (ref.origin === window.location.origin && ref.pathname.indexOf(base) !== 0) {
-        sessionStorage.setItem(key, ref.pathname + ref.search);
-      }
-    }
-    var from = sessionStorage.getItem(key);
-    if (from) { back.setAttribute("href", from); }
-    back.addEventListener("click", function () {
-      sessionStorage.setItem("jaitool:return", new URL(back.href).pathname);
-    });
-  } catch (e) {}
+// [text, explains]: a reason or a hint is drawn apart from a control's plain name.
+function tipText(el) {
+  if (el.dataset.why && el.matches(TIP_OFF)) { return [el.dataset.why, true]; }
+  if (el.dataset.tip) { return [el.dataset.tip, true]; }
+
+  // The auto sidebar opens under the pointer, so its labels are about to show.
+  if (el.closest(".sidebar.auto .sidenav") || showsText(el)) { return ["", false]; }
+  return [el.getAttribute("aria-label") || el.textContent.replace(/\s+/g, " ").trim(), false];
+}
+
+// Kept TIP_EDGE inside the page's own margins, so a tip from a table's last column stays clear of its border.
+var TIP_EDGE = 8;
+
+function tipBounds(el) {
+  var box = el.closest(".content");
+  if (!box) { return { left: TIP_EDGE, right: window.innerWidth - TIP_EDGE }; }
+  var r = box.getBoundingClientRect(), s = getComputedStyle(box);
+  return { left: Math.max(TIP_EDGE, r.left + parseFloat(s.paddingLeft) + TIP_EDGE),
+           right: Math.min(window.innerWidth - TIP_EDGE, r.right - parseFloat(s.paddingRight) - TIP_EDGE) };
+}
+
+// Above, or below when there is no room.
+function placeTip(el) {
+  var r = el.getBoundingClientRect(), t = tipBox.getBoundingClientRect(), gap = 6, b = tipBounds(el);
+  var below = r.top - t.height - gap < 4;
+  var mid = r.left + r.width / 2;
+  tipBox.style.top = (below ? r.bottom + gap : r.top - t.height - gap) + "px";
+  tipBox.style.left = Math.max(b.left, Math.min(mid - t.width / 2, b.right - t.width)) + "px";
+}
+
+function showTip(el) {
+  var got = tipText(el), text = got[0], explains = got[1];
+  if (!text) { return; }
+  if (!tipBox) {
+    tipBox = document.createElement("div");
+    tipBox.className = "tip";
+    tipBox.setAttribute("role", "tooltip");
+    document.body.appendChild(tipBox);
+  }
+  tipBox.textContent = "";
+  tipBox.classList.toggle("is-why", explains);
+  var icon = explains && document.getElementById("tip-why-icon");
+  if (icon) { tipBox.appendChild(icon.content.cloneNode(true)); }
+  tipBox.appendChild(document.createTextNode(text));
+  tipBox.hidden = false;
+  placeTip(el);
+
+  // In only: hiding is instant.
+  tipBox.animate([{ opacity: 0 }, { opacity: 1 }], { duration: TIP_FADE, easing: "ease-out" });
+}
+
+function hideTip() {
+  clearTimeout(tipTimer);
+  tipOwner = null;
+  if (tipBox) { tipBox.hidden = true; }
+}
+
+document.addEventListener("mouseover", function (e) {
+  var el = e.target.closest ? e.target.closest(TIP_TARGETS) : null;
+  if (el === tipOwner) { return; }
+  hideTip();
+  if (!el) { return; }
+  tipOwner = el;
+  var now = el.dataset.tip || (el.dataset.why && el.matches(TIP_OFF));
+  tipTimer = setTimeout(function () { if (tipOwner === el && el.isConnected) { showTip(el); } }, now ? 0 : TIP_DELAY);
 });
+["mousedown", "scroll", "keydown"].forEach(function (type) { document.addEventListener(type, hideTip, true); });
+document.addEventListener("htmx:beforeSwap", hideTip);
+
+// ---------------------------------------------------------------------------
+// Page load
+// ---------------------------------------------------------------------------
 
 // Drops ?once=1 from the address bar, so F5 does not apply the filter again (views._ONCE).
 document.addEventListener("DOMContentLoaded", function () {
@@ -2564,6 +2662,18 @@ function _guardIsDirty() {
   return !!(g.form && g.snapshot !== null && _guardSnapshot(g.form) !== g.snapshot);
 }
 
+// On the way out by the page's own choice, so neither the dialog nor the browser's prompt fires.
+function _guardOff() {
+  _dirtyGuard.snapshot = null;
+  _dirtyGuard.forced = false;
+}
+
+function openUnsaved(href) {
+  _dirtyGuard.target = href;
+  var modal = document.getElementById("unsaved-modal");
+  if (modal) { modal.style.display = "flex"; }
+}
+
 function closeUnsavedModal() {
   var modal = document.getElementById("unsaved-modal");
   if (modal) { modal.style.display = "none"; }
@@ -2573,7 +2683,7 @@ function closeUnsavedModal() {
 function unsavedDiscard() {
   var to = _dirtyGuard.target;
   closeUnsavedModal();
-  _dirtyGuard.snapshot = null;  // stop the guard re-firing on the way out
+  _guardOff();
   if (to) { window.location.assign(to); }
 }
 
@@ -2588,7 +2698,10 @@ function unsavedSave() {
     g.form.appendChild(nxt);
   }
   nxt.value = g.target;
-  g.snapshot = null;
+
+  // Another tab of this page: the form posts to the address, and the view returns to the tab it names.
+  if (g.target.charAt(0) === "?") { history.replaceState(null, "", g.target); }
+  _guardOff();
   closeUnsavedModal();
 
   // requestSubmit, not submit(): it runs the form's own handlers and respects novalidate.
@@ -2604,7 +2717,7 @@ document.addEventListener("click", function (e) {
 // A fresh GET, not location.reload(): after a failed save this page IS a POST response.
 function discardChanges() {
   if (!_dirtyGuard.form || !_guardIsDirty()) { return; }
-  _dirtyGuard.snapshot = null;  // nothing to warn about on the way out
+  _guardOff();
   var query = new URLSearchParams(window.location.search);
 
   // Without copy, so Clear form on a duplicate empties it instead of copying the source again.
@@ -2644,16 +2757,34 @@ document.addEventListener("DOMContentLoaded", function () {
     document.addEventListener("click", sync, true);
   }
 
-  var strip = document.querySelector(".entity-tabs.is-guarded");
-  if (!strip) { return; }
-  strip.addEventListener("click", function (e) {
-    var link = e.target.closest("a.entity-tab");
-    if (!link || link.classList.contains("active") || !_guardIsDirty()) { return; }
-    e.preventDefault();
-    _dirtyGuard.target = link.getAttribute("href");
-    var modal = document.getElementById("unsaved-modal");
-    if (modal) { modal.style.display = "flex"; }
-  });
+  // Saving leaves the page too, and must not be asked about.
+  form.addEventListener("submit", _guardOff);
+});
+
+// A plain link away from the page: a tab, the sidebar. Not a new tab, a download or an htmx swap.
+function _leavingHref(e) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return ""; }
+  var link = e.target.closest && e.target.closest("a[href]");
+  if (!link || link.target === "_blank" || link.hasAttribute("download") || link.hasAttribute("hx-get")) {
+    return "";
+  }
+  var href = link.getAttribute("href");
+  return href && href.charAt(0) !== "#" ? href : "";
+}
+
+document.addEventListener("click", function (e) {
+  if (!_guardIsDirty()) { return; }
+  var href = _leavingHref(e);
+  if (!href) { return; }
+  e.preventDefault();
+  openUnsaved(href);
+});
+
+// Closing the tab, reloading and the browser's Back get the browser's own prompt: no page may word it.
+window.addEventListener("beforeunload", function (e) {
+  if (!_guardIsDirty()) { return; }
+  e.preventDefault();
+  e.returnValue = "";
 });
 
 // ---------------------------------------------------------------------------
@@ -2724,7 +2855,7 @@ function fitToWindow() {
   });
 }
 
-// Overlay scrollbars (Firefox on Windows 11) take no room, so a box that scrolls pads out their strip.
+// Overlay scrollbars (Firefox on Windows 11) take no room, so a box that scrolls gives them strips of their own.
 var _overlayBars = null;
 
 function padForBars(box) {
@@ -2742,6 +2873,9 @@ function padForBars(box) {
     box.classList.toggle("bar-x", box.scrollWidth - box.clientWidth > 1);
     box.classList.toggle("bar-y", box.scrollHeight - box.clientHeight > 1);
   }
+
+  // The bottom strip is pinned to the box, not the wider table, so its line can stop at the side strip.
+  box.style.setProperty("--box-w", box.clientWidth + "px");
 }
 document.body.addEventListener("htmx:afterSettle", fitToWindow);
 document.addEventListener("DOMContentLoaded", function () {
@@ -2833,8 +2967,14 @@ function locationMap() {
         scrollWheelZoom: true,
         zoomControl: false,
       });
-      var zoom = L.control.zoom({ zoomInText: this.$refs.zoomIn.innerHTML, zoomOutText: this.$refs.zoomOut.innerHTML });
+      var zoom = L.control.zoom({
+        zoomInText: this.$refs.zoomIn.innerHTML, zoomOutText: this.$refs.zoomOut.innerHTML,
+        zoomInTitle: this.$refs.zoomIn.dataset.label, zoomOutTitle: this.$refs.zoomOut.dataset.label,
+      });
       zoom.addTo(map);
+
+      // Leaflet also sets title, whose browser tooltip would show beside the app's.
+      zoom.getContainer().querySelectorAll("[title]").forEach(function (a) { a.removeAttribute("title"); });
       zoom.getContainer().appendChild(this.$refs.center);
       if (cfg.tiles) {
         var self = this;
@@ -3054,7 +3194,8 @@ function tableTools(labelUrl, csrf, moveUrl, defaultLocationId, deleteUrl) {
     deleteToken: "",
     moveMode: "bulk",
     moveToken: "",
-    moveCount: 0,
+    moveNames: [],
+    moveSkipped: 0,
     moveTargetType: "location",
     moveTargetId: "",
     defaultLocationId: defaultLocationId || "",
@@ -3079,9 +3220,7 @@ function tableTools(labelUrl, csrf, moveUrl, defaultLocationId, deleteUrl) {
       window.htmx.ajax("GET", labelUrl + "?" + qs, { target: "#tree-modal", swap: "innerHTML" });
     },
     deletableBoxes() {
-      return this.checkedBoxes().filter(function (cb) {
-        return cb.value.indexOf("placement:") !== 0 && !cb.dataset.nodelete;
-      });
+      return this.checkedBoxes().filter(function (cb) { return !cb.dataset.nodelete; });
     },
     openBulkDelete() {
       var checked = this.checkedBoxes();
@@ -3099,23 +3238,18 @@ function tableTools(labelUrl, csrf, moveUrl, defaultLocationId, deleteUrl) {
       var qs = vals.map(function (v) { return "sel=" + encodeURIComponent(v); }).join("&");
       window.htmx.ajax("GET", url + "?" + qs, { target: "#tree-modal", swap: "innerHTML" });
     },
-    editableBoxes() {
-      return this.checkedBoxes().filter(function (cb) {
-        return cb.value.indexOf("placement:") !== 0;
-      });
-    },
     openBulkEdit(url) {
-      var checked = this.checkedBoxes();
-      if (!checked.length) { flashToast(ttMsg("none")); return; }
-      var vals = this.editableBoxes().map(function (cb) { return cb.value; });
-      if (!vals.length) { flashToast(ttMsg("noedit")); return; }
+      var vals = this.checkedBoxes().map(function (cb) { return cb.value; });
+      if (!vals.length) { flashToast(ttMsg("none")); return; }
       var qs = vals.map(function (v) { return "sel=" + encodeURIComponent(v); }).join("&");
       window.htmx.ajax("GET", url + "?" + qs, { target: "#tree-modal", swap: "innerHTML" });
     },
     openBulkRestore(url) {
       var vals = this.checkedBoxes().map(function (cb) { return cb.value; });
       if (!vals.length) { flashToast(ttMsg("none")); return; }
-      var qs = vals.map(function (v) { return "sel=" + encodeURIComponent(v); }).join("&");
+
+      // how=bulk titles the dialog Restore multiple, as the button that opened it.
+      var qs = vals.map(function (v) { return "sel=" + encodeURIComponent(v); }).join("&") + "&how=bulk";
       window.htmx.ajax("GET", url + "?" + qs, { target: "#tree-modal", swap: "innerHTML" });
     },
     openBulkDownload(url) {
@@ -3125,7 +3259,7 @@ function tableTools(labelUrl, csrf, moveUrl, defaultLocationId, deleteUrl) {
         return "sel=" + encodeURIComponent(v);
       }).join("&");
     },
-    shownNames() { return popupNames(this.deleteNames); },
+    shownNames(names) { return popupNames(names); },
     countText(json, n) { return countSentence(json, n); },
     openRowDelete(token, name) {
       this.deleteMode = "row"; this.deleteToken = token;
@@ -3159,12 +3293,13 @@ function tableTools(labelUrl, csrf, moveUrl, defaultLocationId, deleteUrl) {
         ? this.locationDefault()
         : this.firstOptionValue(".assign-user-select");
     },
-    resetTarget() {
+    // One row starts from its own due date, so changing only the holder keeps it; several start empty.
+    resetTarget(current) {
       this.moveTargetType = "location";
       this.moveTargetId = this.locationDefault();
       var due = this.$refs.moveDue;
       if (due) {
-        due.value = "";
+        due.value = current || "";
         if (due._dpRender) { due._dpRender(); }
       }
     },
@@ -3179,9 +3314,7 @@ function tableTools(labelUrl, csrf, moveUrl, defaultLocationId, deleteUrl) {
       this.moveTargetId = this.targetDefault();
     },
     assignableBoxes() {
-      return this.checkedBoxes().filter(function (cb) {
-        return cb.value.indexOf("placement:") !== 0 && !cb.dataset.noassign;
-      });
+      return this.checkedBoxes().filter(function (cb) { return !cb.dataset.noassign; });
     },
     openBulkMove() {
       var checked = this.checkedBoxes();
@@ -3189,15 +3322,24 @@ function tableTools(labelUrl, csrf, moveUrl, defaultLocationId, deleteUrl) {
       var ok = this.assignableBoxes();
       if (!ok.length) { flashToast(refusalMsg(checked, "noassign")); return; }
       this.moveMode = "bulk"; this.moveToken = "";
-      this.moveCount = ok.length;
-      this.resetTarget();
+      this.moveNames = ok.map(function (cb) { return cb.dataset.name || ""; });
+      this.moveSkipped = checked.filter(function (cb) { return cb.dataset.noassign === "member"; }).length;
+      this.resetTarget(ok.length === 1 ? ok[0].dataset.due : "");
       this.moveOpen = true;
     },
-    openRowMove(token) {
+    openRowMove(token, due, name) {
       this.moveMode = "row"; this.moveToken = token;
-      this.moveCount = 1;
-      this.resetTarget();
+      this.moveNames = [name || ""];
+      this.moveSkipped = 0;
+      this.resetTarget(due);
       this.moveOpen = true;
+    },
+
+    // One row is named, more are counted; ticked rows held in an assembly are counted first.
+    moveSub(one, ask, skip) {
+      var n = this.moveNames.length;
+      var question = n === 1 ? one.split("{name}").join(this.moveNames[0]) : countSentence(ask, n);
+      return this.moveSkipped ? countSentence(skip, this.moveSkipped) + " " + question : question;
     },
     submitMove() {
       var tokens = this.moveMode === "row"

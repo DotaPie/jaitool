@@ -1,11 +1,13 @@
 # ---------------------------------------------------------------------------
 # Set up password links: the one way an account gets a password, apart from the setup wizard's admin.
 # A new account has no password, so it cannot sign in until a link is used.
-# The link is Django's reset token, never stored: a new password or a sign-in ends every older link.
+# Forgot password sends Django's reset token; a new account and the Actions tab get a longer-lived one.
+# Neither is stored: a new password or a sign-in ends every older link.
 # ---------------------------------------------------------------------------
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
+from django.core import signing
 from django.db import transaction
 from django.db.models import Count
 from django.urls import reverse
@@ -21,10 +23,38 @@ from .models import ForgotRequest
 CREATED, FORGOT = "created", "forgot"
 
 
-def link(user):
+# Signed with the password hash and last sign-in, so like Django's own token it ends with either.
+class _WelcomeTokens:
+    def _salt(self, user):
+        return "accounts.passwords.welcome:%s:%s:%s" % (user.password, user.last_login, user.email)
+
+    def make_token(self, user):
+        return signing.dumps(user.pk, salt=self._salt(user))
+
+    def check_token(self, user, token):
+        try:
+            return signing.loads(token, salt=self._salt(user),
+                                 max_age=settings.WELCOME_LINK_TIMEOUT) == user.pk
+        except signing.BadSignature:
+            return False
+
+
+welcome_tokens = _WelcomeTokens()
+
+
+# What the set password page checks: a link of either kind, each within its own lifetime.
+class _AnyTokens:
+    def check_token(self, user, token):
+        return default_token_generator.check_token(user, token) or welcome_tokens.check_token(user, token)
+
+
+any_tokens = _AnyTokens()
+
+
+def link(user, reason=CREATED):
     uid = urlsafe_base64_encode(force_bytes(user.pk))
-    token = default_token_generator.make_token(user)
-    return mail.absolute(reverse("password_set", args=[uid, token]))
+    tokens = default_token_generator if reason == FORGOT else welcome_tokens
+    return mail.absolute(reverse("password_set", args=[uid, tokens.make_token(user)]))
 
 
 # In the account's own language, never the language of whoever asked for the link.
@@ -33,7 +63,8 @@ def send(user, reason):
     with translation.override(user.language):
         subject = _("Your JAI Tool account") if created else _("Set a new JAI Tool password")
         mail.send(user.email, subject, "set_password", {
-            "reason": reason, "link": link(user), "name": user.first_name,
+            "reason": reason, "link": link(user, reason), "name": user.first_name,
+            "days": settings.WELCOME_LINK_TIMEOUT // 86400 if created else 0,
             "minutes": settings.PASSWORD_RESET_TIMEOUT // 60,
             "why": (_("an account was created for you.") if created else
                     _("a new password was requested for this account.")),

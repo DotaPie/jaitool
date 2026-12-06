@@ -6,8 +6,7 @@
 <div class="pager" data-region="{{ tgt }}"{% if user.sync_page_size %} data-sync="1"{% endif %}>
   <div class="pager-left">
     {% trans "Rows per page" as size_label %}
-    <select class="pager-size" name="{{ sp }}" aria-label="{{ size_label }}" data-fit
-            hx-get="{{ base }}{% if size_extra %}?{{ size_extra }}{% endif %}" hx-trigger="change" hx-target="{{ tgt }}"
+    <select class="pager-size" name="{{ sp }}" aria-label="{{ size_label }}"            hx-get="{{ base }}{% if size_extra %}?{{ size_extra }}{% endif %}" hx-trigger="change" hx-target="{{ tgt }}"
             hx-swap="innerHTML" {% if not size_no_include %}hx-include="[name='{{ sq }}'],[name='states'],[name='cols'],{{ row_state }}"{% elif sort %}hx-include="[name='{{ sortp }}']"{% endif %}>
       <option value="10" {% if cs == 10 %}selected{% endif %}>10</option>
       <option value="20" {% if cs == 20 %}selected{% endif %}>20</option>

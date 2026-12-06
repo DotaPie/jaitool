@@ -6,21 +6,21 @@
   {% include "inventory/_table_controls.html" %}
   <div class="toolbar-actions">
     {% if has_labels %}<button type="button" class="btn" hx-get="{{ labels_url }}" hx-target="#tree-modal" hx-swap="innerHTML">{% include "icons/lucide/qr.html" %}{% trans "Generate labels" %}<span class="btn-short">{% trans "Labels" %}</span></button>
-    {% else %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/qr.html" label=_("Generate labels") short=_("Labels") %}{% endif %}
+    {% else %}{% include "inventory/_off_btn.html" with why=_("No items to label") cls="btn" icon="icons/lucide/qr.html" label=_("Generate labels") short=_("Labels") %}{% endif %}
 
-    {% if not can.edit or not pending_plan %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/plus.html" label=_("Create pending items") short=_("Create") %}
+    {% if not can.edit or items_off or not pending_plan %}{% include "inventory/_off_btn.html" with why=can.edit_why|default:items_off|default:_("Nothing pending") cls="btn" icon="icons/lucide/plus.html" label=_("Create pending items") short=_("Create") %}
     {% else %}
     <form hx-post="{{ create_url }}" hx-target="#tree-modal" hx-swap="innerHTML" class="contents" novalidate x-data="formPopup()">
       {% csrf_token %}
       <button type="button" class="btn" @click="show()">{% include "icons/lucide/plus.html" %}{% trans "Create pending items" %}<span class="btn-short">{% trans "Create" %}</span></button>
       <div class="modal-overlay" x-show="open" x-cloak @click.self="open = false" @keydown.escape.window="open = false">
         <div class="modal-card">
-          <h2>{% trans "Create pending items?" %}</h2>
+          <h2>{% trans "Create pending items" %}</h2>
+          <p class="modal-sub">{% blocktrans count n=pending_n %}Do you want to create the items of {{ n }} invoice line?{% plural %}Do you want to create the items of {{ n }} invoice lines?{% endblocktrans %}</p>
           <ul class="modal-list">
             {% for p in pending_plan %}
             <li>{% if p.blueprint.is_individual %}<strong>{{ p.qty|qty }} ×</strong>{% else %}<strong>{{ p.qty|qty }} {{ p.blueprint.unit }}</strong>{% endif %} {{ p.label }}</li>
             {% endfor %}
-            {% if pending_more %}<li>...</li>{% endif %}
           </ul>
           <div class="modal-actions">
             <button type="button" class="btn" @click="open = false">{% trans "Cancel" %}</button>
@@ -31,7 +31,7 @@
     </form>
     {% endif %}
 
-    {% if not can.edit %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/plus.html" label=_("Add non-stock item") short=_("Non-stock") %}
+    {% if not can.edit %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn" icon="icons/lucide/plus.html" label=_("Add non-stock item") short=_("Non-stock") %}
     {% else %}
     <form method="post" action="{{ add_url }}" class="contents" novalidate x-data="formPopup()">
       {% csrf_token %}
@@ -41,6 +41,7 @@
       <div class="modal-overlay" x-show="open" x-cloak @click.self="open = false" @keydown.escape.window="open = false">
         <div class="modal-card wide">
           <h2>{% trans "Add non-stock item" %}</h2>
+          <p class="modal-sub">{% trans "Adds a line that creates no stock." %}</p>
           <div class="form-rows">
             <label for="line-text">{% trans "Description" %}<span class="req">*</span></label>
             <div class="field">
@@ -67,7 +68,7 @@
     </form>
     {% endif %}
 
-    {% if not can.edit or has_shipping %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/plus.html" label=_("Add shipping") short=_("Shipping") %}
+    {% if not can.edit or has_shipping %}{% include "inventory/_off_btn.html" with why=can.edit_why|default:_("Already added") cls="btn" icon="icons/lucide/plus.html" label=_("Add shipping") short=_("Shipping") %}
     {% else %}
     <form method="post" action="{{ add_url }}" class="contents" novalidate x-data="formPopup()">
       {% csrf_token %}
@@ -77,6 +78,7 @@
       <div class="modal-overlay" x-show="open" x-cloak @click.self="open = false" @keydown.escape.window="open = false">
         <div class="modal-card wide">
           <h2>{% trans "Add shipping" %}</h2>
+          <p class="modal-sub">{% trans "Adds the shipping cost to this invoice." %}</p>
           <div class="form-rows">
             <label for="shipping-price">{% trans "Shipping price" %} ({% currency %})<span class="req">*</span></label>
             <div class="field">
@@ -92,7 +94,7 @@
     </form>
     {% endif %}
 
-    {% if not can.edit or has_vat %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/plus.html" label=_("Add VAT") short=_("VAT") %}
+    {% if not can.edit or has_vat %}{% include "inventory/_off_btn.html" with why=can.edit_why|default:_("Already added") cls="btn" icon="icons/lucide/plus.html" label=_("Add VAT") short=_("VAT") %}
     {% else %}
     <form method="post" action="{{ add_url }}" class="contents" novalidate x-data="formPopup({ calculated: false })">
       {% csrf_token %}
@@ -102,6 +104,7 @@
       <div class="modal-overlay" x-show="open" x-cloak @click.self="open = false" @keydown.escape.window="open = false">
         <div class="modal-card wide">
           <h2>{% trans "Add VAT" %}</h2>
+          <p class="modal-sub">{% trans "Adds the VAT to this invoice." %}</p>
           <div class="form-rows">
             <label for="vat-calculated">{% trans "Calculate from price" %}</label>
             <div class="field">
@@ -129,12 +132,12 @@
     {% endif %}
 
     {% if can.edit %}<button type="submit" form="lines-form" class="btn">{% include "icons/lucide/close.html" %}{% trans "Remove selected items" %}</button>
-    {% else %}{% include "inventory/_off_btn.html" with cls="btn" icon="icons/lucide/close.html" label=_("Remove selected items") %}{% endif %}
+    {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn" icon="icons/lucide/close.html" label=_("Remove selected items") %}{% endif %}
   </div>
 </div>
 <input type="hidden" id="lines-frag" name="frag" value="lines">
 <form method="post" action="{{ remove_url }}" id="lines-form" class="pick-form" novalidate x-data="pickAll()"
-      data-hold="remove" data-ask-one="{% trans 'Remove {name}?' %}"
+      data-hold="remove" data-ask-one="{% trans 'Do you want to remove {name}?' %}"
       data-ask-many="{{ remove_ask }}" data-go="{% trans 'Remove' %}" data-go-class="primary">
   {% csrf_token %}
   <input type="hidden" name="kind" value="{{ line_kind }}" :value="kind">
@@ -154,7 +157,7 @@
                                    data-name="{{ r.line.label }}" @change="syncHead()"></td>
         <td class="col-id muted">{{ r.n }}</td>
         <td class="col-thumb">{% if r.line.blueprint %}{% include "inventory/_thumb.html" with image=r.line.blueprint.image %}{% endif %}</td>
-        <td class="col-name">{% if r.line.blueprint %}<a class="ref-link" href="{% url 'inventory:item_blueprint_preview' r.line.blueprint.id %}"><span class="assign-ico">{% include r.icon %}</span>{{ r.line.blueprint.name }}</a>{% else %}<span class="assign-ico">{% include r.icon %}</span>{{ r.line.label }}{% endif %}</td>
+        <td class="col-name">{% if r.line.blueprint %}<a class="ref-link" href="{% url 'inventory:item_blueprint_preview' r.line.blueprint.id %}"><span class="assign-ico" role="img" aria-label="{{ r.icon_tip }}">{% include r.icon %}</span>{{ r.line.blueprint.name }}</a>{% else %}<span class="assign-ico" role="img" aria-label="{{ r.icon_tip }}">{% include r.icon %}</span>{{ r.line.label }}{% endif %}</td>
         <td class="col-status"><span class="state-pill state-{{ r.stock }}">{{ r.stock_label }}</span></td>
         <td class="col-num">
           {% if r.qty_fixed %}
@@ -181,7 +184,7 @@
           <div class="actions-cell">
             {% if can.edit %}<button type="button" class="icon-btn" value="{{ r.line.id }}" @click.stop="only($el.value)"
                     aria-label="{% trans 'Remove from invoice' %}">{% include "icons/lucide/close.html" %}</button>
-            {% else %}{% include "inventory/_off_btn.html" with cls="icon-btn" icon="icons/lucide/close.html" aria=_("Remove from invoice") only %}{% endif %}
+            {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="icon-btn" icon="icons/lucide/close.html" aria=_("Remove from invoice") only %}{% endif %}
           </div>
         </td>
       </tr>
