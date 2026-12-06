@@ -10,7 +10,7 @@
 <div class="edit-layout">
 <form class="edit-main is-snug card" method="post" novalidate data-guard x-data="supplierBuilder()">
   {% csrf_token %}
-  {% include "inventory/_form_actions.html" %}
+  {% include "inventory/_form_actions.html" with read_only=can.edit|yesno:",1" %}
 
   <div class="card-scroll">
   <div class="builder sup-builder">
@@ -20,7 +20,7 @@
         <div class="supplier-head">
           <span class="rank">
             <span x-text="'#' + (i + 1)"></span>
-            <span class="assign-ico" x-show="i === 0">{% include "icons/lucide/star.html" %}</span>
+            <span class="assign-ico" x-show="i === 0" role="img" aria-label="{% trans 'Preferred supplier' %}">{% include "icons/lucide/star.html" %}</span>
           </span>
           <div class="sup-fields">
             <label :for="'sup-name-' + i">{% trans "Supplier" %}<span class="req">*</span></label>

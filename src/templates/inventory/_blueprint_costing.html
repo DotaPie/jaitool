@@ -45,6 +45,7 @@
       <div class="modal-overlay" x-show="open" x-cloak @click.self="open = false" @keydown.escape.window="open = false">
         <div class="modal-card">
           <h2>{% trans "Download filtered orders" %}</h2>
+          <p class="modal-sub">{% trans "Downloads one order per supplier for the rows the table shows." %}</p>
           <div class="form-rows">
             <label>{% trans "Items" %}</label>
             <div class="field">
@@ -74,7 +75,7 @@
       <tr class="row-link" data-href="{% url 'inventory:item_blueprint_preview' r.blueprint.id %}">
         {% if 'id' in shown %}<td class="col-id muted">#{{ r.blueprint.id }}</td>{% endif %}
         {% if 'thumb' in shown %}<td class="col-thumb">{% include "inventory/_thumb.html" with image=r.blueprint.image %}</td>{% endif %}
-        {% if 'name' in shown %}<td class="col-name"><span class="assign-ico">{% include r.blueprint.kind_icon %}</span>{{ r.blueprint.name }}</td>{% endif %}
+        {% if 'name' in shown %}<td class="col-name"><span class="assign-ico" role="img" aria-label="{{ r.blueprint.kind_label }}">{% include r.blueprint.kind_icon %}</span>{{ r.blueprint.name }}</td>{% endif %}
         {% if 'unit' in shown %}<td class="muted">{% if r.blueprint.is_individual %}{% trans "N/A" %}{% else %}{{ r.unit }}{% endif %}</td>{% endif %}
         {% if 'needed' in shown %}<td class="col-num"><span class="state-pill state-{{ r.state }}">{{ r.needed|qty }}</span></td>{% endif %}
         {% if 'stock' in shown %}<td class="col-num muted">{{ r.stock|qty }}</td>{% endif %}

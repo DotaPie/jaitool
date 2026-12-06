@@ -31,9 +31,12 @@
 
   {% if user.is_authenticated %}
   <div x-data="phoneQr()" data-url="{% url 'open_on_phone' %}" @open-on-phone.window="show()">
-    {% include "_phone_qr_modal.html" only %}
+    {% trans "Open on phone" as phone_heading %}{% include "_phone_qr_modal.html" with heading=phone_heading only %}
   </div>
+  {% include "inventory/_unsaved_modal.html" %}
   {% endif %}
+
+  <template id="tip-why-icon">{% include "icons/lucide/info.html" %}</template>
 
   <template id="date-pick">
     <div class="dropdown-panel dp-panel" hidden>
@@ -46,8 +49,8 @@
     </div>
   </template>
   {% include "_time_pick.html" %}
-  <template id="ss-ico-star">{% include "icons/lucide/star.html" %}</template>
-  <template id="ss-ico-warehouse">{% include "icons/lucide/warehouse.html" %}</template>
+  <template id="ss-ico-star" data-label="{% trans 'Warehouse location for new items' %}">{% include "icons/lucide/star.html" %}</template>
+  <template id="ss-ico-warehouse" data-label="{% trans 'Warehouse location' %}">{% include "icons/lucide/warehouse.html" %}</template>
   <template id="ss-ico-flag-en">{% include "icons/flags/en.html" %}</template>
   <template id="ss-ico-flag-sk">{% include "icons/flags/sk.html" %}</template>
 </body>

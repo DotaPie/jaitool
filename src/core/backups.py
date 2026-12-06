@@ -190,16 +190,24 @@ class Backup:
     def needs_key(self):
         return not self.broken and self.fingerprint != key_fingerprint()
 
+    # Made by a later release: restore refuses it until this install is updated.
+    @property
+    def newer(self):
+        return not self.broken and bool(unknown_migrations(self.migrations))
+
     @property
     def state_key(self):
         if self.broken:
             return "unreadable"
+        if self.newer:
+            return "newer"
         return "needs_key" if self.needs_key else "applicable"
 
     @property
     def state_label(self):
         return {
             "unreadable": _("Unreadable"),
+            "newer": _("Made by a newer version"),
             "needs_key": _("Requires old decryption key"),
             "applicable": _("OK"),
         }[self.state_key]
@@ -589,11 +597,13 @@ def applied_migrations():
     return sorted("%s.%s" % key for key in MigrationRecorder(connection).applied_migrations())
 
 
+# Once per process, as the backup list asks for every row: the files change only with the code, which restarts it.
+@functools.lru_cache(maxsize=None)
 def known_migrations():
     from django.db.migrations.loader import MigrationLoader
 
-    return sorted("%s.%s" % key for key in
-                  MigrationLoader(None, ignore_no_migrations=True).disk_migrations)
+    return tuple(sorted("%s.%s" % key for key in
+                        MigrationLoader(None, ignore_no_migrations=True).disk_migrations))
 
 
 # Per app, the applied ones no other applied one of that app builds on: each implies all before it.

@@ -1,14 +1,14 @@
 {% load i18n formatting %}
 <div class="modal-overlay" data-dismiss>
   <div class="modal-card modal-wide">
-    <h2>{% blocktrans with name=assembly.display_name %}Copy {{ name }}{% endblocktrans %}</h2>
+    <h2>{% trans "Duplicate" %}</h2>
+    <p class="modal-sub">{% blocktrans with name=assembly.display_name %}Do you want to duplicate {{ name }}?{% endblocktrans %}</p>
     <ul class="tree">{% include "inventory/_assembly_contents_list.html" with node=tree %}</ul>
     <form method="get" action="{% url 'inventory:assembly_create' %}" x-data="{ withContents: false }">
       <input type="hidden" name="copy" value="{{ assembly.id }}">
-      {% if back_to %}<input type="hidden" name="back" value="{{ back_to }}">{% endif %}
       {% if n_items %}
-      <label class="switch copy-toggle">
-        <input type="checkbox" name="contents" value="1" x-model="withContents">
+      <label class="switch copy-toggle"{% if items_off %} aria-disabled="true" data-why="{{ items_off }}"{% endif %}>
+        <input type="checkbox" name="contents" value="1" x-model="withContents"{% if items_off %} disabled{% endif %}>
         <span>{% trans "Create & assign automatically everything above." %}</span>
       </label>
       {% endif %}

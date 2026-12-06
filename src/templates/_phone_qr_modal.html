@@ -1,6 +1,8 @@
 {% load i18n %}
 <div class="modal-overlay" x-show="open" x-cloak @click.self="hide()" @keydown.escape.window="hide()">
   <div class="modal-card">
+    <h2>{{ heading }}</h2>
+    <p class="modal-sub">{% trans "Scan the code with your phone's camera." %}</p>
     <div class="phone-qr" x-ref="code"></div>
     <div class="modal-actions">
       <button type="button" class="btn" @click="hide()">{% trans "Close" %}</button>

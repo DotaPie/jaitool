@@ -1,8 +1,16 @@
 {% load i18n counts %}
+{% trans "Where do you want to assign {name}?" as assign_one %}
+{% trans "Assign" as head_row %}
+{% trans "Assign multiple" as head_bulk %}
 {% count_forms assign_key as assign_ask %}
+{% count_forms "assign_skipped" as assign_skip %}
 <div class="modal-overlay" x-show="moveOpen" x-cloak @click.self="moveOpen = false" @keydown.escape.window="moveOpen = false">
-  <div class="modal-card">
-    <h2 x-text="countText('{{ assign_ask|escapejs }}', moveCount)"></h2>
+  <div class="modal-card modal-wide">
+    <h2 x-text="moveMode === 'row' ? '{{ head_row|escapejs }}' : '{{ head_bulk|escapejs }}'"></h2>
+    <p class="modal-sub" x-text="moveSub('{{ assign_one|escapejs }}', '{{ assign_ask|escapejs }}', '{{ assign_skip|escapejs }}')"></p>
+    <ul class="modal-list" x-show="shownNames(moveNames).length">
+      <template x-for="(n, i) in shownNames(moveNames)" :key="i"><li x-text="n"></li></template>
+    </ul>
     <div class="form-rows">
       {% if location_only %}
       <label>{% trans "Warehouse location" %}</label>

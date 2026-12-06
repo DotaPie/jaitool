@@ -16,7 +16,7 @@
         hx-trigger="pick" hx-target="#add-results" hx-swap="innerHTML" hx-include="#tsearch-pq">
       <td class="col-id muted">#{{ r.blueprint.id }}</td>
       <td class="col-thumb">{% include "inventory/_thumb.html" with image=r.blueprint.image %}</td>
-      <td class="col-name"><span class="assign-ico">{% include r.blueprint.kind_icon %}</span>{{ r.name }}</td>
+      <td class="col-name"><span class="assign-ico" role="img" aria-label="{{ r.blueprint.kind_label }}">{% include r.blueprint.kind_icon %}</span>{{ r.name }}</td>
       <td class="col-num">{{ r.need|qty }}{% if r.unit %} {{ r.unit }}{% endif %}</td>
       <td class="col-num"><span class="state-pill state-{{ r.state }}">{{ r.short|qty }}{% if r.unit %} {{ r.unit }}{% endif %}</span></td>
       <td class="col-num muted">{{ r.available|qty }}{% if r.unit %} {{ r.unit }}{% endif %}</td>

@@ -3,7 +3,7 @@
   <div class="actions-cell">
     {% if adjust_id and not can.edit %}
     <div class="adjust-form" data-no-row>
-      <div class="adjust-group is-off">
+      <div class="adjust-group is-off" data-why="{{ can.edit_why }}">
         <input type="number" class="amount-input" placeholder="{% trans 'Amount' %}" aria-label="{% trans 'Amount to add or remove' %}" disabled>
         <button type="button" class="adjust-btn" value="add" aria-label="{% trans 'Add on hand' %}" disabled>{% include "icons/lucide/plus.html" %}</button>
         <button type="button" class="adjust-btn" value="remove" aria-label="{% trans 'Remove on hand' %}" disabled>{% include "icons/lucide/minus.html" %}</button>
@@ -55,22 +55,30 @@
     <a class="icon-btn" href="{{ actions_url }}" data-no-row
        aria-label="{% trans 'Actions' %}">{% include "icons/lucide/bolt.html" %}</a>
     {% endif %}
-    {% if map_url %}
+    {% if stock_url %}
+    <a class="icon-btn" href="{{ stock_url }}" data-no-row
+       aria-label="{% trans 'Stock' %}">{% include "icons/lucide/stock.html" %}</a>
+    {% endif %}
+    {% if map_url and map_off %}
+    <span class="icon-btn is-off" aria-disabled="true" aria-label="{% trans 'Map' %}"
+          data-why="{% trans 'No address or coordinates' %}">{% include "icons/lucide/map.html" %}</span>
+    {% elif map_url %}
     <a class="icon-btn" href="{{ map_url }}" data-no-row
-       aria-label="{% if maps %}{% trans 'Show on map' %}{% else %}{% trans 'Stock' %}{% endif %}">{% include "icons/lucide/stock_map.html" %}</a>
+       aria-label="{% trans 'Map' %}">{% include "icons/lucide/map.html" %}</a>
     {% endif %}
     {% if download_off %}
-    <span class="icon-btn is-off" aria-disabled="true"
-          aria-label="{% trans 'Download' %}">{% include "icons/lucide/download.html" %}</span>
+    <span class="icon-btn is-off" aria-disabled="true" aria-label="{% trans 'Download' %}"
+          data-why="{{ download_off }}">{% include "icons/lucide/download.html" %}</span>
     {% elif download_url %}
     <a class="icon-btn" href="{{ download_url }}" data-no-row aria-label="{% trans 'Download' %}">{% include "icons/lucide/download.html" %}</a>
     {% endif %}
     {% if move and not can.edit or move_off %}
-    <span class="icon-btn is-off" aria-disabled="true"
-          aria-label="{% trans 'Assign' %}">{% include "icons/lucide/move.html" %}</span>
+    <span class="icon-btn is-off" aria-disabled="true" aria-label="{% trans 'Assign' %}"
+          data-why="{% if move_off %}{{ move_off }}{% else %}{{ can.edit_why }}{% endif %}">{% include "icons/lucide/move.html" %}</span>
     {% elif move %}
     <button type="button" class="icon-btn" aria-label="{% trans 'Assign' %}"
-            data-token="item:{{ move_id }}" @click.stop="openRowMove($el.dataset.token)">{% include "icons/lucide/move.html" %}</button>
+            data-token="item:{{ move_id }}" data-name="{{ move_name }}"{% if move_due %} data-due="{{ move_due|date:'Y-m-d' }}"{% endif %}
+            @click.stop="openRowMove($el.dataset.token, $el.dataset.due, $el.dataset.name)">{% include "icons/lucide/move.html" %}</button>
     {% endif %}
     {% include "inventory/_entity_ops.html" %}
   </div>

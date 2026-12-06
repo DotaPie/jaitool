@@ -38,7 +38,7 @@
 <div class="modal-overlay" x-show="error" x-cloak @click.self="error = ''" @keydown.escape.window="error = ''">
   <div class="modal-card">
     <h2>{% trans "Camera unavailable" %}</h2>
-    <p class="muted" x-text="error"></p>
+    <p class="modal-sub" x-text="error"></p>
     <div class="modal-actions">
       <button type="button" class="btn" @click="error = ''">{% trans "Close" %}</button>
     </div>

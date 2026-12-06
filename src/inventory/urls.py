@@ -42,6 +42,7 @@ urlpatterns = [
     path("locations/<int:pk>/", views.location_preview, name="location_preview"),
     path("locations/<int:pk>/edit/", views.location_edit, name="location_edit"),
     path("locations/<int:pk>/delete/", views.location_delete, name="location_delete"),
+    path("locations/<int:pk>/stock/", views.location_stock, name="location_stock"),
     path("locations/<int:pk>/map/", views.location_map, name="location_map"),
 
     # Customers

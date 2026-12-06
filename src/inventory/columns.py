@@ -39,8 +39,7 @@ def _thumb():
 def _assigned(due=False):
     cols = [col("assigned_on", _("Assigned on"), sort="assigned_at", css="col-date")]
     if due:
-        # Off by default: a new default column would need every saved column choice topped up.
-        cols.append(col("due_date", _("Due date"), sort="due_date", default=False, css="col-date"))
+        cols.append(col("due_date", _("Due date"), sort="due_date", css="col-date"))
     return cols + [col("assigned_by", _("Assigned by"), sort="assigned_by_email")]
 
 
@@ -84,8 +83,8 @@ def location():
         _id(), _thumb(), col("name", _("Name"), sort="name"),
         col("warehouse", _("Warehouse"), sort="warehouse"),
         col("address", _("Address"), sort="address", blank=True),
-        col("latitude", _("Latitude"), sort="latitude", default=False, css="col-num"),
-        col("longitude", _("Longitude"), sort="longitude", default=False, css="col-num"),
+        col("latitude", _("Latitude"), sort="latitude", css="col-num"),
+        col("longitude", _("Longitude"), sort="longitude", css="col-num"),
         *_created(),
     ]
 
@@ -102,15 +101,18 @@ def item(lot=False):
         col("blueprint", _("Blueprint"), sort="blueprint__name"),
         col("category", _("Category"), sort="blueprint__category__name"),
         col("manufacturer", _("Manufacturer"), sort="blueprint__manufacturer__name"),
-        col("assembly", _("In assembly"), sort="assembly__name"),
-        col("customer", _("Customer"), sort="sort_customer"),
+    ]
+    if not lot:
+        cols += [col("assembly", _("In assembly"), sort="assembly__name"),
+                 col("customer", _("Customer"), sort="sort_customer")]
+    cols += [
         col("assigned", _("Assigned to"), sort="sort_assigned"),
         *_assigned(due=not lot),
     ]
     return cols + _created()
 
 
-def location_map():
+def location_stock():
     return [
         _id(), _thumb(), col("name", _("Name"), sort="name"),
         col("quantity", _("Quantity"), sort="quantity", css="col-num"),
@@ -172,6 +174,7 @@ def order_list(currency=""):
         col("supplier", _("Supplier"), sort="supplier"),
         col("code", _("Supplier code"), sort="code"),
         col("stock", _("In stock"), sort="stock", css="col-num"),
+        col("on_order", _("On order"), sort="on_order", css="col-num"),
         col("to_order", _("To order"), sort="to_order", css="col-num"),
         col("unit_price", _money(_("Unit price"), currency), sort="unit_price", css="col-num"),
         col("total", _money(_("Total price"), currency), sort="total", css="col-num"),

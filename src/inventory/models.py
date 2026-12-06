@@ -92,7 +92,7 @@ class _BlueprintDefaultsMixin:
 # ---------------------------------------------------------------------------
 
 class Category(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixin):
-    name = models.CharField(_("name"), max_length=120)
+    name = models.CharField(_("name"), max_length=200)
 
     class Meta:
         verbose_name = _("category")
@@ -158,11 +158,7 @@ class Location(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixin):
         _("latitude"), max_digits=9, decimal_places=6, null=True, blank=True)
     longitude = models.DecimalField(
         _("longitude"), max_digits=9, decimal_places=6, null=True, blank=True)
-    warehouse = models.BooleanField(
-        _("warehouse location"),
-        default=True,
-        help_text=_("Stock stored here can be picked for BOMs and assemblies."),
-    )
+    warehouse = models.BooleanField(_("warehouse location"), default=True)
 
     class Meta:
         ordering = ["name"]
@@ -233,11 +229,6 @@ class ItemBlueprint(_BlueprintDefaultsMixin, ImageDerivativesMixin, BaseModel):
         max_length=12,
         choices=Tracking.choices,
         default=Tracking.INDIVIDUAL,
-        help_text=_(
-            "By quantity: each item carries a count in the unit (e.g. 200 screws on one "
-            "shelf label). Individual units: each item is one physical unit with its own "
-            "id/QR and no quantity."
-        ),
     )
 
     class Unit(models.TextChoices):
@@ -257,7 +248,6 @@ class ItemBlueprint(_BlueprintDefaultsMixin, ImageDerivativesMixin, BaseModel):
         max_length=12,
         choices=Unit.choices,
         default=Unit.PIECES,
-        help_text=_("Unit of measure."),
     )
 
     # Empty is the low stock alarm switched off; there is no separate flag to disagree with it.
@@ -265,14 +255,7 @@ class ItemBlueprint(_BlueprintDefaultsMixin, ImageDerivativesMixin, BaseModel):
                                     blank=True)
 
     # The one custom-field schema format, shared with FieldSchema.fields and parsed by core.custom_fields.
-    custom_fields = models.JSONField(
-        default=list,
-        blank=True,
-        help_text=_(
-            'Field definitions: [{"key","label","type","options","unique","in_table"}]. '
-            "type is text, checkbox, radio, or dropdown."
-        ),
-    )
+    custom_fields = models.JSONField(default=list, blank=True)
 
     class Meta:
         ordering = ["name"]
@@ -296,9 +279,23 @@ class ItemBlueprint(_BlueprintDefaultsMixin, ImageDerivativesMixin, BaseModel):
     def is_individual(self):
         return self.tracking == self.Tracking.INDIVIDUAL
 
+    # Individual items, and lots in a unit such as pcs, are counted in whole numbers only.
+    def fractional(self, amount):
+        return ((self.is_individual or self.unit not in DECIMAL_UNITS)
+                and amount != amount.to_integral_value())
+
+    # Amounts already stored in this unit would change meaning: lots, list amounts, prices, invoice lines.
+    def unit_in_use(self):
+        return (self.units().exists() or self.used_in_materials.exists()
+                or self.supplier_options.exists() or self.invoice_lines.exists())
+
     @property
     def kind_icon(self):
         return "icons/lucide/item.html" if self.is_individual else "icons/lucide/lot.html"
+
+    @property
+    def kind_label(self):
+        return _("Individual item") if self.is_individual else _("Lot item")
 
     # .all(), not .first(), which would bypass the prefetch cache.
     @property
@@ -315,12 +312,7 @@ class BlueprintSupplier(BaseModel):
         Partner, on_delete=models.CASCADE, related_name="blueprint_options"
     )
     supplier_code = models.CharField(_("supplier code"), max_length=100, blank=True, default="")
-    lead_time_days = models.PositiveIntegerField(
-        _("lead time (days)"),
-        default=0,
-        blank=True,
-        help_text=_("Order-to-hand time for this supplier. Empty counts as 0."),
-    )
+    lead_time_days = models.PositiveIntegerField(_("lead time (days)"), default=0, blank=True)
     position = models.PositiveIntegerField(pgettext_lazy("sequence", "order"), default=0)
 
     class Meta:
@@ -345,8 +337,7 @@ class PriceTier(BaseModel):
         related_name="price_tiers",
     )
     min_qty = models.DecimalField(max_digits=12, decimal_places=3, default=Decimal("1"))
-    unit_price = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True,
-                                     help_text=_("EUR per unit"))
+    unit_price = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True)
 
     class Meta:
         ordering = ["blueprint_supplier", "min_qty"]
@@ -375,7 +366,6 @@ class Item(GeneratedNameMixin, CustomFieldsMixin, BaseModel, ImageMixin):
         null=True,
         blank=True,
         default=None,
-        help_text=_("Amount in the blueprint's unit. Empty for individually-tracked items."),
     )
 
     reserved = models.BooleanField(_("reserved"), default=False)
@@ -617,14 +607,7 @@ class Assembly(GeneratedNameMixin, CustomFieldsMixin, BaseModel, ImageMixin):
 
 class AssemblyBlueprint(_BlueprintDefaultsMixin, BaseModel, ImageMixin):
     name = models.CharField(_("name"), max_length=200)
-    custom_fields = models.JSONField(
-        default=list,
-        blank=True,
-        help_text=_(
-            'Field definitions: [{"key","label","type","options","unique","in_table"}]. '
-            "type is text, checkbox, radio, or dropdown."
-        ),
-    )
+    custom_fields = models.JSONField(default=list, blank=True)
 
     # min_stock's rule (empty is off), against Available to build.
     min_buildable = models.PositiveIntegerField(_("min. available to build"), null=True, blank=True)

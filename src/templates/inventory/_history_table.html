@@ -17,9 +17,9 @@
     <tr>
       {% if 'when' in shown %}<td class="muted col-ts">{{ r.created_at|stamp }}</td>{% endif %}
       {% if 'subject' in shown %}
-      <td class="muted col-subject">{% with icon="icons/lucide/"|add:r.icon|add:".html" %}{% if r.entity_url %}<a class="ref-link" href="{{ r.entity_url }}"><span class="history-ico">{% include icon %}</span>{{ r.entity_label }}</a>{% else %}<span class="history-ico">{% include icon %}</span>{{ r.entity_label }}{% endif %}{% endwith %}</td>
+      <td class="muted col-subject">{% with icon="icons/lucide/"|add:r.icon|add:".html" %}{% if r.entity_url %}<a class="ref-link" href="{{ r.entity_url }}"><span class="history-ico" role="img" aria-label="{{ r.icon_tip }}">{% include icon %}</span>{{ r.entity_label }}</a>{% else %}<span class="history-ico" role="img" aria-label="{{ r.icon_tip }}">{% include icon %}</span>{{ r.entity_label }}{% endif %}{% endwith %}</td>
       {% endif %}
-      {% if 'action' in shown %}<td class="col-action"><span class="history-ico" aria-hidden="true">{% with vicon="icons/lucide/"|add:r.verb_icon|add:".html" %}{% include vicon %}{% endwith %}</span>{{ r.get_verb_display|capfirst }}</td>{% endif %}
+      {% if 'action' in shown %}<td class="col-action"><span class="history-ico" role="img" aria-label="{{ r.get_verb_display|capfirst }}">{% with vicon="icons/lucide/"|add:r.verb_icon|add:".html" %}{% include vicon %}{% endwith %}</span>{{ r.get_verb_display|capfirst }}</td>{% endif %}
       {% if 'description' in shown %}<td>{{ r.description }}</td>{% endif %}
       {% if 'actor' in shown %}<td class="muted">{% user_link r.actor_email %}</td>{% endif %}
       <td class="col-fill"></td>

@@ -2,7 +2,8 @@
 {% trans "Change this field on every selected row" as pick_hint %}
 <div class="modal-overlay" data-dismiss>
   <div class="modal-card modal-form">
-    <h2>{{ heading }}</h2>
+    <h2>{% trans "Edit multiple" %}</h2>
+    <p class="modal-sub">{{ sub }}</p>
     <form method="post" action="{{ action }}" enctype="multipart/form-data" novalidate
           x-data="bulkEdit()">
       {% csrf_token %}
@@ -16,12 +17,14 @@
                    @change="pick.name = $event.target.checked"
                    aria-label="{{ pick_hint }}">
             <span>{% trans "Name" %}</span>
-            <span class="label-ico">{% include "icons/lucide/unique.html" %}</span>
+            <span class="label-ico" role="img" aria-label="{% trans 'Unique' %}">{% include "icons/lucide/unique.html" %}</span>
           </label>
           <div class="field">
             <input type="text" name="name" maxlength="200" :disabled="!pick.name">
           </div>
           {% endif %}
+
+          {% include "inventory/_image_field.html" with image=common_image bulk=True %}
 
           {% for name, label in bool_fields %}
           <div class="contents">
@@ -53,7 +56,7 @@
           </div>
           {% endif %}
 
-          {% if not member_lock %}
+          {% if not member_lock and not lot %}
           <label class="bulk-pick">
             <input type="checkbox" name="apply_customer"
                    @change="pick.customer = $event.target.checked"
@@ -102,7 +105,7 @@
                       :class="{ 'is-unset': !locationId }"
                       @change="locationId = $event.target.value">
                 <option value="" disabled selected>{% trans "- Choose a location -" %}</option>
-                {% for loc in locations %}<option value="{{ loc.id }}" data-icons="{{ loc.select_icons }}">{{ loc.name }}</option>{% endfor %}
+                {% for loc in locations %}<option value="{{ loc.id }}" data-icons="{{ loc.select_icons }}"{% if not loc.warehouse %} data-site="1"{% endif %}>{{ loc.name }}</option>{% endfor %}
               </select>
             </div>
             {% if not lot %}
@@ -116,6 +119,12 @@
             </div>
             {% endif %}
           </div>
+          {% if not lot %}
+          <div class="contents" x-show="pick.placement && dueShown" x-cloak>
+            <label for="bulk-due">{% trans "Due date" %}</label>
+            <div class="field"><input type="text" id="bulk-due" name="due_date" data-date :disabled="!pick.placement"></div>
+          </div>
+          {% endif %}
           {% endif %}
 
           <label class="bulk-pick">
@@ -142,7 +151,7 @@
       <div class="modal-actions">
         <button type="button" class="btn" data-dismiss>{% trans "Cancel" %}</button>
         <button type="submit" class="btn primary" :class="{ 'is-off': !anyPicked }"
-                :aria-disabled="!anyPicked"
+                :aria-disabled="!anyPicked" data-why="{% trans 'Tick a field first' %}"
                 @click="refuseEmpty($event)">{% trans "Apply" %}</button>
       </div>
     </form>

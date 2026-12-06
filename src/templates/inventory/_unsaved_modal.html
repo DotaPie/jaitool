@@ -1,11 +1,12 @@
 {% load i18n %}
 <div class="modal-overlay" id="unsaved-modal" style="display: none" data-dismiss>
-  <div class="modal-card">
+  <div class="modal-card modal-fit">
     <h2>{% trans "Unsaved changes" %}</h2>
+    <p class="modal-sub">{% trans "Do you want to save your changes before you leave?" %}</p>
     <div class="modal-actions">
       <button type="button" class="btn" data-dismiss>{% trans "Cancel" %}</button>
-      <button type="button" class="btn danger" data-unsaved="discard">{% include "icons/lucide/undo.html" %}{% trans "Discard changes" %}</button>
-      <button type="button" class="btn primary" data-unsaved="save">{% include "icons/lucide/save.html" %}{% trans "Save changes" %}</button>
+      <button type="button" class="btn" data-unsaved="discard">{% include "icons/lucide/undo.html" %}{% trans "Discard changes" %}</button>
+      <button type="button" class="btn primary" data-unsaved="save">{% include "icons/lucide/save.html" %}{% trans "Save" %}</button>
     </div>
   </div>
 </div>

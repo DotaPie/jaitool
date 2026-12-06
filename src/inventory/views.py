@@ -94,6 +94,7 @@ from .forms import (
     AssemblyBlueprintForm,
     AssignedBlueprintForm,
     AssignedItemForm,
+    BulkThumbnailForm,
     CategoryForm,
     ChecklistEntryForm,
     CustomerForm,
@@ -145,18 +146,14 @@ from .models import (
 
 # A group is named after the column it colours, and its key is that column's pill class (state-<key>).
 def _item_state_options(lot):
-    member = _("In assembly")
     if lot:
         amount = _("Quantity")
         empty = Q(quantity=0) | Q(quantity__isnull=True)
-
-        # No q: item_list gates the on-hand row and its commitment rows on these two itself.
         return [
             {"key": "not_empty", "label": _("Not empty"), "group": amount, "q": ~empty},
             {"key": "empty", "label": _("Empty"), "group": amount, "q": empty},
-            {"key": "member", "label": _("Yes"), "group": member, "plain": True, "off": True},
-            {"key": "not_member", "label": _("No"), "group": member, "plain": True},
         ]
+    member = _("In assembly")
     at = _item_place_q()
     flags = []
     for key, label, not_label in (("faulty", _("Faulty"), _("Not faulty")),
@@ -325,7 +322,7 @@ def _table_columns():
         "order_list": columns.order_list(),
         "maintenance": columns.maintenance(),
         "entity_maintenance": columns.maintenance(target=False),
-        "location_map": columns.location_map(),
+        "location_stock": columns.location_stock(),
         "trash": columns.trash(),
         "user": columns.user(),
         "history": columns.history(),
@@ -946,9 +943,9 @@ def _text_search_q(q, fields):
     return cond
 
 
-# Forward FKs only: a reverse or M2M path multiplies rows, so it goes in the Exists below.
+# Forward FKs only: a reverse or M2M path multiplies rows.
 def _item_search_q(q):
-    cond = _text_search_q(q, [
+    return _text_search_q(q, [
         "name", "blueprint__name", "blueprint__category__name", "blueprint__manufacturer__name",
         "customer__name", "assigned_location__name", "assigned_user__first_name", "assigned_user__last_name",
         "assigned_user__email", "note", "blueprint__note", "search_text",
@@ -956,12 +953,6 @@ def _item_search_q(q):
         "assembly__assigned_user__first_name", "assembly__assigned_user__last_name",
         "assembly__assigned_user__email",
     ])
-
-    # Not _text_search_q: its id match would hit the PLACEMENT's pk inside this subquery.
-    inner = Q()
-    for field in ("assembly__name", "assembly__assigned_location__name", "assembly__customer__name"):
-        inner |= Q(**{field + "__icontains": q})
-    return cond | Exists(ItemPlacement.objects.filter(item=OuterRef("pk")).filter(inner))
 
 
 def _assembly_search_q(q):
@@ -1552,7 +1543,8 @@ def entity_model(etype):
 # Strip order, which _row_actions.html and _assembly_table.html draw their buttons in too.
 _EXTRA_TABS = {
     "location": [
-        ("map", gettext_lazy("Stock & Map"), "icons/lucide/stock_map.html", "inventory:location_map"),
+        ("stock", gettext_lazy("Stock"), "icons/lucide/stock.html", "inventory:location_stock"),
+        ("map", gettext_lazy("Map"), "icons/lucide/map.html", "inventory:location_map"),
     ],
     "itemblueprint": [
         ("suppliers", gettext_lazy("Suppliers & Pricing"), "icons/lucide/partner.html",
@@ -1638,7 +1630,8 @@ def _list_tabs(request, section, active):
     tabs = []
     for key, label, icon, route, area in _LIST_TABS[section]:
         tabs.append({"key": key, "label": label, "icon": icon, "url": reverse(route),
-                     "active": key == active, "count": None, "off": not request.user.can_view(area),
+                     "active": key == active, "count": None,
+                     "off": "" if request.user.can_view(area) else perms.needs(perms.Level.VIEW, area),
                      "rule": False})
     return {"tabs": tabs}
 
@@ -1654,28 +1647,24 @@ def _entity_head(obj):
     model = obj._meta.model_name
     if model == "item":
         lot = not obj.is_individual
-        return {"title": obj.name, "subtitle": _id_note(obj),
-                "list_url": _item_list_route(lot), "nav": _ITEMS_NAV,
-                **_section("lot" if lot else "individual")}
+        return {"title": obj.name, "subtitle": _id_note(obj), "kind": _("lot item") if lot else _("individual item"),
+                "nav": _ITEMS_NAV, **_section("items")}
     if model == "itemblueprint":
-        lot = not obj.is_individual
-        return {"title": obj.name, "subtitle": f"#{obj.id}",
-                "list_url": _blueprint_list_route(lot), "nav": _ITEMS_NAV,
-                **_section("lot_blueprints" if lot else "individual_blueprints")}
+        return {"title": obj.name, "subtitle": f"#{obj.id}", "kind": _("blueprint"),
+                "nav": _ITEMS_NAV, **_section("items")}
     if model == "assembly":
         return {"title": obj.name, "subtitle": _id_note(obj),
-                "list_url": "inventory:assembly_list", "nav": None, **_section("assembly")}
+                "nav": None, **_section("assembly")}
     if model == "assemblyblueprint":
-        return {"title": obj.name, "subtitle": f"#{obj.id}",
-                "list_url": "inventory:assembly_blueprint_list", "nav": None,
-                **_section("assemblyblueprint")}
+        return {"title": obj.name, "subtitle": f"#{obj.id}", "kind": _("blueprint"),
+                "nav": None, **_section("assembly")}
     if model in ("invoice", "maintenance"):
         return {"title": obj.display_name, "subtitle": _id_note(obj),
-                "list_url": f"inventory:{model}_list", "nav": None, **_section(model)}
+                "nav": None, **_section(model)}
     if model == "user":
         return {"title": obj.email, "subtitle": f"#{obj.id}",
-                "list_url": "inventory:user_list", "nav": None, **_section("user")}
-    return {"title": obj.name, "subtitle": f"#{obj.id}", "list_url": f"inventory:{model}_list",
+                "nav": None, **_section("user")}
+    return {"title": obj.name, "subtitle": f"#{obj.id}",
             "nav": None, **_section(model)}
 
 
@@ -1693,14 +1682,20 @@ def _entity_tabs(obj, active):
     if model == "item" and not obj.is_individual:
         extras = [t for t in extras if t[0] != "maintenance"]
     if model == "location" and not SystemSettings.load().location_maps_enabled:
-        extras = [(key, _("Stock"), icon, route) for key, _label, icon, route in extras]
+        extras = [t for t in extras if t[0] != "map"]
     counts = _tab_counts(obj)
     user, area = get_current_user(), perms.area_for(obj)
     edit_off = area is not None and user is not None and not user.can_edit(area)
     maintenance_off = user is not None and not user.can_view("maintenance")
     out = []
     for i, (key, label, icon, route) in enumerate(shared + extras):
-        off = edit_off and key == "edit" or maintenance_off and key == "maintenance"
+        off = ""
+        if key == "edit" and edit_off:
+            off = perms.needs(perms.Level.EDIT, area)
+        elif key == "maintenance" and maintenance_off:
+            off = perms.needs(perms.Level.VIEW, "maintenance")
+        elif key == "map" and not _mappable(obj):
+            off = _("No address or coordinates")
         out.append({
             "key": key, "label": label, "icon": icon,
             "url": reverse(route, args=[obj.pk]), "active": key == active,
@@ -1743,7 +1738,7 @@ def _tab_counts(obj):
 def _entity_page(obj, active, request=None):
     ctx = {"tabs": _entity_tabs(obj, active), "head": _entity_head(obj)}
     if active == "overview" and request is not None:
-        ctx["ops"] = {"copy_back": request.get_full_path(), **_form_ops(request, obj)}
+        ctx["ops"] = _form_ops(request, obj)
     return ctx
 
 
@@ -1757,8 +1752,10 @@ def _form_ops(request, obj):
         ops = {"copy_create_url": reverse(
                    "inventory:lot_item_create" if lot else "inventory:individual_item_create"),
                "copy_id": obj.pk}
-        if obj.assembly_id or obj.placements.all():
-            ops["del_off"] = True
+        if obj.assembly_id:
+            ops["del_off"] = _("Part of an assembly")
+        elif obj.placements.all():
+            ops["del_off"] = _("Some of it is in an assembly")
         else:
             ops["delete_url"] = reverse("inventory:item_delete", args=[obj.pk])
             ops["del_name"] = obj.display_name
@@ -1767,15 +1764,16 @@ def _form_ops(request, obj):
         name = _ROUTE_PREFIX[model]
         ops = {"copy_create_url": reverse(f"inventory:{name}_create"), "copy_id": obj.pk}
         if _blueprint_in_use(obj):
-            ops["del_off"] = True
+            ops["del_off"] = _("In use")
         else:
             ops["delete_url"] = reverse(f"inventory:{name}_delete", args=[obj.pk])
             ops["del_name"] = obj.name
         return ops
     if model == "user":
         ops = {"copy_create_url": reverse("inventory:user_create"), "copy_id": obj.pk}
-        if _user_block(request.user, obj, "delete"):
-            ops["del_off"] = True
+        block = _user_block(request.user, obj, "delete")
+        if block:
+            ops["del_off"] = block
         else:
             ops["del_modal_url"] = reverse("inventory:user_delete", args=[obj.pk])
         return ops
@@ -1788,9 +1786,10 @@ def _form_ops(request, obj):
                 "delete_url": reverse("inventory:maintenance_delete", args=[obj.pk]),
                 "del_name": obj.display_name}
     ops ={"copy_create_url": reverse(f"inventory:{model}_create"), "copy_id": obj.pk}
-    if (model == "location" and SystemSettings.load().default_item_location_id == obj.pk
-            or _reference_in_use(obj)):
-        ops["del_off"] = True
+    if model == "location" and SystemSettings.load().default_item_location_id == obj.pk:
+        ops["del_off"] = _("Default location")
+    elif _reference_in_use(obj):
+        ops["del_off"] = _("In use")
     else:
         ops["delete_url"] = reverse(f"inventory:{model}_delete", args=[obj.pk])
         ops["del_name"] = obj.name
@@ -1807,10 +1806,6 @@ def _same_origin(request, key):
 
 def _next_url(request):
     return _same_origin(request, "next")
-
-
-def _back_url(request):
-    return _same_origin(request, "back")
 
 
 def _preview_url(etype, eid):
@@ -1926,7 +1921,7 @@ def _history_search_q(q):
         | Q(message__icontains=q)
         | Q(entity_label__icontains=q)
         | Q(target_label__icontains=q)
-        | Q(verb__icontains=q)
+        | Q(sort_action__icontains=q)
         | Q(actor__first_name__icontains=q)
         | Q(actor__last_name__icontains=q)
         | Q(actor_email__icontains=q)
@@ -2011,7 +2006,7 @@ def _history_context(request, etype, pk, url, loading=False):
         # The settings row's stored label is a fixed English word, not a name, so its kind is shown instead.
         if r.entity_type == "systemsettings":
             r.entity_label = kind["one"]
-        r.icon = kind["icon"]
+        r.icon, r.icon_tip = kind["icon"], kind["one"]
         r.verb_icon = _VERB_ICON.get(r.verb, "list")
         r.entity_url = _live_url(r.entity_type, r.entity_id, live)
         r.target_url = _live_url(r.target_type, r.target_id, live)
@@ -2235,10 +2230,11 @@ def blueprint_custom_fields(request, model, pk):
             else:
                 obj.custom_fields = fields
                 obj.save()
+                # Deleted rows too, or a restore brings the old values back.
                 if removed:
                     custom_fields.purge_values(custom_fields.objects_with_values(
-                        Owner.objects.filter(blueprint=obj), removed), removed)
-                _clear_non_dates(Owner.objects.filter(blueprint=obj), old, fields)
+                        Owner.all_objects.filter(blueprint=obj), removed), removed)
+                _clear_non_dates(Owner.all_objects.filter(blueprint=obj), old, fields)
                 _report_builder_edit(
                     request, obj, [gettext_noop("Custom fields")] if changed else [], _("Custom fields saved"))
                 return _hx_redirect(request, _next_url(request) or request.path)
@@ -2387,7 +2383,7 @@ def entity_gallery_delete(request, model, pk):
     rows = list(GalleryImage.objects.filter(
         entity_type=obj._meta.model_name, entity_id=obj.pk, pk__in=ids))
     for row in rows:
-        row.delete()
+        cleanup.remove_upload(row)
     if rows:
         log_activity(obj, Verb.EDITED, "gallery_removed",
                      name=rows[0].original_name, count=len(rows))
@@ -2551,7 +2547,7 @@ def entity_files_delete(request, model, pk):
     rows = list(Attachment.objects.filter(
         entity_type=obj._meta.model_name, entity_id=obj.pk, pk__in=ids))
     for row in rows:
-        row.delete()
+        cleanup.remove_upload(row)
     if rows:
         log_activity(obj, Verb.EDITED, "files_removed",
                      name=rows[0].original_name, count=len(rows))
@@ -2643,8 +2639,8 @@ def _rec_text(label, text, **extra):
     return {"label": label, "text": "" if text in (None, "") else str(text), **extra}
 
 
-# A link only where the viewer could open it; otherwise the same name as plain text.
-def _rec_link(label, obj, icon=""):
+# A link only where the viewer could open it; otherwise the same name as plain text. tip names the icon.
+def _rec_link(label, obj, icon="", tip=""):
     if obj is None:
         return _rec_text(label, "")
     model = obj._meta.model_name
@@ -2655,7 +2651,7 @@ def _rec_link(label, obj, icon=""):
     else:
         seen = user is not None and (area is None or user.can_view(area))
     url = reverse(_PREVIEW_ROUTE[model], args=[obj.pk]) if seen and model in _PREVIEW_ROUTE else ""
-    return _rec_text(label, name, url=url, icon=icon)
+    return _rec_text(label, name, url=url, icon=icon, tip=tip)
 
 
 def _rec_note(obj):
@@ -2665,9 +2661,9 @@ def _rec_note(obj):
 def _rec_assigned(location=None, user=None):
     label = _("Assigned to")
     if location is not None:
-        return {**_rec_link(label, location, "icons/lucide/location.html"), "assigned": True}
+        return {**_rec_link(label, location, "icons/lucide/location.html", _("Location")), "assigned": True}
     if user is not None:
-        return {**_rec_link(label, user, "icons/lucide/user.html"), "assigned": True}
+        return {**_rec_link(label, user, "icons/lucide/user.html", _("User")), "assigned": True}
     return {**_rec_text(label, ""), "assigned": True}
 
 
@@ -2734,9 +2730,9 @@ def _rec_item(it):
                   for on, key, lbl in ((it.faulty, "faulty", _("Faulty")), (it.reserved, "reserved", _("Reserved")),
                                        (it.retired, "retired", _("Retired"))) if on]
         rows.append(_rec_text(_("State"), "", states=states))
+        rows.append({**_rec_link(_("Customer"), held.customer if held else it.customer), "via": via})
     else:
         rows.append(_rec_text(_("Quantity"), "%s %s" % (qty(it.quantity or Decimal("0")), it.blueprint.unit)))
-    rows.append({**_rec_link(_("Customer"), held.customer if held else it.customer), "via": via})
     owner = held or it
     rows.append({**_rec_assigned(owner.assigned_location, owner.assigned_user), "via": via})
     rows += _rec_due(owner, via=via)
@@ -2745,19 +2741,22 @@ def _rec_item(it):
 
 def _rec_maintenance(m):
     target = m.serviced_assembly or m.serviced_item
+    icon, tip = (("icons/lucide/assembly.html", _("Assembly")) if m.serviced_assembly_id
+                 else ("icons/lucide/item.html", _("Individual item")))
     rows = [_rec_text(_("Name"), m.display_name),
-            _rec_link(_("Serviced"), target,
-                      "icons/lucide/assembly.html" if m.serviced_assembly_id else "icons/lucide/item.html"),
+            _rec_link(_("Serviced"), target, icon, tip),
             _rec_text(_("Status"), m.get_status_display(), pill=m.status)]
     if m.status == Maintenance.Status.DONE:
         rows.append(_rec_text(_("Completed on"), day(m.completed_on) if m.completed_on else ""))
     if m.maintainer == Maintenance.Maintainer.PARTNER:
-        rows.append(_rec_link(_("Maintainer"), m.maintainer_partner, "icons/lucide/partner.html"))
+        rows.append(_rec_link(_("Maintainer"), m.maintainer_partner, "icons/lucide/partner.html", _("Partner")))
     elif m.maintainer == Maintenance.Maintainer.OTHER:
         rows.append(_rec_text(_("Maintainer"), m.maintainer_other))
     else:
-        rows.append(_rec_text(_("Maintainer"), ", ".join(u.email for u in m.maintainer_users.all()),
-                              icon="icons/lucide/user.html"))
+        # Text for the phone's record page, links for the Overview tab.
+        users = list(m.maintainer_users.all())
+        rows.append({**_rec_text(_("Maintainer"), ", ".join(u.email for u in users), icon="icons/lucide/user.html",
+                                 tip=_("User")), "links": [_rec_link("", u) for u in users]})
     return rows + [_rec_note(m), *_rec_custom(m, FieldSchema.fields_for(Maintenance))]
 
 
@@ -2978,8 +2977,9 @@ def _fill_from_blueprint(assembly, node):
 # ---------------------------------------------------------------------------
 
 def _copy_contents_into(src, dest):
-    for it in src.items.all():
-        clone = Item(blueprint=it.blueprint, field_values=dict(it.field_values or {}),
+    for it in src.items.select_related("blueprint"):
+        clone = Item(blueprint=it.blueprint,
+                     field_values=custom_fields.without_unique(it.blueprint.custom_fields, it.field_values),
                      reserved=it.reserved, faulty=it.faulty, retired=it.retired, assembly=dest,
                      origin_location=it.origin_location)
         if it.image:
@@ -3008,7 +3008,7 @@ def _release_assembly_children(a):
 
 # Security: the contents are items, so deleting them takes that area's Delete as well.
 def _tree_delete_off(user):
-    return {"tree_off": not user.can_delete("items")}
+    return {"tree_off": perms.why_not(user, [("items",)], perms.Level.DELETE)}
 
 
 def _delete_assembly(a, with_contents, batch=None):
@@ -3052,8 +3052,7 @@ def _bring_back_contents(a):
         if block:
             refused.append(block)
             continue
-        it.restore()
-        log_activity(it, Verb.RESTORED, "restored")
+        _restore_logged(it)
     for p in node["piles"]:
         err = _commit_to_assembly(p.item, a, p.quantity)
         if err:
@@ -3069,7 +3068,7 @@ def assembly_copy(request, pk):
     return render(request, "inventory/_assembly_copy_modal.html",
                   {"assembly": a, "tree": node, "n_items": _content_count(node),
                    "shortfalls": shortfalls, "short_ids": short_ids,
-                   "back_to": _back_url(request)})
+                   "items_off": perms.why_not(request.user, [("items",)], perms.Level.EDIT)})
 
 
 @login_required
@@ -3090,16 +3089,15 @@ def assembly_delete(request, pk):
 # Copy helpers
 # ---------------------------------------------------------------------------
 
-def _copy_name(model, base, unique=False):
+def _copy_name(model, base):
     if not base:
         return base
     word = _("copy")
     candidate = f"{base} ({word})"
-    if unique:
-        n = 2
-        while name_owner(model, candidate):
-            candidate = f"{base} ({word} {n})"
-            n += 1
+    n = 2
+    while name_owner(model, candidate):
+        candidate = f"{base} ({word} {n})"
+        n += 1
     return candidate
 
 
@@ -3116,10 +3114,18 @@ def _duplicate_initial(request, model, fields):
     if request.method == "POST":
         return _copy_image_initial(src)
     name = getattr(src, model.NAME_FIELD)
-    initial = {model.NAME_FIELD: _copy_name(model, name, unique=True) if name else "",
+    initial = {model.NAME_FIELD: _copy_name(model, name) if name else "",
                **_copy_image_initial(src)}
     for f in fields:
         initial[f] = getattr(src, f)
+
+    # Unique ones too: the form refuses the save until the value is changed.
+    values = src.field_values or {}
+    for f in FieldSchema.fields_for(model):
+        key = f.get("key")
+        if key and key in values:
+            initial["cf_" + key] = (custom_fields.as_date(values[key]) if f.get("type") == "date"
+                                    else values[key])
     return initial
 
 
@@ -3243,17 +3249,17 @@ def field_schema_edit(request, entity):
             else:
                 schema.fields = parsed
                 schema.save()
+                # Deleted rows too, or a restore brings the old values back. Accounts have no trash.
+                rows = getattr(model, "all_objects", model.objects).all()
                 if removed:
-                    custom_fields.purge_values(
-                        custom_fields.objects_with_values(model.objects.all(), removed), removed)
-                _clear_non_dates(model.objects.all(), old, parsed)
+                    custom_fields.purge_values(custom_fields.objects_with_values(rows, removed), removed)
+                _clear_non_dates(rows, old, parsed)
                 ok(request, _("Custom fields saved"))
                 return _hx_redirect(request, list_route)
 
     return render(request, "inventory/field_schema_form.html", {
         **_section(entity),
         "title": _("Edit custom fields"),
-        "list_url": list_route,
         "custom_fields_data": fields,
         "affected_count": affected_count,
         "fields_ask": ask(affected_count) % {"n": affected_count},
@@ -4384,7 +4390,7 @@ def category_create(request):
         request,
         "inventory/entity_form.html",
         {"form": form, "instance": None, "title": _("New category"),
-         "cancel_url": "inventory:category_list", "back_to": _back_url(request), **_section("category")},
+         **_section("category")},
     )
 
 
@@ -4401,7 +4407,7 @@ def category_edit(request, pk):
     return render(
         request,
         "inventory/entity_form.html",
-        {"form": form, "instance": obj, "title": _("Edit category"), "cancel_url": "inventory:category_list",
+        {"form": form, "instance": obj, "title": _("Edit category"),
          **_entity_page(obj, "edit"), "next": _next_url(request)},
     )
 
@@ -4485,7 +4491,7 @@ def partner_create(request):
         request,
         "inventory/entity_form.html",
         {"form": form, "instance": None, "title": _("New partner"),
-         "cancel_url": "inventory:partner_list", "back_to": _back_url(request), **_section("partner")},
+         **_section("partner")},
     )
 
 
@@ -4502,7 +4508,7 @@ def partner_edit(request, pk):
     return render(
         request,
         "inventory/entity_form.html",
-        {"form": form, "instance": obj, "title": _("Edit partner"), "cancel_url": "inventory:partner_list",
+        {"form": form, "instance": obj, "title": _("Edit partner"),
          **_entity_page(obj, "edit"), "next": _next_url(request)},
     )
 
@@ -4559,8 +4565,10 @@ def location_list(request):
         qs = qs.filter(status_cond)
     page = _paginate(request, _sorted(request, qs, cols), "location")
     _attach_cf_cells(page, cols["extra_columns"], lambda _o: schema)
+    for loc in page:
+        loc.map_off = not _mappable(loc)
 
-    # The map button is never refused, so its URL is built in the template, not stamped per row.
+    # The Stock and Map buttons need no permission, so their URLs are built in the template, not stamped per row.
     ctx = {"page_obj": page,
         "q": q,
         "bar": _info_bar(request, _location_bar(counted), Location.objects.count(),
@@ -4576,7 +4584,8 @@ def location_list(request):
 @login_required
 def location_create(request):
     form = LocationForm(request.POST or None, request.FILES or None,
-                        initial=_duplicate_initial(request, Location, ["warehouse", "note"]))
+                        initial=_duplicate_initial(request, Location,
+                                                   ["warehouse", "address", "latitude", "longitude", "note"]))
     if request.method == "POST" and form.is_valid():
         obj = form.save()
         log_activity(obj, Verb.CREATED, "created")
@@ -4588,7 +4597,7 @@ def location_create(request):
         request,
         "inventory/entity_form.html",
         {"form": form, "instance": None, "title": _("New location"),
-         "cancel_url": "inventory:location_list", "back_to": _back_url(request), **_section("location")},
+         **_section("location")},
     )
 
 
@@ -4605,7 +4614,7 @@ def location_edit(request, pk):
     return render(
         request,
         "inventory/entity_form.html",
-        {"form": form, "instance": obj, "title": _("Edit location"), "cancel_url": "inventory:location_list",
+        {"form": form, "instance": obj, "title": _("Edit location"),
          **_entity_page(obj, "edit"), "next": _next_url(request)},
     )
 
@@ -4628,8 +4637,15 @@ def location_delete(request, pk):
 
 
 # ---------------------------------------------------------------------------
-# Stock & Map tab
+# Stock and Map tabs
 # ---------------------------------------------------------------------------
+
+# False greys the Map tab and button: _map_point would have nothing to place.
+def _mappable(loc):
+    if loc.latitude is not None and loc.longitude is not None:
+        return True
+    return bool((loc.address or "").strip()) and geocoding.enabled()
+
 
 # Coordinates win when both are filled. Nothing the geocoder returns is saved.
 def _map_point(loc):
@@ -4651,8 +4667,16 @@ def _map_point(loc):
     return {"latitude": found[0], "longitude": found[1], "address": address, "source": "address"}
 
 
+# Each key is a row's kind, as _stock_rows sets it.
+def _stock_options():
+    kind = _("Type")
+    return [{"key": "individual", "label": _("Individual item"), "icon": "item", "group": kind},
+            {"key": "lot", "label": _("Lot item"), "icon": "lot", "group": kind},
+            {"key": "assembly", "label": _("Assembly"), "icon": "assembly", "group": kind}]
+
+
 # Resolved placement, not the one-hop rule: a member item is listed as well as its assembly.
-def _map_rows(location, q, user):
+def _stock_rows(location, q, user):
     # Security: Locations View alone must not list rows of an area the user cannot open.
     items = Item.objects.all() if user.can_view("items") else Item.objects.none()
     own = (items.filter(assigned_location=location, assembly__isnull=True)
@@ -4676,8 +4700,8 @@ def _map_rows(location, q, user):
     for item in list(own) + list(inside):
         lot = not item.is_individual
         rows.append({
-            "obj": item, "kind": "lot" if lot else "item",
-            "icon": "icons/lucide/lot.html" if lot else "icons/lucide/item.html",
+            "obj": item, "kind": "lot" if lot else "individual",
+            "icon": item.blueprint.kind_icon, "icon_tip": item.blueprint.kind_label,
             "blueprint": item.blueprint,
             "blueprint_url": reverse("inventory:item_blueprint_preview", args=[item.blueprint_id]),
             "assembly": item.assembly if item.assembly_id else None,
@@ -4692,7 +4716,7 @@ def _map_rows(location, q, user):
         })
     for assembly in assemblies:
         rows.append({
-            "obj": assembly, "kind": "assembly", "icon": "icons/lucide/assembly.html",
+            "obj": assembly, "kind": "assembly", "icon": "icons/lucide/assembly.html", "icon_tip": _("Assembly"),
             "blueprint": assembly.blueprint,
             "blueprint_url": reverse("inventory:assembly_blueprint_preview",
                                      args=[assembly.blueprint_id]),
@@ -4711,17 +4735,17 @@ def _map_rows(location, q, user):
 
 
 @login_required
-def location_map(request, pk):
+def location_stock(request, pk):
     loc = get_object_or_404(Location, pk=pk)
-    if request.GET.get("retry"):
-        geocoding.forget(loc.address)
-        return redirect("inventory:location_map", pk=loc.pk)
-    _recall(request, "location_map", search="mapq")
-    q = (request.GET.get("mapq") or "").strip()
-    rows = _map_rows(loc, q, request.user)
+    _recall(request, "location_stock")
+    q = (request.GET.get("q") or "").strip()
+    options = _stock_options()
+    keys = [o["key"] for o in options]
+    checked = set(_checked(request, "states", keys, _defaults(options), "location_stock"))
+    rows = [r for r in _stock_rows(loc, q, request.user) if r["kind"] in checked]
 
     # The param stays "cols": _pager.html hardcodes [name='cols'] in its search box's hx-include.
-    cols = _column_context(request, columns.location_map(), table="location_map")
+    cols = _column_context(request, columns.location_stock(), table="location_stock")
 
     # Every date group, not just the first: the second would filter nothing.
     filters = _row_filters(request, dates=_assigned_dates())
@@ -4736,7 +4760,7 @@ def location_map(request, pk):
             rows = [r for r in rows if getattr(r["obj"], field) is not None
                     and timezone.localtime(getattr(r["obj"], field)).date() <= hi]
 
-    rows_url = reverse("inventory:location_map", args=[loc.pk])
+    rows_url = reverse("inventory:location_stock", args=[loc.pk])
     text = columns.text_key
     rows = _sorted(request, rows, cols, python_keys={
         "id": lambda r: r["obj"].pk,
@@ -4753,22 +4777,31 @@ def location_map(request, pk):
         "created_by": lambda r: text(r["obj"].created_by and r["obj"].created_by.email),
         "updated": lambda r: r["obj"].updated_at,
         "updated_by": lambda r: text(r["obj"].updated_by and r["obj"].updated_by.email),
-    }, base=rows_url, target="#location-map-rows", extra="frag=rows",
-        include="[name=mapq],[name=cols],.sf-status-initial .filter-input")
-    page = _paginate(request, rows, "location_map", param="mappage", size_param="mapsize")
+    }, default="-created", base=rows_url, target="#location-stock-rows",
+        include="[name=q],[name=cols],[name=states],.sf-status-initial .filter-input")
+    page = _paginate(request, rows, "location_stock")
 
-    ctx = {
-        "loc": loc, "page_obj": page, "mapq": q, "rows_url": rows_url,
-        **cols, **_filter_ctx(filters),
-    }
-    if request.GET.get("frag") == "rows":
-        return render(request, "inventory/_location_map_rows.html", ctx)
+    ctx = {"page_obj": page, "q": q, "rows_url": rows_url, "status_options": options,
+           "status_initial": {k: (k in checked) for k in keys}, **cols, **_filter_ctx(filters)}
+    if request.htmx:
+        return render(request, "inventory/_location_stock_rows.html", ctx)
+    ctx.update({"obj": loc, **_entity_page(loc, "stock")})
+    return render(request, "inventory/location_stock.html", ctx)
 
-    ctx.update({"obj": loc, **_entity_page(loc, "map")})
-    point = _map_point(loc) if SystemSettings.load().location_maps_enabled else None
-    if point and point.get("problem"):
+
+@login_required
+def location_map(request, pk):
+    loc = get_object_or_404(Location, pk=pk)
+    if not (SystemSettings.load().location_maps_enabled and _mappable(loc)):
+        raise Http404("nothing to place on a map")
+    if request.GET.get("retry"):
+        geocoding.forget(loc.address)
+        return redirect("inventory:location_map", pk=loc.pk)
+    ctx = {"obj": loc, **_entity_page(loc, "map")}
+    point = _map_point(loc)
+    if point.get("problem"):
         ctx["no_pin"] = point
-    elif point:
+    else:
         ctx.update({
             "point": point,
             "map_config": {
@@ -4836,7 +4869,7 @@ def customer_create(request):
         request,
         "inventory/entity_form.html",
         {"form": form, "instance": None, "title": _("New customer"),
-         "cancel_url": "inventory:customer_list", "back_to": _back_url(request), **_section("customer")},
+         **_section("customer")},
     )
 
 
@@ -4853,7 +4886,7 @@ def customer_edit(request, pk):
     return render(
         request,
         "inventory/entity_form.html",
-        {"form": form, "instance": obj, "title": _("Edit customer"), "cancel_url": "inventory:customer_list",
+        {"form": form, "instance": obj, "title": _("Edit customer"),
          **_entity_page(obj, "edit"), "next": _next_url(request)},
     )
 
@@ -5014,6 +5047,10 @@ def assembly_create(request):
                 return render(request, "inventory/assembly_form.html",
                               _assembly_create_ctx(request, form, src, copy_contents, bp_tree=tree,
                                                    confirm=True, n=n))
+
+        # Security: filling creates items, so it takes Items as well, as the greyed switch says.
+        if fill and not nothing_inside and not request.user.can_edit("items"):
+            return perms.refuse(request, perms.Level.EDIT)
         if fill and not nothing_inside:
             # Quantity stock is shared and never minted, so N builds need N times the stock.
             shortfalls, short_ids = (_copy_shortfalls(tree, times=n) if src is not None
@@ -5026,9 +5063,13 @@ def assembly_create(request):
                                                    bp_tree=None if src is not None else tree, n=n))
         base = form.save(commit=False)
 
-        # No dup_check: a batch of N would clash with itself on any unique field.
+        # Unique values are scoped to the SAME blueprint, as on the edit form.
         cf_values, cf_error = custom_fields.parse_values(
-            base.blueprint.custom_fields or [], request.POST.get("field_values_json"))
+            base.blueprint.custom_fields or [], request.POST.get("field_values_json"),
+            dup_check=lambda key, val: Assembly.objects.filter(
+                blueprint=base.blueprint, **{"field_values__%s__iexact" % key: val}).exists())
+        if not cf_error and n > 1:
+            cf_error = custom_fields.batch_clash(base.blueprint.custom_fields, cf_values)
         if cf_error:
             fail(request, cf_error)
             return render(request, "inventory/assembly_form.html",
@@ -5047,8 +5088,8 @@ def assembly_create(request):
             extra = Assembly(blueprint=base.blueprint, customer=base.customer,
                              manufacturer=base.manufacturer,
                              assigned_location=base.assigned_location,
-                             assigned_user=base.assigned_user, note=base.note, image=base.image,
-                             field_values=dict(cf_values))
+                             assigned_user=base.assigned_user, due_date=base.due_date, note=base.note,
+                             image=base.image, field_values=dict(cf_values))
             extra.save(adopt_blueprint_image=adopt)
             _log_created(extra)
             made.append(extra)
@@ -5094,16 +5135,26 @@ def _blueprint_fields_json():
     }
 
 
+# As posted, so a refused save shows the values the user typed.
+def _posted_field_values(request):
+    try:
+        values = json.loads(request.POST.get("field_values_json") or "{}")
+    except (json.JSONDecodeError, TypeError):
+        return {}
+    return values if isinstance(values, dict) else {}
+
+
 def _assembly_create_ctx(request, form, src, copy_contents, shortfalls=None, short_ids=None,
                          bp_tree=None, confirm=False, n=1):
     ctx = {"form": form, "instance": None, "copy_from": src.pk if src else "",
            "locked_blueprint": src.blueprint if src is not None else None,
-           "back_to": _back_url(request),
            **_section("assembly"),
            "copy_contents": copy_contents, "shortfalls": shortfalls or [],
            "short_ids": short_ids or set(), "bp_tree": bp_tree,
            "confirm_contents": confirm, "batch_n": n,
-           "field_values_data": dict(src.field_values or {}) if src is not None else {},
+           "items_off": perms.why_not(request.user, [("items",)], perms.Level.EDIT),
+           "field_values_data": (_posted_field_values(request) if request.method == "POST"
+                                 else dict(src.field_values or {}) if src is not None else {}),
            "blueprints_json": _blueprint_fields_json()}
     if src is not None and copy_contents:
         ctx.update({"copy_src_name": src.display_name,
@@ -5254,16 +5305,11 @@ def _assembly_state_labels():
 # Missing materials
 # ---------------------------------------------------------------------------
 
-# The browser's side of the same rule is POPUP_SHOWN in app.js.
-_POPUP_SHOWN = 5
-
-
 def _missing_materials(assembly, only=None):
-    cfg = SystemSettings.load()
     rows, _complete = _assembly_checklist(assembly)
     return [{"blueprint": r["blueprint"], "name": r["name"], "unit": r["unit"], "short": r["short"],
              "individual": r["blueprint"].is_individual,
-             "available": _addable_stock(r["blueprint"], cfg)}
+             "available": _addable_stock(r["blueprint"])}
             for r in rows if r["short"] > 0 and (only is None or r["blueprint"].pk == only)]
 
 
@@ -5276,15 +5322,15 @@ def _posted_pick(request):
 def _missing_plans(assembly, only=None):
     missing = [{**m, "qty": m["short"]} for m in _missing_materials(assembly, only)]
     stocked = [{**m, "qty": min(m["short"], m["available"])} for m in missing if m["available"] > 0]
-    return {"create_plan": missing[:_POPUP_SHOWN], "create_more": len(missing) > _POPUP_SHOWN,
-            "assign_plan": stocked[:_POPUP_SHOWN], "assign_more": len(stocked) > _POPUP_SHOWN,
+    return {"create_plan": missing, "create_n": len(missing),
+            "assign_plan": stocked, "assign_n": len(stocked),
             **_warehouse_choice(), **_phone_qr("phone_assign", assembly.pk)}
 
 
 def _fill_order(blueprint, cfg, last):
     home = Case(When(assigned_location_id=cfg.default_item_location_id, then=Value(0)),
                 default=Value(1), output_field=IntegerField())
-    return _addable_items(blueprint, cfg).order_by("faulty", "reserved", "retired", home, last)
+    return _addable_items(blueprint).order_by(home, last)
 
 
 def _assign_from_stock(blueprint, assembly, n):
@@ -5404,40 +5450,33 @@ def assembly_assign_from_stock(request, pk):
 # Assembly items tab
 # ---------------------------------------------------------------------------
 
-# The one definition of "addable", so the Available count and the Add picker cannot disagree.
-def _addable_items(blueprint, cfg):
-    items = Item.objects.filter(blueprint=blueprint, assembly__isnull=True,
-                                assigned_location__warehouse=True)
-    if not cfg.allow_faulty_in_assembly:
-        items = items.filter(faulty=False)
-    if not cfg.allow_reserved_in_assembly:
-        items = items.filter(reserved=False)
-    if not cfg.allow_retired_in_assembly:
-        items = items.filter(retired=False)
+# Free stock as "In stock" counts it, so the Available count, the Add picker and Available to build agree.
+def _addable_items(blueprint):
+    items = Item.objects.filter(blueprint=blueprint, **_FREE_STOCK)
     if not blueprint.is_individual:
         items = items.filter(quantity__gt=0)
     return items
 
 
 # Only the materials still short: an item of a complete one would be refused as already complete.
-def _addable_missing(checklist, cfg):
+def _addable_missing(checklist):
     items = Item.objects.none()
     for r in checklist:
         if r["short"] > 0:
-            items |= _addable_items(r["blueprint"], cfg)
+            items |= _addable_items(r["blueprint"])
     return items
 
 
-def _addable_stock(blueprint, cfg):
-    items = _addable_items(blueprint, cfg)
+def _addable_stock(blueprint):
+    items = _addable_items(blueprint)
     if blueprint.is_individual:
         return Decimal(items.count())
     return items.aggregate(s=Sum("quantity"))["s"] or Decimal("0")
 
 
 # One stock query per row, so it is called as late as possible.
-def _checklist_state(r, cfg):
-    r["available"] = _addable_stock(r["material"].item_blueprint, cfg)
+def _checklist_state(r):
+    r["available"] = _addable_stock(r["material"].item_blueprint)
     r["state"] = ("in" if r["complete"]
                   else "ready" if r["available"] >= r["short"] else "short")
     return r["state"]
@@ -5510,18 +5549,17 @@ def assembly_items(request, pk):
     rows =[r for r in checklist if _checklist_matches(r, ql)] if q else checklist
 
     check_size = _page_size(request, "checklist", "csize")
-    cfg = SystemSettings.load()
 
     check_labels = _checklist_state_labels()
     check_checked = set(_checked(request, "cstates", list(check_labels), check_labels, "checklist"))
     check_filtering = check_checked != set(check_labels)
     if check_filtering:
-        rows = [r for r in rows if _checklist_state(r, cfg) in check_checked]
+        rows = [r for r in rows if _checklist_state(r) in check_checked]
     cstates_qs = "&cstates=%s" % ",".join(k for k in check_labels if k in check_checked) if check_filtering else ""
 
     def _available(r):
         if "state" not in r:
-            _checklist_state(r, cfg)
+            _checklist_state(r)
         return r["available"]
 
     check_cols = _plain_columns(columns.checklist())
@@ -5539,7 +5577,7 @@ def assembly_items(request, pk):
     picked = ItemBlueprint.objects.filter(pk=request.GET.get("pick") or 0).first()
     for r in check_page:
         if "state" not in r:
-            _checklist_state(r, cfg)
+            _checklist_state(r)
         r["picked"] = picked is not None and r["material"].item_blueprint_id == picked.pk
     check_ctx = {"assembly": assembly, "q": q,
                  "check_columns": check_cols["columns"], "check_sort": check_cols["sort"],
@@ -5631,18 +5669,17 @@ def assembly_add_candidates(request, pk):
 
 def _pick_ctx(request, assembly, blueprint):
     q = (request.GET.get("pq") or "").strip()
-    cfg = SystemSettings.load()
     checklist, _complete = _assembly_checklist(assembly)
     short = {r["blueprint"].pk: r["short"] for r in checklist}
     plans = _missing_plans(assembly, blueprint.pk if blueprint else None)
     if blueprint is not None:
-        items = _addable_items(blueprint, cfg)
+        items = _addable_items(blueprint)
     else:
-        items = _addable_missing(checklist, cfg)
+        items = _addable_missing(checklist)
     items = items.select_related(
         "blueprint", "blueprint__category", "customer", "assigned_location", "assigned_user")
     if q:
-        # No distinct: _item_search_q uses Exists rather than a join, so it cannot fan a row out.
+        # No distinct: _item_search_q follows forward FKs only, so it cannot fan a row out.
         items = items.filter(_item_search_q(q))
     items = items.annotate(sort_assigned=_sort_assigned())
     pick_extra = f"blueprint={blueprint.pk}" if blueprint else ""
@@ -5661,6 +5698,7 @@ def _pick_ctx(request, assembly, blueprint):
                         else plain_qty(min(free, short.get(it.blueprint_id, Decimal("0"))))})
     return {"assembly": assembly, "results": results, "blueprint": blueprint,
             "page_obj": page, "pq": q, "pick_addable": bool(plans["create_plan"]), **plans,
+            "items_off": perms.why_not(request.user, [("items",)], perms.Level.EDIT),
             "pick_columns": cols["columns"], "pick_sort": cols["sort"],
 
             # Every pager needs it, or page 2 is empty; never the search box, which is hx-preserve.
@@ -5676,14 +5714,14 @@ def _material_shortfall(assembly, blueprint):
 
 
 # Tested in the order _addable_items filters.
-def _not_addable(item, cfg):
+def _not_addable(item):
     if not (item.assigned_location_id and item.assigned_location.warehouse):
         return _("Not at a warehouse location")
-    if item.faulty and not cfg.allow_faulty_in_assembly:
+    if item.faulty:
         return _("Marked faulty")
-    if item.reserved and not cfg.allow_reserved_in_assembly:
+    if item.reserved:
         return _("Reserved")
-    if item.retired and not cfg.allow_retired_in_assembly:
+    if item.retired:
         return _("Retired")
     return _("Nothing on hand")
 
@@ -5700,9 +5738,8 @@ def _add_check(assembly, item):
         return _("Already in this assembly"), short
     if item.is_individual and item.assembly_id is not None:
         return _("In another assembly"), short
-    cfg = SystemSettings.load()
-    if not _addable_items(item.blueprint, cfg).filter(pk=item.pk).exists():
-        return _not_addable(item, cfg), short
+    if not _addable_items(item.blueprint).filter(pk=item.pk).exists():
+        return _not_addable(item), short
     return None, short
 
 
@@ -5757,6 +5794,9 @@ def _join_assembly(item, assembly):
     item.origin_location = item.assigned_location
     item.assigned_location = None
     item.assigned_user = None
+
+    # Its own customer too: a member shows the assembly's, so a kept one would be hidden yet count as in use.
+    item.customer = None
     item.save()
     log_activity(item, Verb.EDITED, "added_to", target=assembly, a=assembly.display_name)
     log_activity(assembly, Verb.EDITED, "component_added", target=item, m=item.display_name)
@@ -5911,10 +5951,10 @@ def _parse_suppliers(raw, blueprint):
             tier["errors"] = _row_errors(tform)
             if tform.is_valid():
                 min_qty = tform.cleaned_data["min_qty"]
-                if min_qty in quantities:
-                    tier["errors"]["min_qty"] = _("This supplier already has a price at this quantity.")
-                elif j and min_qty < 1:
+                if j and min_qty <= 1:
                     tier["errors"]["min_qty"] = _("Enter a quantity above 1.")
+                elif min_qty in quantities:
+                    tier["errors"]["min_qty"] = _("This supplier already has a price at this quantity.")
                 quantities.add(min_qty)
                 tiers.append({"id": tier["id"] if isinstance(tier.get("id"), int) else None,
                               "min_qty": min_qty, "unit_price": tform.cleaned_data["unit_price"]})
@@ -6082,7 +6122,8 @@ _BELOW_MIN_STOCK = Q(min_stock__isnull=False, stock__lt=F("min_stock"))
 def _item_blueprint_rows(tracking):
     return _blueprint_columns_qs().filter(tracking=tracking).annotate(
         in_use=Exists(Item.objects.filter(blueprint=OuterRef("pk")))
-        | Exists(BlueprintMaterial.objects.filter(item_blueprint=OuterRef("pk"))),
+        | Exists(BlueprintMaterial.objects.filter(item_blueprint=OuterRef("pk")))
+        | Exists(InvoiceLine.objects.filter(blueprint=OuterRef("pk"), pending=True)),
     )
 
 
@@ -6193,7 +6234,7 @@ def _item_blueprint_form(request, instance):
         if src is not None:
             copy_from = str(src.pk)
             form = ItemBlueprintForm(tracking=tracking, initial={
-                "name": _copy_name(ItemBlueprint, src.name, unique=True),
+                "name": _copy_name(ItemBlueprint, src.name),
                 "image": src.image or None,
                 "category": src.category_id,
                 "manufacturer": src.manufacturer_id,
@@ -6216,10 +6257,8 @@ def _item_blueprint_form(request, instance):
             "lot": lot,
             **(_entity_page(instance, "edit") if instance else {}),
             "next": _next_url(request),
-            "back_to": _back_url(request),
-            "list_url": _blueprint_list_route(lot),
             **_ITEMS_NAV,
-            **_section("lot_blueprints" if lot else "individual_blueprints"),
+            **_section("items"),
         },
     )
 
@@ -6227,7 +6266,9 @@ def _item_blueprint_form(request, instance):
 # The FKs are PROTECT, but a soft delete never trips a constraint, so the rule is enforced here.
 def _blueprint_in_use(blueprint):
     if isinstance(blueprint, ItemBlueprint):
-        return blueprint.items.exists() or blueprint.used_in_materials.exists()
+        # A pending invoice line counts: Create pending items would make stock of a deleted blueprint.
+        return (blueprint.items.exists() or blueprint.used_in_materials.exists()
+                or blueprint.invoice_lines.filter(pending=True).exists())
     return blueprint.assemblies.exists()
 
 
@@ -6249,7 +6290,7 @@ def item_blueprint_delete(request, pk):
     name = blueprint.name  # read before the row goes
     log_activity(blueprint, Verb.DELETED, "deleted")
     blueprint.delete()
-    ok(request, _("Blueprint deleted"), _("%(name)s is gone.") % {"name": name})
+    ok(request, _("%(name)s deleted") % {"name": name})
     return redirect(route)
 
 
@@ -6259,10 +6300,6 @@ def item_blueprint_delete(request, pk):
 
 # Faulty and still in service: a retired unit has been dealt with.
 _FAULTY_IN_SERVICE = ("faulty", "not_retired")
-
-
-def _commitments(lots):
-    return ItemPlacement.objects.filter(item__in=lots.order_by().values("pk")).count()
 
 
 def _item_deletable(item):
@@ -6275,19 +6312,12 @@ def _item_deletable(item):
 def _item_bar(rows, lot):
     options = _item_state_options(lot)
     if lot:
-        facts = _keyed_bar(rows, _("Lots (no assemblies)"), options, [(("empty",), _("Empty"))])
-
-        # Counted in rows, as the list draws them: a lot's on-hand row plus one per assembly commitment.
-        facts.insert(1, _fact(_("Lots (with assemblies)"), facts[0]["value"] + _commitments(rows),
-                              options=options, keys=("member", "not_member")))
-        return facts
-    else:
-        counted = [(("warehouse",), _("Warehouse location")), (("location",), _("Other location")),
-                   (("user",), _("User")), (("overdue",), _("Overdue")), (("member",), _("In assembly")),
-                   (_FAULTY_IN_SERVICE, _("Faulty (not retired)")), (("reserved",), _("Reserved")),
-                   (("retired",), _("Retired"))]
-        first = _("Items")
-    return _keyed_bar(rows, first, options, counted)
+        return _keyed_bar(rows, _("Lots"), options, [(("empty",), _("Empty"))])
+    counted = [(("warehouse",), _("Warehouse location")), (("location",), _("Other location")),
+               (("user",), _("User")), (("overdue",), _("Overdue")), (("member",), _("In assembly")),
+               (_FAULTY_IN_SERVICE, _("Faulty (not retired)")), (("reserved",), _("Reserved")),
+               (("retired",), _("Retired"))]
+    return _keyed_bar(rows, _("Items"), options, counted)
 
 
 @login_required
@@ -6310,15 +6340,8 @@ def item_list(request, lot):
             sort_assigned=_sort_assigned(),
         )
     )
-    if lot:
-        items = items.prefetch_related(
-            "placements", "placements__assigned_location", "placements__assigned_user",
-            "placements__assembly", "placements__assembly__customer",
-            "placements__assembly__assigned_location", "placements__assembly__assigned_user"
-        )
-    else:
-        # No commitments here, but _item_deletable still asks.
-        items = items.prefetch_related("placements")
+    # Read by _item_deletable on every row.
+    items = items.prefetch_related("placements")
     if q:
         # No distinct: _item_search_q returns one row per item either way.
         items = items.filter(_item_search_q(q))
@@ -6343,19 +6366,14 @@ def item_list(request, lot):
     narrow = _narrowing(item_options, checked)
     if narrow is not None:
         items = items.filter(narrow)
-    show_splits = lot and "member" in checked
-    show_own = not lot or "not_member" in checked
 
     # The union over this section's blueprints, so a tick survives dropping a field and adding it back.
     cols = _column_context(request, columns.item(lot),
                            custom_fields.merge_column_options(section_schemas),
                            table=table, custom_keys=cf_keys, owners=cf_owners)
     items = _sorted(request, items, cols)
-
-    # Paginate the ITEMS, not the rows, so a lot's commitment rows never split across a page.
     page_obj = _paginate(request, items, table)
 
-    # A lot's on-hand row is gated here, not in the queryset, or unticking it would drop its commitment rows.
     rows = []
     for it in page_obj:
         own = {"assembly": it.assembly if it.assembly_id else None,
@@ -6366,31 +6384,13 @@ def item_list(request, lot):
         block = "" if deletable else ("member" if it.assembly_id else "committed")
         if not lot:
             it.due_state = _due_state(it)
-        if show_own:
-            quantity = (it.quantity or Decimal("0")) if lot else None
-            rows.append({"item": it, "kind": ("lot" if lot else "individual"), "token": f"item:{it.id}",
-                         "quantity": quantity, "split": False,
-                         "amount_state": ("not_empty" if quantity else "empty") if lot else "",
-                         "place_state": "" if lot else _place_state(own["assigned"]),
-                         "maintenance_url": "" if lot else reverse("inventory:item_maintenance",
-                                                                   args=[it.id]),
-                         "deletable": deletable, "no_delete": block, **own})
-        if show_splits:
-            for p in it.placements.all():
-                pa = p.assembly
-                rows.append({"item": it, "kind": "commitment", "token": f"placement:{p.id}",
-                             "quantity": p.quantity, "split": True, "deletable": False,
-                             "assembly": pa, "customer": pa.customer,
-                             "in_assembly": pa, "assigned": _placement_hop(pa)})
+        quantity = (it.quantity or Decimal("0")) if lot else None
+        rows.append({"item": it, "token": f"item:{it.id}", "quantity": quantity,
+                     "amount_state": ("not_empty" if quantity else "empty") if lot else "",
+                     "place_state": "" if lot else _place_state(own["assigned"]),
+                     "maintenance_url": "" if lot else reverse("inventory:item_maintenance", args=[it.id]),
+                     "deletable": deletable, "no_delete": block, **own})
     _attach_cf_cells(rows, cols["extra_columns"], lambda it: it.blueprint.custom_fields or [])
-
-    # A lot list counts rows as drawn above, over every page: the gated on-hand rows plus the commitment rows.
-    shown = page_obj.paginator.count
-    if lot:
-        if not show_own:
-            shown = 0
-        if show_splits:
-            shown += _commitments(items)
 
     # A lot's Assign modal offers warehouse locations only, the rule its edit form enforces.
     default_loc = SystemSettings.load().default_item_location
@@ -6404,7 +6404,8 @@ def item_list(request, lot):
         "rows": rows,
         "page_obj": page_obj,
         "bar": _info_bar(request, _item_bar(counted, lot),
-                         Item.objects.filter(blueprint__tracking=tracking).count(), shown, item_options),
+                         Item.objects.filter(blueprint__tracking=tracking).count(), page_obj.paginator.count,
+                         item_options),
         "q": q,
         "lot": lot,
         "locations": choices.ordered(locations),
@@ -6457,9 +6458,10 @@ def _item_form(request, instance, lot):
             values, error = custom_fields.parse_values(
                 item.blueprint.custom_fields or [], raw_values, dup_check=_taken
             )
+            n = _batch_count(request) if instance is None else 1
+            if not error and n > 1:
+                error = custom_fields.batch_clash(item.blueprint.custom_fields, values)
             if not error:
-                n = _batch_count(request) if instance is None else 1
-
                 # Read before the assignment: save(commit=False) leaves the stored values on the instance.
                 cf_changed = _custom_value_changes(
                     item.blueprint.custom_fields or [], item.field_values, values) if instance else []
@@ -6486,7 +6488,9 @@ def _item_form(request, instance, lot):
                         customer=item.customer,
                         assigned_location=item.assigned_location,
                         assigned_user=item.assigned_user,
+                        due_date=item.due_date,
                         assembly=item.assembly,
+                        note=item.note,
                         field_values=dict(values),
                     )
                     clone.save(adopt_blueprint_image=adopt)
@@ -6503,12 +6507,7 @@ def _item_form(request, instance, lot):
             fail(request, error)
         else:
             fail(request, _("Check the form"))
-        try:
-            field_values = json.loads(raw_values)
-            if not isinstance(field_values, dict):
-                field_values = {}
-        except (json.JSONDecodeError, TypeError):
-            field_values = {}
+        field_values = _posted_field_values(request)
         selected = request.POST.get("blueprint") or (str(instance.blueprint_id) if instance else "")
     else:
         # The source must belong to THIS section, or its blueprint is not among the select's options.
@@ -6524,7 +6523,7 @@ def _item_form(request, instance, lot):
                 tracking=tracking,
                 initial={
                     "blueprint": str(src.blueprint_id),
-                    "name": "" if src.name_is_generated else _copy_name(Item, src.name, unique=True),
+                    "name": "" if src.name_is_generated else _copy_name(Item, src.name),
                     "image": src.image or None,
                     "quantity": qty_init,
                     "reserved": src.reserved,
@@ -6571,11 +6570,9 @@ def _item_form(request, instance, lot):
             "onhand": onhand,
             "warehouse_locations": choices.ordered(Location.objects.filter(warehouse=True)),
             **(_entity_page(instance, "edit") if instance else {}),
-            **_section("lot" if lot else "individual"),
+            **_section("items"),
             "next": _next_url(request),
-            "back_to": _back_url(request),
             "lot": lot,
-            "list_url": _item_list_route(lot),
             **_ITEMS_NAV,
         },
     )
@@ -6709,7 +6706,7 @@ def item_move(request):
     for token in tokens:
         kind, _sep, sid = token.partition(":")
         if kind != "item" or not sid.isdigit():
-            continue  # commitment rows are managed on the assembly
+            continue
         item = Item.objects.select_related("blueprint").filter(pk=int(sid)).first()
         if not item:
             continue
@@ -6912,6 +6909,24 @@ def _bulk_name_moves(obj, name):
     return obj.name != (name or getattr(obj, "generated_name", ""))
 
 
+# Thumbnail shows the picture every ticked row has, the images icon when they differ, else none.
+def _bulk_images(rows):
+    names = {r.image.name or "" for r in rows}
+    return {"common_image": rows[0].image if len(names) == 1 and rows[0].image else None,
+            "mixed_images": len(names) > 1}
+
+
+# Returns (name, refusal): "" removes, None keeps each row's. A new one is stored once and shared by name.
+def _bulk_image(request, rows):
+    form = BulkThumbnailForm(request.POST, request.FILES)
+    if not form.is_valid():
+        return None, form.errors["image"][0]
+    image = form.cleaned_data["image"]
+    if image:
+        return custom_images.store_upload(rows[0], image), None
+    return ("" if image is False else None), None
+
+
 def _bulk_report(request, changed):
     ok(request, ngettext("%(n)d row saved", "%(n)d rows saved", changed) % {"n": changed} if changed
        else _("Nothing changed"))
@@ -6933,9 +6948,11 @@ def item_bulk_edit_form(request):
     return render(request, "inventory/_bulk_edit_modal.html", {
         "action": reverse("inventory:item_bulk_edit"),
         "tokens": [f"item:{i.pk}" for i in items],
-        "heading": (ngettext("Edit %(n)d lot", "Edit %(n)d lots", len(items)) if lot
-                    else ngettext("Edit %(n)d item", "Edit %(n)d items", len(items))) % {"n": len(items)},
+        "sub": (ngettext("This edit affects %(n)d lot.", "This edit affects %(n)d lots.", len(items)) if lot
+                else ngettext("This edit affects %(n)d item.", "This edit affects %(n)d items.", len(items)))
+        % {"n": len(items)},
         "single": len(items) == 1,
+        **_bulk_images(items),
         "lot": lot,
         "bool_fields": [] if lot else _bulk_flag_fields(),
         "member_lock": any(i.assembly_id for i in items),
@@ -6962,7 +6979,7 @@ def item_bulk_edit(request):
     lot = not items[0].is_individual
     cf_fields, _mixed = _bulk_cf(items)
     bool_fields = [] if lot else _bulk_flag_fields()
-    names = (["placement", "note", "customer"] + [n for n, _l in bool_fields]
+    names = (["image", "placement", "note"] + ([] if lot else ["customer"]) + [n for n, _l in bool_fields]
              + (["name"] if len(items) == 1 else []))
     picked = _bulk_picked(request, names, cf_fields)
     if not picked:
@@ -6980,9 +6997,11 @@ def item_bulk_edit(request):
         if why:
             _bulk_refuse(request, why)
             return _back(request)
-    location = user = customer = None
+    location = user = customer = due = None
     if "placement" in picked:
         location, user, err = _bulk_target(request, lot)
+        if err is None:
+            due, err = _posted_due(request, location, user)
         if err is not None:
             _bulk_refuse(request, err or None)  # "" means "use the generic sentence"
             return _back(request)
@@ -6998,6 +7017,12 @@ def item_bulk_edit(request):
         _bulk_refuse(request, cf_error)
         return _back(request)
     note = request.POST.get("note") or ""
+    image = None
+    if "image" in picked:
+        image, why = _bulk_image(request, items)
+        if why:
+            _bulk_refuse(request, why)
+            return _back(request)
 
     changed = 0
     for item in items:
@@ -7005,11 +7030,15 @@ def item_bulk_edit(request):
         if "name" in picked and _bulk_name_moves(item, name):
             item.name = name
             moved.append(gettext_noop("Name"))
+        if image is not None and (item.image.name or "") != image:
+            item.image = image or None
+            moved.append(gettext_noop("Thumbnail"))
+        # As in the Assign dialog: the date given is the new loan's, so an empty one clears the old.
         if "placement" in picked and (
                 item.assigned_location_id != (location.pk if location else None)
-                or item.assigned_user_id != (user.pk if user else None)):
+                or item.assigned_user_id != (user.pk if user else None) or item.due_date != due):
             before = _place(item)
-            item.assigned_location, item.assigned_user = location, user
+            item.assigned_location, item.assigned_user, item.due_date = location, user, due
         if "customer" in picked and item.customer_id != (customer.pk if customer else None):
             item.customer = customer
             moved.append(gettext_noop("Customer"))
@@ -7029,7 +7058,7 @@ def item_bulk_edit(request):
         if moved or flags:
             log_activity(item, Verb.EDITED, "edited", **_bulk_params(moved, flags))
         if before is not None:
-            _log_move(item, before)
+            _log_assign(item, before)
         changed += 1
     _bulk_report(request, changed)
     return _back(request)
@@ -7047,9 +7076,10 @@ def assembly_bulk_edit_form(request):
     return render(request, "inventory/_bulk_edit_modal.html", {
         "action": reverse("inventory:assembly_bulk_edit"),
         "tokens": [f"assembly:{a.pk}" for a in assemblies],
-        "heading": ngettext("Edit %(n)d assembly", "Edit %(n)d assemblies", len(assemblies))
-        % {"n": len(assemblies)},
+        "sub": ngettext("This edit affects %(n)d assembly.", "This edit affects %(n)d assemblies.",
+                        len(assemblies)) % {"n": len(assemblies)},
         "single": len(assemblies) == 1,
+        **_bulk_images(assemblies),
         "lot": False,
         "statuses": Assembly.Status.choices,
         "member_lock": False,
@@ -7073,7 +7103,7 @@ def assembly_bulk_edit(request):
         return _back(request)
     cf_fields, _mixed = _bulk_cf(assemblies)
     picked = _bulk_picked(
-        request, ["status", "placement", "customer", "manufacturer", "note"]
+        request, ["image", "status", "placement", "customer", "manufacturer", "note"]
         + (["name"] if len(assemblies) == 1 else []), cf_fields)
     if not picked:
         fail(request, _("No field ticked"))
@@ -7085,9 +7115,11 @@ def assembly_bulk_edit(request):
         if why:
             _bulk_refuse(request, why)
             return _back(request)
-    location = user = customer = manufacturer = None
+    location = user = customer = manufacturer = due = None
     if "placement" in picked:
         location, user, err = _bulk_target(request, False)
+        if err is None:
+            due, err = _posted_due(request, location, user)
         if err is not None:
             _bulk_refuse(request, err or None)  # "" means "use the generic sentence"
             return _back(request)
@@ -7123,6 +7155,12 @@ def assembly_bulk_edit(request):
             _bulk_refuse(request, _("Some of the ticked assemblies are still missing items, so they "
                                     "cannot be completed."))
             return _back(request)
+    image = None
+    if "image" in picked:
+        image, why = _bulk_image(request, assemblies)
+        if why:
+            _bulk_refuse(request, why)
+            return _back(request)
 
     changed = 0
     for a in assemblies:
@@ -7130,11 +7168,14 @@ def assembly_bulk_edit(request):
         if "name" in picked and _bulk_name_moves(a, name):
             a.name = name
             moved.append(gettext_noop("Name"))
+        if image is not None and (a.image.name or "") != image:
+            a.image = image or None
+            moved.append(gettext_noop("Thumbnail"))
         if "placement" in picked and (
                 a.assigned_location_id != (location.pk if location else None)
-                or a.assigned_user_id != (user.pk if user else None)):
+                or a.assigned_user_id != (user.pk if user else None) or a.due_date != due):
             before = _place(a)
-            a.assigned_location, a.assigned_user = location, user
+            a.assigned_location, a.assigned_user, a.due_date = location, user, due
         if "customer" in picked and a.customer_id != (customer.pk if customer else None):
             a.customer = customer
             moved.append(gettext_noop("Customer"))
@@ -7157,7 +7198,7 @@ def assembly_bulk_edit(request):
         if moved or status_moved:
             log_activity(a, Verb.EDITED, "edited", **_bulk_params(moved, [], state))
         if before is not None:
-            _log_move(a, before)
+            _log_assign(a, before)
         changed += 1
     _bulk_report(request, changed)
     return _back(request)
@@ -7404,7 +7445,15 @@ def label_preview(request):
 
 def _label_modal_context(request, tokens):
     spec = _label_spec(request.user)
-    context = {"choices": labels.choices(), "tokens": tokens, "copies_max": labels.COPIES_MAX}
+    n, kinds = len(tokens), {t.partition(":")[0] for t in tokens}
+    if kinds == {"assembly"}:
+        sub = ngettext("Generating labels for %(n)d assembly.", "Generating labels for %(n)d assemblies.", n)
+    elif kinds == {"item"}:
+        sub = ngettext("Generating labels for %(n)d item.", "Generating labels for %(n)d items.", n)
+    else:
+        sub = ngettext("Generating labels for %(n)d record.", "Generating labels for %(n)d records.", n)
+    context = {"choices": labels.choices(), "tokens": tokens, "copies_max": labels.COPIES_MAX,
+               "sub": sub % {"n": n}}
     context.update(_label_print_context(spec, len(tokens) * spec["copies"]))
     return context
 
@@ -7498,7 +7547,7 @@ def _assembly_blueprint_form(request, instance):
         if src is not None:
             copy_from = str(src.pk)
             form = AssemblyBlueprintForm(initial={
-                "name": _copy_name(AssemblyBlueprint, src.name, unique=True),
+                "name": _copy_name(AssemblyBlueprint, src.name),
                 "image": src.image or None,
                 "min_buildable": src.min_buildable,
                 "note": src.note})
@@ -7510,8 +7559,7 @@ def _assembly_blueprint_form(request, instance):
         "copy_from": copy_from,
         **(_entity_page(instance, "edit") if instance else {}),
         "next": _next_url(request),
-        "back_to": _back_url(request),
-        **_section("assemblyblueprint"),
+        **_section("assembly"),
     })
 
 
@@ -7586,6 +7634,8 @@ def assembly_blueprint_add_material(request, pk):
         q = _decimal_or_none(raw) if raw else Decimal("1")
         if q is None or q <= 0:
             outcomes.append((_("Enter more than zero"), None))
+        elif item_bp.fractional(q):
+            outcomes.append((_("Whole numbers only"), None))
         elif bp_id in taken:
             outcomes.append((_("Already on the list"), None))
         else:
@@ -7615,6 +7665,8 @@ def assembly_blueprint_update_material(request, pk):
         q = None
     if q is None or q <= 0:
         fail(request, _("Enter more than zero"))
+    elif m.item_blueprint_id and m.item_blueprint.fractional(q):
+        fail(request, _("Whole numbers only"))
     else:
         m.qty = q
         m.save()
@@ -7869,11 +7921,14 @@ def _costing_rows(blueprint, n=1):
         sel = item_bp.preferred_supplier
         unit_price = _tier_price(sel, needed) if sel else None
         line_cost = (unit_price * needed) if unit_price is not None else None
+
+        # Priced or not: a missing price leaves the cost open, not the supplier to buy from.
+        if sel:
+            suppliers_used[sel.supplier_id] = sel.supplier.name
         if line_cost is None:
             cost_complete = False
         else:
             total_cost += line_cost
-            suppliers_used[sel.supplier_id] = sel.supplier.name
 
             # Priced at one build's quantities: a volume tier can make n builds cost less than n times this.
             needed_one = needed / Decimal(n)
@@ -8293,7 +8348,6 @@ def invoice_create(request):
         fail(request, _("Check the form"))
     return render(request, "inventory/entity_form.html",
                   {"form": form, "instance": None, "title": _("New invoice"),
-                   "cancel_url": "inventory:invoice_list", "back_to": _back_url(request),
                    **_section("invoice")})
 
 
@@ -8309,7 +8363,6 @@ def invoice_edit(request, pk):
         fail(request, _("Check the form"))
     return render(request, "inventory/entity_form.html",
                   {"form": form, "instance": obj, "title": _("Edit invoice"),
-                   "cancel_url": "inventory:invoice_list",
                    **_entity_page(obj, "edit"), "next": _next_url(request)})
 
 
@@ -8371,8 +8424,10 @@ def invoice_bulk_edit_form(request):
     return render(request, "inventory/_invoice_bulk_edit_modal.html", {
         "action": reverse("inventory:invoice_bulk_edit"),
         "tokens": [f"invoice:{inv.pk}" for inv in invoices],
-        "heading": ngettext("Edit %(n)d invoice", "Edit %(n)d invoices", len(invoices)) % {"n": len(invoices)},
+        "sub": ngettext("This edit affects %(n)d invoice.", "This edit affects %(n)d invoices.", len(invoices))
+        % {"n": len(invoices)},
         "single": len(invoices) == 1,
+        **_bulk_images(invoices),
         "suppliers": choices.ordered(Partner.objects.filter(role__in=Partner.SUPPLIERS)),
         "payments": Invoice.Payment.choices,
         "deliveries": Invoice.Delivery.choices,
@@ -8390,10 +8445,17 @@ def invoice_bulk_edit(request):
         fail(request, _("Nothing selected"))
         return _back(request)
     cf_fields = FieldSchema.fields_for(Invoice)
-    picked = _bulk_picked(request, ["supplier", "date", "payment", "delivery", "note"], cf_fields)
+    picked = _bulk_picked(request, ["image", "supplier", "date", "payment", "delivery", "note"]
+                          + (["name"] if len(invoices) == 1 else []), cf_fields)
     if not picked:
         fail(request, _("No field ticked"))
         return _back(request)
+    name = None
+    if "name" in picked:
+        name, why = _bulk_name(request, invoices[0])
+        if why:
+            _bulk_refuse(request, why)
+            return _back(request)
 
     supplier = None
     if "supplier" in picked:
@@ -8423,6 +8485,12 @@ def invoice_bulk_edit(request):
         _bulk_refuse(request, cf_error)
         return _back(request)
     note = request.POST.get("note") or ""
+    image = None
+    if "image" in picked:
+        image, why = _bulk_image(request, invoices)
+        if why:
+            _bulk_refuse(request, why)
+            return _back(request)
 
     changed = 0
     field_labels = {"supplier": gettext_noop("Supplier"), "date": gettext_noop("Date"),
@@ -8430,6 +8498,12 @@ def invoice_bulk_edit(request):
                     "note": gettext_noop("Note")}
     for inv in invoices:
         moved = []
+        if "name" in picked and _bulk_name_moves(inv, name):
+            inv.name = name
+            moved.append(gettext_noop("Name"))
+        if image is not None and (inv.image.name or "") != image:
+            inv.image = image or None
+            moved.append(gettext_noop("Thumbnail"))
         if "supplier" in picked and inv.supplier_id != supplier.pk:
             inv.supplier = supplier
             moved.append(field_labels["supplier"])
@@ -8502,6 +8576,7 @@ def _line_rows(invoice):
             "line": line,
             "n": n,
             "icon": line.blueprint.kind_icon if line.blueprint else _LINE_ICONS.get(line.kind, "icons/lucide/doc.html"),
+            "icon_tip": line.blueprint.kind_label if line.blueprint else line.get_kind_display(),
             "total": line.line_total,
 
             # A created or linked line's quantity is what stock holds, so editing it would contradict stock.
@@ -8530,11 +8605,10 @@ def _unlink_invoice_line(line):
         line.save(update_fields=["lot_item", "updated_at"])
 
 
-# Oldest first, so repeated top-ups always land on the same pile; a customer's pile is never topped up.
+# Oldest first, so repeated top-ups always land on the same pile.
 def _default_lot(bp, location=None):
     location = location or _invoice_default_location(warehouse_only=True)
-    return Item.objects.filter(blueprint=bp, assigned_location=location,
-                               customer__isnull=True).order_by("pk").first()
+    return Item.objects.filter(blueprint=bp, assigned_location=location).order_by("pk").first()
 
 
 # Per pile, as _stock_annotations is per blueprint. In invoices counts Create lines too: they topped up this pile.
@@ -8633,16 +8707,17 @@ def _blueprint_search_q(q):
         blueprint=OuterRef("pk"), supplier__name__icontains=q))
 
 
-# The preferred supplier's first tier: one unit's price before any quantity discount.
-def _base_price(blueprint):
+# One unit's price before any quantity discount, from the same supplier _invoice_option picks.
+def _base_price(blueprint, invoice):
     option = (BlueprintSupplier.objects.filter(blueprint=OuterRef(OuterRef(blueprint)))
-              .order_by("position", "id").values("pk")[:1])
+              .order_by(Case(When(supplier_id=invoice.supplier_id, then=Value(0)), default=Value(1)),
+                        "position", "id").values("pk")[:1])
     return Subquery(PriceTier.objects.filter(blueprint_supplier=Subquery(option))
                     .order_by("min_qty").values("unit_price")[:1])
 
 
-def _line_blueprints(q):
-    qs = ItemBlueprint.objects.annotate(**_stock_annotations(), base_price=_base_price("pk"))
+def _line_blueprints(q, invoice):
+    qs = ItemBlueprint.objects.annotate(**_stock_annotations(), base_price=_base_price("pk", invoice))
     if q:
         qs = qs.filter(_blueprint_search_q(q))
     return qs.select_related("category")
@@ -8657,11 +8732,12 @@ def _lines_context(request, invoice):
 
     # Every table has its own param prefix: one context renders all four.
     lot_cols = _plain_columns(columns.invoice_lot(currency()))
-    lots = _sorted(request, _lot_candidates(lotq).annotate(base_price=_base_price("blueprint_id")),
+    lots = _sorted(request, _lot_candidates(lotq).annotate(base_price=_base_price("blueprint_id", invoice)),
                    lot_cols, param="lotsort", base=lines_url,
                    target="#lot-region", extra="frag=lots", include="[name=lotq]")
     pick_cols = _plain_columns(columns.invoice_stock(currency()))
-    picks = _sorted(request, _line_candidates(invoice, pq).annotate(base_price=_base_price("blueprint_id")),
+    picks = _sorted(request, _line_candidates(invoice, pq).annotate(
+        base_price=_base_price("blueprint_id", invoice)),
                     pick_cols, param="psort", base=lines_url,
                     target="#pick-region", extra="frag=pick", include="[name=pq]")
     pick_page = _paginate(request, picks, "invoice_pick", param="ppage", size_param="psize")
@@ -8671,7 +8747,7 @@ def _lines_context(request, invoice):
         it.in_assembly = _in_assembly(it)
         it.assigned = _assigned_hop(it)
     bp_cols = _plain_columns(columns.invoice_blueprint(currency()))
-    bps = _sorted(request, _line_blueprints(bq), bp_cols, param="bsort", base=lines_url,
+    bps = _sorted(request, _line_blueprints(bq, invoice), bp_cols, param="bsort", base=lines_url,
                   target="#bp-region", extra="frag=blueprints", include="[name=bq]")
     bp_page = _paginate(request, bps, "invoice_bp", param="bpage", size_param="bsize")
     line_cols = _plain_columns(columns.invoice_line(currency()))
@@ -8708,8 +8784,9 @@ def _lines_context(request, invoice):
         "line_columns": line_cols["columns"], "line_sort": line_cols["sort"],
         "line_status_options": stock_options,
         "line_status_initial": {k: (k in stock_checked) for k in stock_keys},
-        "pending_plan": pending[:_POPUP_SHOWN],
-        "pending_more": len(pending) > _POPUP_SHOWN,
+        "pending_plan": pending,
+        "pending_n": len(pending),
+        "items_off": perms.why_not(request.user, [("items",)], perms.Level.EDIT),
         "has_labels": _invoice_label_items(invoice).exists(),
         "line_kind": kind if kind in _ADD_TABS else InvoiceLine.Kind.NEW,
         "default_vat_rate": SystemSettings.load().default_vat_rate,
@@ -8758,8 +8835,14 @@ def invoice_lines(request, pk):
 # Changing lines
 # ---------------------------------------------------------------------------
 
-def _catalog_price(bp, amount):
-    option = bp.preferred_supplier if bp else None
+# The invoice's own supplier when it sells this blueprint, else the preferred one: a price to check, not a quote.
+def _invoice_option(bp, invoice):
+    options = list(bp.supplier_options.all())
+    return next((o for o in options if o.supplier_id == invoice.supplier_id), options[0] if options else None)
+
+
+def _catalog_price(bp, amount, invoice):
+    option = _invoice_option(bp, invoice) if bp else None
     return round_price(_tier_price(option, amount)) if option else None
 
 
@@ -8824,7 +8907,7 @@ def _add_line(request, invoice, kind, text="", bp=None, amount=None, picked=(), 
         if amount is None or amount <= 0:
             fail(request, _("Enter a quantity"))
             return
-        if bp.is_individual and amount != amount.to_integral_value():
+        if bp.fractional(amount):
             fail(request, _("Whole numbers only"))
             return
         if location is None:
@@ -8837,6 +8920,9 @@ def _add_line(request, invoice, kind, text="", bp=None, amount=None, picked=(), 
             return
         if amount is None or not amount.is_finite() or amount <= 0:
             fail(request, _("Enter a quantity"))
+            return
+        if pile.blueprint.fractional(amount):
+            fail(request, _("Whole numbers only"))
             return
         if amount > pile.room:
             fail(request, _lot_room_left(pile))
@@ -8887,12 +8973,12 @@ def _save_line(invoice, kind, bp, amount, text="", picked=(), paid=None, vat_rat
         if paid is not None:
             line.unit_price, line.price_edited = paid, True
         elif not line.price_edited:
-            line.unit_price = _catalog_price(bp, line.qty)
+            line.unit_price = _catalog_price(bp, line.qty, invoice)
         line.save(update_fields=["qty", "unit_price", "price_edited", "updated_at"])
     else:
         unit_price = paid
         if paid is None and bp is not None:
-            unit_price = _catalog_price(bp, amount)
+            unit_price = _catalog_price(bp, amount, invoice)
         last = invoice.lines.aggregate(n=Max("position"))["n"]
         new = kind == InvoiceLine.Kind.NEW
         line = InvoiceLine.objects.create(
@@ -8961,7 +9047,7 @@ def _update_line(request, invoice):
         if amount is None or not amount.is_finite() or amount <= 0:
             fail(request, _("Enter a quantity"))
             return
-        if line.pending and line.blueprint.is_individual and amount != amount.to_integral_value():
+        if line.pending and line.blueprint.fractional(amount):
             fail(request, _("Whole numbers only"))
             return
         if amount != line.qty:
@@ -8970,7 +9056,7 @@ def _update_line(request, invoice):
 
             # As on a merge: a catalog price is re-read at the new amount.
             if line.pending and not line.price_edited and "unit_price" not in request.POST:
-                line.unit_price = _catalog_price(line.blueprint, amount)
+                line.unit_price = _catalog_price(line.blueprint, amount, invoice)
 
     if not changed:
         ok(request, _("Nothing changed"))
@@ -9157,18 +9243,26 @@ def _order_demands():
     return found
 
 
-# Min. stock is a reserve no build takes, so the Stock and Assembly parts add up to the whole need.
+# Bought but not yet in stock: the pending lines Create pending items will turn into stock.
+def _on_order(blueprints):
+    found = dict(InvoiceLine.objects.filter(blueprint__in=blueprints, pending=True).order_by()
+                 .values("blueprint_id").annotate(s=Sum("qty")).values_list("blueprint_id", "s"))
+    return {bp.pk: found.get(bp.pk) or Decimal("0") for bp in blueprints}
+
+
+# Min. stock is a reserve no build takes; what is on order counts as stock, or it would be ordered twice.
 def _order_rows(demands, checked):
     blueprints = [bp for bp in ItemBlueprint.objects.filter(pk__in=list(demands)).prefetch_related(
         "supplier_options__supplier", "supplier_options__price_tiers")
         if ("individual" if bp.is_individual else "lot") in checked]
-    free = _free_stock(blueprints)
+    free, ordered = _free_stock(blueprints), _on_order(blueprints)
     words = {o["key"]: o["label"] for o in _order_options()}
     out = []
     for bp in blueprints:
+        have = free[bp.pk] + ordered[bp.pk]
         reserve = sum((d["qty"] for d in demands[bp.pk] if d["need"] == "for_stock"), Decimal("0"))
-        left = max(free[bp.pk] - reserve, Decimal("0"))
-        split = {"for_stock": max(reserve - free[bp.pk], Decimal("0")), "for_assembly": Decimal("0")}
+        left = max(have - reserve, Decimal("0"))
+        split = {"for_stock": max(reserve - have, Decimal("0")), "for_assembly": Decimal("0")}
         for d in sorted((d for d in demands[bp.pk] if d["need"] == "for_assembly"),
                         key=lambda d: _ORDER_REASONS.index(d["reason"])):
             short = max(d["qty"] - left, Decimal("0"))
@@ -9182,7 +9276,8 @@ def _order_rows(demands, checked):
         unit_price = _tier_price(sel, to_order) if sel else None
         both = len(parts) > 1
         out.append({
-            "blueprint": bp, "selected": sel, "stock": free[bp.pk], "to_order": to_order,
+            "blueprint": bp, "selected": sel, "stock": free[bp.pk], "on_order": ordered[bp.pk],
+            "to_order": to_order,
             "unit": "" if bp.is_individual else bp.unit,
             "supplier": sel.supplier.name if sel else "",
             "code": sel.supplier_code if sel else "",
@@ -9238,6 +9333,7 @@ def order_list(request, section="items"):
         "supplier": lambda r: text(r["supplier"]),
         "code": lambda r: text(r["code"]),
         "stock": lambda r: r["stock"],
+        "on_order": lambda r: r["on_order"],
         "to_order": lambda r: r["to_order"],
         "unit_price": lambda r: r["unit_price"],
         "total": lambda r: r["total"],
@@ -9446,7 +9542,7 @@ def target_maintenance(request, model, pk):
                              "entity_maintenance", target=False)
     ctx["can"] = perms.area_can(request.user, "maintenance")
     ctx["new_url"] = "%s?%s" % (reverse("inventory:maintenance_create"),
-                                urlencode({field: obj.pk, "back": request.path}))
+                                urlencode({field: obj.pk}))
     if request.htmx:
         return render(request, "inventory/_maintenance_table.html", ctx)
     page = _entity_page(obj, "maintenance")
@@ -9518,7 +9614,7 @@ def maintenance_create(request):
     if request.method == "POST":
         fail(request, _("Check the form"))
     return render(request, "inventory/maintenance_form.html", _maintenance_form_ctx(
-        request, form, instance=None, title=_("New maintenance"), back_to=_back_url(request),
+        request, form, instance=None, title=_("New maintenance"),
         **_section("maintenance")))
 
 
@@ -9588,9 +9684,10 @@ def maintenance_bulk_edit_form(request):
     return render(request, "inventory/_maintenance_bulk_edit_modal.html", {
         "action": reverse("inventory:maintenance_bulk_edit"),
         "tokens": [f"maintenance:{m.pk}" for m in rows],
-        "heading": ngettext("Edit %(n)d maintenance record", "Edit %(n)d maintenance records", len(rows))
-        % {"n": len(rows)},
+        "sub": ngettext("This edit affects %(n)d maintenance record.",
+                        "This edit affects %(n)d maintenance records.", len(rows)) % {"n": len(rows)},
         "single": len(rows) == 1,
+        **_bulk_images(rows),
         "assemblies": choices.ordered(Assembly.objects.select_related("blueprint")),
         "items": choices.ordered(MaintenanceForm.serviceable_items()),
         "statuses": Maintenance.Status.choices,
@@ -9612,7 +9709,7 @@ def maintenance_bulk_edit(request):
         fail(request, _("Nothing selected"))
         return _back(request)
     cf_fields = FieldSchema.fields_for(Maintenance)
-    picked = _bulk_picked(request, ["target", "status", "completed_on", "maintainer", "note"]
+    picked = _bulk_picked(request, ["image", "target", "status", "completed_on", "maintainer", "note"]
                           + (["name"] if len(rows) == 1 else []), cf_fields)
     if not picked:
         fail(request, _("No field ticked"))
@@ -9682,6 +9779,12 @@ def maintenance_bulk_edit(request):
         _bulk_refuse(request, cf_error)
         return _back(request)
     note = request.POST.get("note") or ""
+    image = None
+    if "image" in picked:
+        image, why = _bulk_image(request, rows)
+        if why:
+            _bulk_refuse(request, why)
+            return _back(request)
 
     labels = source(_maintenance_field_labels)
     today = timezone.localdate()
@@ -9692,6 +9795,9 @@ def maintenance_bulk_edit(request):
         if "name" in picked and _bulk_name_moves(m, name):
             m.name = name
             moved.append(gettext_noop("Name"))
+        if image is not None and (m.image.name or "") != image:
+            m.image = image or None
+            moved.append(gettext_noop("Thumbnail"))
         if "target" in picked:
             if m.serviced_assembly_id != (unit_assembly.pk if unit_assembly else None):
                 m.serviced_assembly = unit_assembly
@@ -9801,6 +9907,13 @@ _TRASH_PARENTS = {
     "maintenance": ("serviced_assembly", "serviced_item", "maintainer_partner"),
 }
 
+# The in-use checks count live rows only, so these may be deleted by the time their row comes back.
+_RESTORE_CLEARS = {
+    "item": ("customer",),
+    "assembly": ("manufacturer", "customer"),
+    "itemblueprint": ("category", "manufacturer"),
+}
+
 
 # One per request, passed to every row it deletes; NULL means a row was deleted on its own.
 def _delete_batch():
@@ -9832,6 +9945,20 @@ def _restore_home(obj):
     return True, loc
 
 
+# Emptied, never blocking: a new row may have taken the deleted one's name, so restoring it could be refused.
+def _restore_logged(obj):
+    dropped = []
+    for field in _RESTORE_CLEARS.get(obj._meta.model_name, ()):
+        if getattr(obj, f"{field}_id", None) is not None and getattr(obj, field).deleted_at is not None:
+            setattr(obj, field, None)
+            label = source(str, obj._meta.get_field(field).verbose_name)
+            dropped.append(label[0].upper() + label[1:])
+    obj.restore()
+    log_activity(obj, Verb.RESTORED, "restored")
+    if dropped:
+        log_activity(obj, Verb.EDITED, "edited", **_bulk_params(dropped, []))
+
+
 def _trash_rows():
     rows = []
     kinds = _entity_kinds()
@@ -9842,12 +9969,12 @@ def _trash_rows():
         for obj in qs:
             rows.append({
                 "etype": etype, "obj": obj, "token": f"{etype}:{obj.pk}",
-                "label": entity_label(obj), "kind": kind,
-                "icon": "icons/lucide/%s.html" % kind["icon"],
+                "label": entity_label(obj), "id_note": _id_note(obj), "kind": kind,
+                "icon": "icons/lucide/%s.html" % kind["icon"], "icon_tip": kind["one"],
                 "deleted_at": obj.deleted_at, "deleted_by": obj.deleted_by,
                 "created_at": obj.created_at, "created_by": obj.created_by,
                 "batch": obj.delete_batch,
-                "off": _restore_block(obj) is not None,
+                "off": _restore_block(obj) or "",
             })
     rows.sort(key=lambda r: (r["deleted_at"], r["obj"].pk), reverse=True)
     return rows
@@ -9958,8 +10085,14 @@ def trash_restore_confirm(request):
     deleted = Assembly.all_objects.filter(pk__in=_selected_assembly_ids(tokens),
                                           deleted_at__isnull=False).order_by("pk")
     trees = [node for node in map(_returning_contents, deleted) if node["items"] or node["piles"]]
+    names = []
+    for etype, _sep, sid in (t.partition(":") for t in tokens):
+        obj = (_trash_model(etype).all_objects.filter(pk=int(sid)).first()
+               if etype in _TRASH_TYPES and sid.isdigit() else None)
+        names.append(entity_label(obj) if obj is not None else "")
     return render(request, "inventory/_restore_modal.html",
-                  {"tokens": tokens, "count": len(tokens), "trees": trees})
+                  {"tokens": tokens, "count": len(tokens), "trees": trees, "names": names,
+                   "bulk": request.GET.get("how") == "bulk"})
 
 
 # Every refusal is re-checked here through _restore_block, never trusted from the page.
@@ -9983,8 +10116,7 @@ def trash_restore(request):
             refused.append(block)
             continue
         moved, before = _restore_home(obj)
-        obj.restore()
-        log_activity(obj, Verb.RESTORED, "restored")
+        _restore_logged(obj)
         if moved:
             _log_move(obj, before)
         if isinstance(obj, Maintenance):
@@ -10036,9 +10168,10 @@ def _shown_rung(u, area, admin):
     return perms.Level(getattr(u, perms.FIELD[area], perms.Level.NONE))
 
 
+# Each <action>_off is the refusal's sentence, or "" when allowed: the greyed control shows it.
 def _user_refusals(request, u, *actions):
     for action in actions:
-        setattr(u, f"{action}_off", _user_block(request.user, u, action) is not None)
+        setattr(u, f"{action}_off", _user_block(request.user, u, action) or "")
 
 
 # Forgot password and 2FA get a column and a filter group only while the feature is on.
@@ -10187,7 +10320,6 @@ def user_create(request):
         fail(request, _("Check the form"))
     return render(request, "inventory/entity_form.html",
                   {"form": form, "instance": None, "title": _("New user"),
-                   "cancel_url": "inventory:user_list", "back_to": _back_url(request),
                    **_section("user")})
 
 
@@ -10204,7 +10336,7 @@ def user_edit(request, pk):
         fail(request, _("Check the form"))
     return render(request, "inventory/entity_form.html",
                   {"form": form, "instance": obj,
-                   "cancel_url": "inventory:user_list", "next": _next_url(request),
+                   "next": _next_url(request),
                    **_entity_page(obj, "edit")})
 
 
@@ -10260,7 +10392,8 @@ def user_password_link(request, pk):
     target = get_object_or_404(get_user_model(), pk=pk)
     log_activity(target, Verb.EDITED, "password_link")
     ok(request, _("Link created"))
-    return render(request, "inventory/_password_link.html", {"obj": target, "password_link": passwords.link(target)})
+    return render(request, "inventory/_password_link.html",
+                  {"obj": target, "password_link": passwords.link(target, passwords.CREATED)})
 
 
 @login_required
@@ -10342,7 +10475,7 @@ def user_delete(request, pk):
     held = _user_holdings(target)
     if request.method != "POST":
         return render(request, "inventory/_user_delete_modal.html", {
-            "target": target, "held": held[:_POPUP_SHOWN], "held_more": len(held) > _POPUP_SHOWN,
+            "target": target, "held": held, "held_n": len(held),
             "home": SystemSettings.load().default_item_location})
     who = target.email
     with transaction.atomic():
@@ -10544,9 +10677,8 @@ def phone_assign_list_open(request):
 def _phone_assign_ctx(request, assembly, ask=None):
     rows, _complete = _assembly_checklist(assembly)
     done, total = _build_progress(rows)
-    cfg = SystemSettings.load()
     for r in rows:
-        r["state"] = "in" if r["complete"] else _checklist_state(r, cfg)
+        r["state"] = "in" if r["complete"] else _checklist_state(r)
     rows.sort(key=lambda r: _PHONE_ASSIGN_ORDER[r["state"]])
     return {"obj": assembly, "rows": rows, "done": done, "total": total, "ask": ask,
             "page_url": reverse("phone_assign", args=[assembly.pk]),
@@ -10599,7 +10731,7 @@ def phone_assign_find(request, pk):
     items = Item.objects.none()
     if q:
         rows, _complete = _assembly_checklist(assembly)
-        items = _addable_missing(rows, SystemSettings.load())
+        items = _addable_missing(rows)
         items = _id_found(items.select_related(*_PHONE_ITEM_JOINS), q)
     return _phone_found(request, _phone_item_rows(items), q, reverse("phone_assign_scan", args=[pk]),
                         _("No item you can add matches."))

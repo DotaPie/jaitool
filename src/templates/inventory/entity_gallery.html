@@ -32,12 +32,12 @@
         <button type="button" class="btn" @click="openBulkDownload('{{ zip_url }}')">
           {% include "icons/lucide/download.html" %}<span>{% trans "Download multiple" %}</span>
         </button>
-        {% if can.edit %}
+        {% if can.delete %}
         <button type="button" class="btn danger-icon" @click="openBulkDelete()">
           {% include "icons/lucide/trash.html" %}<span>{% trans "Delete multiple" %}</span>
         </button>
         {% else %}
-        {% include "inventory/_off_btn.html" with cls="btn danger-icon" icon="icons/lucide/trash.html" label=_("Delete multiple") %}
+        {% include "inventory/_off_btn.html" with why=can.delete_why cls="btn danger-icon" icon="icons/lucide/trash.html" label=_("Delete multiple") %}
         {% endif %}
       </div>
     </div>
@@ -46,7 +46,7 @@
       {% include "inventory/_gallery_grid.html" %}
     </div>
 
-    {% include "inventory/_delete_modal.html" with ask_many_key="delete_images" %}
+    {% include "inventory/_delete_modal.html" with ask_many_key="delete_images" warn=_("This can't be undone.") %}
   </div>
 
   <div class="lightbox" x-show="viewing" x-cloak @click="close()"
@@ -61,7 +61,7 @@
                 aria-label="{% trans 'Close' %}">{% include "icons/lucide/close.html" %}</button>
       </span>
     </div>
-    <button type="button" class="icon-btn lb-arrow lb-prev" @click.stop="prev()"
+    <button type="button" class="icon-btn lb-arrow lb-prev" @click.stop="prev()" data-why="{% trans 'Only one picture' %}"
             :class="{ 'is-off': count < 2 }" :aria-disabled="count < 2"
             aria-label="{% trans 'Previous' %}">
       {% include "icons/lucide/chevron_left.html" %}
@@ -69,7 +69,7 @@
     <figure class="lb-stage" :class="{ 'is-loading': loading }" @click.stop>
       <img :src="src || null" :alt="item.name" @load="loaded()" @error="loaded()">
     </figure>
-    <button type="button" class="icon-btn lb-arrow lb-next" @click.stop="next()"
+    <button type="button" class="icon-btn lb-arrow lb-next" @click.stop="next()" data-why="{% trans 'Only one picture' %}"
             :class="{ 'is-off': count < 2 }" :aria-disabled="count < 2"
             aria-label="{% trans 'Next' %}">
       {% include "icons/lucide/chevron_right.html" %}

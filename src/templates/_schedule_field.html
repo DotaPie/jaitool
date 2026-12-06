@@ -14,6 +14,7 @@
        @click.self="cancel()" @keydown.escape.window="modalOpen && cancel()">
     <div class="modal-card modal-form">
       <h2>{{ heading }}</h2>
+      <p class="modal-sub">{% trans "Choose the days or the interval, and the time." %}</p>
       <div class="form-rows form-rows--fixed">
         <label>{% trans "Repeat" %}</label>
         <div class="field">

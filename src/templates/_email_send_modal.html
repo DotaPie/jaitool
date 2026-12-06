@@ -4,6 +4,7 @@
        @click.self="busy || (send = '')" @keydown.escape.window="!busy && send === '{{ which }}' && (send = '')">
     <div class="modal-card modal-fit">
       <h2>{{ heading }}</h2>
+      <p class="modal-sub">{% if which == "test" %}{% trans "Sends a test email to check these settings." %}{% else %}{% trans "Sends the summary email now." %}{% endif %}</p>
       <form novalidate hx-post="{{ url }}" hx-include="#settings-form" hx-swap="none"
             @submit="busy = true" @htmx:after-request="sent()">
         <div class="form-rows">

@@ -1,5 +1,5 @@
 {% load i18n %}
 {% trans "Documentation" as lbl_docs %}{% trans "GitHub repository" as lbl_repo %}{% trans "Donate" as lbl_donate %}
-<a class="{{ cls }}" href="https://jaitool.com/documentation" target="_blank" rel="noopener" title="{{ lbl_docs }}" aria-label="{{ lbl_docs }}">{% include "icons/lucide/book.html" %}</a>
-<a class="{{ cls }}" href="{{ REPO_URL }}" target="_blank" rel="noopener" title="{{ lbl_repo }}" aria-label="{{ lbl_repo }}">{% include "icons/octicons/github.html" %}</a>
-<a class="{{ cls }} donate" href="https://ko-fi.com/dotapie" target="_blank" rel="noopener" title="{{ lbl_donate }}" aria-label="{{ lbl_donate }}">{% include "icons/lucide/heart.html" %}</a>
+<a class="{{ cls }}" href="{{ DOCS_URL }}" target="_blank" rel="noopener" aria-label="{{ lbl_docs }}">{% include "icons/lucide/book.html" %}</a>
+<a class="{{ cls }}" href="{{ REPO_URL }}" target="_blank" rel="noopener" aria-label="{{ lbl_repo }}">{% include "icons/octicons/github.html" %}</a>
+<a class="{{ cls }} donate" href="https://ko-fi.com/dotapie" target="_blank" rel="noopener" aria-label="{{ lbl_donate }}">{% include "icons/lucide/heart.html" %}</a>

@@ -12,19 +12,27 @@ from core import plurals
 register = template.Library()
 
 QUESTIONS = {
-    "delete_items": lambda n: ngettext("Delete {n} item?", "Delete {n} items?", n),
-    "delete_lots": lambda n: ngettext("Delete {n} lot?", "Delete {n} lots?", n),
-    "delete_invoices": lambda n: ngettext("Delete {n} invoice?", "Delete {n} invoices?", n),
+    "delete_items": lambda n: ngettext("Do you want to delete {n} item?", "Do you want to delete {n} items?", n),
+    "delete_lots": lambda n: ngettext("Do you want to delete {n} lot?", "Do you want to delete {n} lots?", n),
+    "delete_invoices": lambda n: ngettext(
+        "Do you want to delete {n} invoice?", "Do you want to delete {n} invoices?", n),
     "delete_maintenance": lambda n: ngettext(
-        "Delete {n} maintenance record?", "Delete {n} maintenance records?", n),
-    "delete_files": lambda n: ngettext("Delete {n} file?", "Delete {n} files?", n),
-    "delete_images": lambda n: ngettext("Delete {n} image?", "Delete {n} images?", n),
-    "assign_items": lambda n: ngettext("Assign {n} item", "Assign {n} items", n),
-    "assign_lots": lambda n: ngettext("Assign {n} lot", "Assign {n} lots", n),
-    "assign_assemblies": lambda n: ngettext("Assign {n} assembly", "Assign {n} assemblies", n),
-    "remove_items": lambda n: ngettext("Remove {n} item?", "Remove {n} items?", n),
-    "remove_blueprints": lambda n: ngettext("Remove {n} blueprint?", "Remove {n} blueprints?", n),
-    "create_items": lambda n: ngettext("Create {n} item?", "Create {n} items?", n),
+        "Do you want to delete {n} maintenance record?", "Do you want to delete {n} maintenance records?", n),
+    "delete_files": lambda n: ngettext("Do you want to delete {n} file?", "Do you want to delete {n} files?", n),
+    "delete_images": lambda n: ngettext("Do you want to delete {n} image?", "Do you want to delete {n} images?", n),
+    "assign_items": lambda n: ngettext(
+        "Where do you want to assign {n} item?", "Where do you want to assign {n} items?", n),
+    "assign_lots": lambda n: ngettext(
+        "Where do you want to assign {n} lot?", "Where do you want to assign {n} lots?", n),
+    "assign_assemblies": lambda n: ngettext(
+        "Where do you want to assign {n} assembly?", "Where do you want to assign {n} assemblies?", n),
+    "assign_skipped": lambda n: ngettext(
+        "{n} item is in an assembly and will not be assigned.",
+        "{n} items are in an assembly and will not be assigned.", n),
+    "remove_items": lambda n: ngettext("Do you want to remove {n} item?", "Do you want to remove {n} items?", n),
+    "remove_blueprints": lambda n: ngettext(
+        "Do you want to remove {n} blueprint?", "Do you want to remove {n} blueprints?", n),
+    "create_items": lambda n: ngettext("Do you want to create {n} item?", "Do you want to create {n} items?", n),
 }
 
 

@@ -41,7 +41,7 @@
       {% url 'inventory:user_delete' u.pk as delete_url %}
       {% url 'inventory:user_create' as user_create_url %}
       {% if u.delete_off %}
-      {% include "inventory/_row_actions.html" with perms_url=u.perms_url actions_url=u.actions_url copy_create_url=user_create_url copy_id=u.pk del_off=True %}
+      {% include "inventory/_row_actions.html" with perms_url=u.perms_url actions_url=u.actions_url copy_create_url=user_create_url copy_id=u.pk del_off=u.delete_off %}
       {% else %}
       {% include "inventory/_row_actions.html" with perms_url=u.perms_url actions_url=u.actions_url copy_create_url=user_create_url copy_id=u.pk del_modal_url=delete_url %}
       {% endif %}

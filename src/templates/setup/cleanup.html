@@ -2,7 +2,7 @@
 
 {% block body %}
 {{ schedules|json_script:"schedules-data" }}
-<form method="post" novalidate x-data="{ cleanup: {{ form.cleanup_auto_enabled.value|yesno:"true,false,false" }} }">
+<form method="post" novalidate x-data="{ purge: {{ form.purge_deleted.value|yesno:"true,false,false" }} }">
   {% csrf_token %}
   <div class="form-rows">
     {% include "_settings_cleanup.html" %}

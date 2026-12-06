@@ -49,10 +49,13 @@ def tick():
         with connection.cursor() as cur:
             cur.execute("SELECT pg_try_advisory_lock(%s)", [LOCK_KEY])
             got = bool(cur.fetchone()[0])
-        if got:
-            # Imported here: the digest is built from inventory's views, which import core.
-            from inventory import digest
+        # Imported here: the digest is built from inventory's views, and setup from its models, which import core.
+        from inventory import digest
 
+        from . import setup
+
+        # Nothing runs before the wizard is finished: a backup would hold only an empty database.
+        if got and not setup.needed():
             for job in (backups.run_due, cleanup.run_due, digest.run_due):
                 try:
                     job()

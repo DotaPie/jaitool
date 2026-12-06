@@ -41,7 +41,7 @@ PURGE_ORDER = (
 
 
 def cutoff(cfg):
-    if not cfg.cleanup_auto_enabled:
+    if not cfg.purge_deleted:
         return None
     n = max(1, int(cfg.cleanup_after_n or 1))
     now = timezone.now()
@@ -126,12 +126,24 @@ def purge_owned(obj):
             _drop(row)
 
 
+# At once and for good, files too: Restore deleted never lists a gallery image or an attachment.
+def remove_upload(row):
+    names = [f.name for f in (getattr(row, "file", None), getattr(row, "thumb", None)) if f]
+    _drop(row)
+    for name in names:
+        try:
+            default_storage.delete(name)
+        except OSError:
+            pass      # the next sweep collects it
+
+
 def _purge(obj):
     purge_owned(obj)
     _drop(obj)
 
 
 # Files go after the rows, so whatever this purge orphaned is collected in the same sweep.
+# The switch governs deleted rows only: unused files are swept on the schedule either way.
 def sweep(cfg=None):
     from .models import SystemSettings
 

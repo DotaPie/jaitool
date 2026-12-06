@@ -8,6 +8,7 @@ from decimal import Decimal
 
 from django import forms
 from django.contrib.auth import get_user_model
+from django.core.validators import MinValueValidator
 from django.forms.models import model_to_dict
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -220,6 +221,11 @@ class _DefaultThumbnailMixin(ImageUploadMixin):
 # Entity forms
 # ---------------------------------------------------------------------------
 
+# Edit multiple's Thumbnail: the edit form's checks, on the one picture every ticked row takes.
+class BulkThumbnailForm(ImageUploadMixin, forms.Form):
+    image = forms.ImageField(required=False)
+
+
 class DefaultThumbnailForm(ImageUploadMixin, forms.ModelForm):
     class Meta:
         model = DefaultThumbnail
@@ -299,6 +305,13 @@ class LocationForm(_DefaultThumbnailMixin, _TypeSchemaFieldsMixin, _UniqueActive
     class Meta:
         model = Location
         fields = ["name", "image", "warehouse", "address", "latitude", "longitude", "note"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        # New stock and stock leaving an assembly go to the default, and System settings offers only warehouses.
+        if self.instance.pk and self.instance.is_default:
+            self.fields["warehouse"].disabled = True
 
 
 class CustomerForm(_DefaultThumbnailMixin, _TypeSchemaFieldsMixin, _UniqueActiveNameMixin, forms.ModelForm):
@@ -521,6 +534,10 @@ class ItemBlueprintForm(ImageUploadMixin, _AlarmMixin, _UniqueActiveNameMixin, f
         self.fields["manufacturer"].widget.attrs.update(SEARCHABLE)
         if not self.lot:
             del self.fields["unit"]
+
+        # Locked, never converted: a lot of 6.5 m would become 6.5 pcs.
+        elif self.instance.pk and self.instance.unit_in_use():
+            self.fields["unit"].disabled = True
         self._arm_alarm("any" if self.lot else "1")
         q = self.instance.min_stock if self.instance.pk else None
         if q is not None:
@@ -541,11 +558,6 @@ class ItemBlueprintForm(ImageUploadMixin, _AlarmMixin, _UniqueActiveNameMixin, f
         return value
 
 
-def _fractional_tier(blueprint, min_qty):
-    return ((blueprint.is_individual or blueprint.unit not in DECIMAL_UNITS)
-            and min_qty != min_qty.to_integral_value())
-
-
 class SourcingForm(forms.Form):
     supplier = forms.ModelChoiceField(queryset=Partner.objects.filter(role__in=Partner.SUPPLIERS))
     lead_time_days = forms.IntegerField(required=False, min_value=0)
@@ -562,7 +574,7 @@ class PriceTierForm(forms.Form):
 
     def clean_min_qty(self):
         value = self.cleaned_data["min_qty"]
-        if _fractional_tier(self.blueprint, value):
+        if self.blueprint.fractional(value):
             raise forms.ValidationError(_("Enter a whole number."))
         return value
 
@@ -594,7 +606,7 @@ class SupplierPriceForm(forms.Form):
     def clean(self):
         cleaned = super().clean()
         blueprint, min_qty = cleaned.get("blueprint"), cleaned.get("min_qty")
-        if blueprint and min_qty is not None and _fractional_tier(blueprint, min_qty):
+        if blueprint and min_qty is not None and blueprint.fractional(min_qty):
             self.add_error("min_qty", _("Enter a whole number."))
         return cleaned
 
@@ -737,6 +749,7 @@ class ItemForm(ImageUploadMixin, _UniqueActiveNameMixin, forms.ModelForm):
         self.fields["blueprint"].empty_label = _("- Choose a blueprint -")
         self.fields["blueprint"].widget.attrs[":class"] = "{ 'is-unset': !blueprintId }"
         self.fields["quantity"].widget.attrs.update({"min": "0", "step": "1", ":step": "qtyStep"})
+        self.fields["quantity"].validators.append(MinValueValidator(0))
         if self.instance and self.instance.pk and self.instance.quantity is not None:
             q = self.instance.quantity
             self.initial["quantity"] = q.quantize(Decimal(1)) if q == q.to_integral_value() else q.normalize()
@@ -789,7 +802,8 @@ class ItemForm(ImageUploadMixin, _UniqueActiveNameMixin, forms.ModelForm):
                 # Per-unit flags mean nothing on a pool, and a hidden checkbox still POSTs.
                 cleaned["reserved"] = cleaned["faulty"] = cleaned["retired"] = False
                 if quantity is None:
-                    self.add_error("quantity", _("Enter a quantity."))
+                    if "quantity" not in self.errors:
+                        self.add_error("quantity", _("Enter a quantity."))
                 elif blueprint.unit not in DECIMAL_UNITS and quantity != quantity.to_integral_value():
                     self.add_error(
                         "quantity",
@@ -808,9 +822,10 @@ class ItemForm(ImageUploadMixin, _UniqueActiveNameMixin, forms.ModelForm):
             return cleaned
 
         if blueprint and not blueprint.is_individual:
-            # A lot sits in a warehouse and is held by no user, even on a hand-made POST.
+            # A lot sits in a warehouse, held by no user and kept for no customer, even on a hand-made POST.
             cleaned["assigned_user"] = None
             cleaned["due_date"] = None
+            cleaned["customer"] = None
             loc = cleaned.get("assigned_location")
             if not loc:
                 self.add_error("assigned_location", _("Choose a location."))

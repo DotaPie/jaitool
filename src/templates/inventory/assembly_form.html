@@ -9,9 +9,8 @@
 {{ field_values_data|json_script:"values-data" }}
 <div class="page-head">
   {% include "_page_title.html" with title=head_new %}
-  {% url 'inventory:assembly_list' as back_url %}{% include "_back_button.html" with fallback=back_to|default:back_url %}
 </div>
-{% if tabs %}{% include "inventory/_entity_tabs.html" with guard=1 %}{% endif %}
+{% if tabs %}{% include "inventory/_entity_tabs.html" %}{% endif %}
 <div class="edit-layout">
 <form class="edit-main card" method="post" enctype="multipart/form-data" novalidate data-guard
       x-data="assemblyForm('{{ form.assign_mode.value|default:"location"|escapejs }}', '{{ form.blueprint.value|default:"" }}', {{ form.next_id|default:"null" }})">
@@ -51,14 +50,14 @@
       </div>
       {% endif %}
 
-      <label for="{{ form.blueprint.id_for_label }}">{% trans "Blueprint" %}<span class="req">*</span>{% if instance %}<span class="label-ico">{% include "icons/lucide/lock.html" %}</span>{% elif copy_from %}<span class="label-ico">{% include "icons/lucide/lock.html" %}</span>{% endif %}</label>
+      <label for="{{ form.blueprint.id_for_label }}">{% trans "Blueprint" %}<span class="req">*</span>{% if instance %}<span class="label-ico" role="img" aria-label="{% trans 'Locked' %}">{% include "icons/lucide/lock.html" %}</span>{% elif copy_from %}<span class="label-ico" role="img" aria-label="{% trans 'Locked' %}">{% include "icons/lucide/lock.html" %}</span>{% endif %}</label>
       <div class="field">
         {% if locked_blueprint %}<a class="ref-link" href="{% url 'inventory:assembly_blueprint_preview' locked_blueprint.id %}">{{ locked_blueprint.name }}</a>
         {% else %}{{ form.blueprint }}{% endif %}
         {% for e in form.blueprint.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
       </div>
 
-      <label for="{{ form.name.id_for_label }}">{% trans "Name" %}<span class="label-ico">{% include "icons/lucide/unique.html" %}</span></label>
+      <label for="{{ form.name.id_for_label }}">{% trans "Name" %}<span class="label-ico" role="img" aria-label="{% trans 'Unique' %}">{% include "icons/lucide/unique.html" %}</span></label>
       <div class="field">
         {{ form.name }}
         {% for e in form.name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}

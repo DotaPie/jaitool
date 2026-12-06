@@ -1,7 +1,11 @@
 {% load i18n %}
 <div class="modal-overlay" data-dismiss>
   <div class="modal-card{% if trees %} modal-wide{% endif %}">
-    <h2>{% blocktrans count n=count %}Restore {{ n }} row{% plural %}Restore {{ n }} rows{% endblocktrans %}</h2>
+    <h2>{% if bulk %}{% trans "Restore multiple" %}{% else %}{% trans "Restore" %}{% endif %}</h2>
+    <p class="modal-sub">{% if count == 1 %}{% blocktrans with name=names.0 %}Do you want to restore {{ name }}?{% endblocktrans %}{% else %}{% blocktrans count n=count %}Do you want to restore {{ n }} row?{% plural %}Do you want to restore {{ n }} rows?{% endblocktrans %}{% endif %}</p>
+    {% if count > 1 and names %}
+    <ul class="modal-list">{% for n in names %}<li>{{ n }}</li>{% endfor %}</ul>
+    {% endif %}
     {% if trees %}
     <ul class="tree">
       {% for node in trees %}{% include "inventory/_assembly_contents_list.html" with node=node %}{% endfor %}

@@ -5,12 +5,13 @@
   {% include "inventory/_table_controls.html" %}
   <div class="toolbar-actions">
     <div class="tool-group">
-      <a class="btn" href="{% url 'inventory:field_schema' 'location' %}">{% include "icons/lucide/fields.html" %}{% trans "Edit custom fields" %}</a>
+      {% if can.edit %}<a class="btn" href="{% url 'inventory:field_schema' 'location' %}">{% include "icons/lucide/fields.html" %}{% trans "Edit custom fields" %}</a>
+      {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn" icon="icons/lucide/fields.html" label=_("Edit custom fields") %}{% endif %}
     </div>
     <div class="tool-group">
       {% include "inventory/_thumbnail_button.html" %}
       {% if can.edit %}<a class="btn primary" href="{% url 'inventory:location_create' %}">{% include "icons/lucide/plus.html" %}{% trans "New location" %}</a>
-      {% else %}{% include "inventory/_off_btn.html" with cls="btn primary" icon="icons/lucide/plus.html" label=_("New location") %}{% endif %}
+      {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn primary" icon="icons/lucide/plus.html" label=_("New location") %}{% endif %}
     </div>
   </div>
 </div>
@@ -25,11 +26,12 @@
     {% for loc in page_obj %}
     {% url 'inventory:location_create' as location_create_url %}
     {% url 'inventory:location_delete' loc.id as delete_url %}
-    {% url 'inventory:location_map' loc.id as map_url %}
+    {% url 'inventory:location_stock' loc.id as stock_url %}
+    {% if maps %}{% url 'inventory:location_map' loc.id as map_url %}{% endif %}
     <tr class="row-link" data-href="{% url 'inventory:location_preview' loc.id %}">
       {% if 'id' in shown %}<td class="col-id muted">#{{ loc.id }}</td>{% endif %}
       {% if 'thumb' in shown %}<td class="col-thumb">{% include "inventory/_thumb.html" with image=loc.image %}</td>{% endif %}
-      {% if 'name' in shown %}<td><span class="name-cell">{% if loc.id == default_location_id %}<span class="assign-ico">{% include "icons/lucide/star.html" %}</span>{% endif %}{% if loc.warehouse %}<span class="assign-ico">{% include "icons/lucide/warehouse.html" %}</span>{% endif %}{{ loc.name }}</span></td>{% endif %}
+      {% if 'name' in shown %}<td><span class="name-cell">{% if loc.id == default_location_id %}<span class="assign-ico" role="img" aria-label="{% trans 'Warehouse location for new items' %}">{% include "icons/lucide/star.html" %}</span>{% endif %}{% if loc.warehouse %}<span class="assign-ico" role="img" aria-label="{% trans 'Warehouse location' %}">{% include "icons/lucide/warehouse.html" %}</span>{% endif %}{{ loc.name }}</span></td>{% endif %}
       {% if 'warehouse' in shown %}<td class="col-status" data-csv="{{ loc.warehouse|yesno:'true,false' }}">{% if loc.warehouse %}<span class="state-pill state-warehouse">{% trans "Yes" %}</span>{% else %}<span class="state-pill state-non_warehouse">{% trans "No" %}</span>{% endif %}</td>{% endif %}
       {% if 'address' in shown %}<td class="muted">{{ loc.address }}</td>{% endif %}
       {% if 'latitude' in shown %}<td class="col-num muted">{% if loc.latitude != None %}{{ loc.latitude|unlocalize }}{% endif %}</td>{% endif %}
@@ -37,11 +39,11 @@
       {% include "inventory/_created_cells.html" with row=loc %}
       {% include "inventory/_cf_cells.html" with cells=loc.cf_cells %}
       {% if loc.id == default_location_id %}
-      {% include "inventory/_row_actions.html" with map_url=map_url del_off=True copy_create_url=location_create_url copy_id=loc.id %}
+      {% include "inventory/_row_actions.html" with stock_url=stock_url map_url=map_url map_off=loc.map_off del_off=_("Default location") copy_create_url=location_create_url copy_id=loc.id %}
       {% elif loc.in_use %}
-      {% include "inventory/_row_actions.html" with map_url=map_url del_off=True copy_create_url=location_create_url copy_id=loc.id %}
+      {% include "inventory/_row_actions.html" with stock_url=stock_url map_url=map_url map_off=loc.map_off del_off=_("In use") copy_create_url=location_create_url copy_id=loc.id %}
       {% else %}
-      {% include "inventory/_row_actions.html" with map_url=map_url delete_url=delete_url del_name=loc.name copy_create_url=location_create_url copy_id=loc.id %}
+      {% include "inventory/_row_actions.html" with stock_url=stock_url map_url=map_url map_off=loc.map_off delete_url=delete_url del_name=loc.name copy_create_url=location_create_url copy_id=loc.id %}
       {% endif %}
     </tr>
     {% endfor %}

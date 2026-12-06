@@ -10,14 +10,14 @@
 <div x-data="tabbed('{{ open_tab }}', { digest: {{ form.email_digest.value|yesno:"true,false,false" }}, thumbs: {{ form.different_thumbnail_corners.value|yesno:"true,false,false" }}, tfaOpen: false })">
 <nav class="entity-tabs" aria-label="{% trans 'Sections' %}">
   <button type="button" class="entity-tab" :class="{ active: tab === 'general' }"
-          @click="tab = 'general'">{% include "icons/lucide/settings.html" %}{% include "_tab_label.html" with label=_("General") only %}</button>
+          @click="go('general')">{% include "icons/lucide/settings.html" %}{% include "_tab_label.html" with label=_("General") only %}</button>
   <button type="button" class="entity-tab" :class="{ active: tab === 'security' }"
-          @click="tab = 'security'">{% include "icons/lucide/lock.html" %}{% include "_tab_label.html" with label=_("Security") only %}</button>
+          @click="go('security')">{% include "icons/lucide/lock.html" %}{% include "_tab_label.html" with label=_("Security") only %}</button>
   <button type="button" class="entity-tab" :class="{ active: tab === 'tables' }"
-          @click="tab = 'tables'">{% include "icons/lucide/columns.html" %}{% include "_tab_label.html" with label=_("Tables") only %}</button>
+          @click="go('tables')">{% include "icons/lucide/columns.html" %}{% include "_tab_label.html" with label=_("Tables") only %}</button>
   {% if email_on %}
   <button type="button" class="entity-tab" :class="{ active: tab === 'email' }"
-          @click="tab = 'email'">{% include "icons/lucide/mail.html" %}{% include "_tab_label.html" with label=_("Email summary") only %}</button>
+          @click="go('email')">{% include "icons/lucide/mail.html" %}{% include "_tab_label.html" with label=_("Email summary") only %}</button>
   {% endif %}
 </nav>
 
@@ -28,7 +28,7 @@
   <div class="card-scroll">
   <div class="form-body">
     <div class="form-rows" x-show="tab === 'general'" x-cloak>
-      <label>{% trans 'Email' %}<span class="label-ico">{% include "icons/lucide/lock.html" %}</span></label>
+      <label>{% trans 'Email' %}<span class="label-ico" role="img" aria-label="{% trans 'Locked' %}">{% include "icons/lucide/lock.html" %}</span></label>
       <div class="field">
         <div class="field-text">{{ user.email }}</div>
       </div>
@@ -101,7 +101,7 @@
         {% elif two_factor == "optional" %}
         <button type="button" id="two-factor-btn" class="btn primary" @click="tfaOpen = true">{% include "icons/lucide/two_factor.html" %}{% trans "Remove 2FA" %}</button>
         {% else %}
-        <span id="two-factor-btn" class="btn primary is-off" aria-disabled="true">{% include "icons/lucide/two_factor.html" %}{% trans "Remove 2FA" %}</span>
+        <span id="two-factor-btn" class="btn primary is-off" aria-disabled="true" data-why="{% trans 'Two-factor authentication is required' %}">{% include "icons/lucide/two_factor.html" %}{% trans "Remove 2FA" %}</span>
         {% endif %}
       </div>
       {% endif %}
@@ -156,7 +156,8 @@
 {% if two_factor_key %}
 <div class="modal-overlay" x-show="tfaOpen" x-cloak @click.self="tfaOpen = false" @keydown.escape.window="tfaOpen = false">
   <div class="modal-card">
-    <h2>{% trans "Two-factor authentication" %}</h2>
+    <h2>{% trans "Add 2FA" %}</h2>
+    <p class="modal-sub">{% trans "Scan the code with your authenticator app, then type the code it shows." %}</p>
     <div class="phone-qr">{{ two_factor_qr }}</div>
     <form method="post" action="{% url 'two_factor_on' %}" x-data="copyLink()" data-url="{{ two_factor_key }}">
       {% csrf_token %}
@@ -183,7 +184,8 @@
 {% elif two_factor == "optional" %}
 <div class="modal-overlay" x-show="tfaOpen" x-cloak @click.self="tfaOpen = false" @keydown.escape.window="tfaOpen = false">
   <div class="modal-card">
-    <h2>{% trans "Remove two-factor authentication?" %}</h2>
+    <h2>{% trans "Remove 2FA" %}</h2>
+    <p class="modal-sub">{% trans "Type a code from your authenticator app to remove two-factor authentication." %}</p>
     <form method="post" action="{% url 'two_factor_off' %}">
       {% csrf_token %}
       <div class="form-rows">

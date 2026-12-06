@@ -11,23 +11,21 @@
 <div x-data="tabbed('{{ open_tab }}', {
               qr: {{ form.qr_sign_in_limited.value|yesno:"true,false,false" }},
               auto: {{ form.backup_auto_enabled.value|yesno:"true,false,false" }},
-              cleanup: {{ form.cleanup_auto_enabled.value|yesno:"true,false,false" }},
+              purge: {{ form.purge_deleted.value|yesno:"true,false,false" }},
               mail: {{ form.email_enabled.value|yesno:"true,false,false" }}, send: '' })">
   <nav class="entity-tabs" aria-label="{% trans 'Sections' %}">
     <button type="button" class="entity-tab" :class="{ active: tab === 'general' }"
-            @click="tab = 'general'">{% include "icons/lucide/settings.html" %}{% include "_tab_label.html" with label=_("General") only %}</button>
+            @click="go('general')">{% include "icons/lucide/settings.html" %}{% include "_tab_label.html" with label=_("General") only %}</button>
     <button type="button" class="entity-tab" :class="{ active: tab === 'security' }"
-            @click="tab = 'security'">{% include "icons/lucide/lock.html" %}{% include "_tab_label.html" with label=_("Security") only %}</button>
+            @click="go('security')">{% include "icons/lucide/lock.html" %}{% include "_tab_label.html" with label=_("Security") only %}</button>
     <button type="button" class="entity-tab" :class="{ active: tab === 'backups' }"
-            @click="tab = 'backups'">{% include "icons/lucide/archive.html" %}{% include "_tab_label.html" with label=_("Backups") only %}</button>
+            @click="go('backups')">{% include "icons/lucide/archive.html" %}{% include "_tab_label.html" with label=_("Backups") only %}</button>
     <button type="button" class="entity-tab" :class="{ active: tab === 'cleanup' }"
-            @click="tab = 'cleanup'">{% include "icons/lucide/trash.html" %}{% include "_tab_label.html" with label=_("Automatic cleanup") only %}</button>
+            @click="go('cleanup')">{% include "icons/lucide/trash.html" %}{% include "_tab_label.html" with label=_("Automatic cleanup") only %}</button>
     <button type="button" class="entity-tab" :class="{ active: tab === 'email' }"
-            @click="tab = 'email'">{% include "icons/lucide/mail.html" %}{% include "_tab_label.html" with label=_("Email") only %}</button>
+            @click="go('email')">{% include "icons/lucide/mail.html" %}{% include "_tab_label.html" with label=_("Email") only %}</button>
     <button type="button" class="entity-tab" :class="{ active: tab === 'alerts' }"
-            @click="tab = 'alerts'">{% include "icons/lucide/overview.html" %}{% include "_tab_label.html" with label=_("Attention & Ongoing") only %}</button>
-    <button type="button" class="entity-tab" :class="{ active: tab === 'assemblies' }"
-            @click="tab = 'assemblies'">{% include "icons/lucide/assembly.html" %}{% include "_tab_label.html" with label=_("Assemblies") only %}</button>
+            @click="go('alerts')">{% include "icons/lucide/overview.html" %}{% include "_tab_label.html" with label=_("Attention & Ongoing") only %}</button>
   </nav>
 
   <form class="edit-main card" id="settings-form" method="post" novalidate data-guard>
@@ -99,16 +97,6 @@
 
       <div class="form-rows" x-show="tab === 'security'" x-cloak>
         {% include "_settings_security.html" %}
-      </div>
-
-      <div class="form-rows" x-show="tab === 'assemblies'" x-cloak>
-        {% for field in assembly_toggles %}
-        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-        <div class="field">
-          {{ field }}
-          {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
-        </div>
-        {% endfor %}
       </div>
 
       <div class="form-rows" x-show="tab === 'alerts'" x-cloak>
