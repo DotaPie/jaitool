@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: JAI Tool\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 14:30+0000\n"
+"POT-Creation-Date: 2026-12-07 11:50+0000\n"
 "Language-Team: Slovak\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
@@ -2576,6 +2576,14 @@ msgid "The quantity has to be greater than zero."
 msgstr "Množstvo musí byť väčšie ako nula."
 
 #: inventory/forms.py
+msgid "Enter a VAT amount, or a rate such as 20%."
+msgstr "Zadajte sumu DPH alebo sadzbu, napríklad 20 %."
+
+#: inventory/forms.py inventory/views.py
+msgid "Enter a VAT rate from 0 to 100 %"
+msgstr "Zadajte sadzbu DPH od 0 do 100 %"
+
+#: inventory/forms.py
 msgid "- Choose a blueprint -"
 msgstr "- Vyberte šablónu -"
 
@@ -3841,13 +3849,9 @@ msgstr "Prepojiť existujúce individuálne položky"
 msgid "Link existing lot items"
 msgstr "Prepojiť existujúce množstevné položky"
 
-#: inventory/views.py templates/inventory/_invoice_lines_table.html templates/phone/_invoice_extras.html
-msgid "VAT amount"
-msgstr "Suma DPH"
-
 #: inventory/views.py
-msgid "VAT rate (%)"
-msgstr "Sadzba DPH (%)"
+msgid "VAT/Shipping"
+msgstr "DPH/Doprava"
 
 #: inventory/views.py
 msgid "Existing items"
@@ -3880,6 +3884,10 @@ msgstr "Názov partnera (musí byť dodávateľ)"
 #: inventory/views.py
 msgid "Partner name (must be manufacturer)"
 msgstr "Názov partnera (musí byť výrobca)"
+
+#: inventory/views.py templates/inventory/_invoice_lines_table.html templates/phone/_invoice_extras.html
+msgid "Shipping price"
+msgstr "Cena dopravy"
 
 #: inventory/views.py
 msgid "The VAT amount"
@@ -4139,8 +4147,12 @@ msgid "At most what of the lot is not on an invoice yet"
 msgstr "Najviac toľko z množstevnej položky, koľko ešte nie je na faktúre"
 
 #: inventory/views.py
-msgid "The rate in percent to calculate the VAT from goods and shipping"
-msgstr "Sadzba v percentách na výpočet DPH z tovaru a dopravy"
+msgid ""
+"For a rate, which calculates the VAT from goods and shipping, the number must end with %, with or without a space: "
+"20% or 20 %"
+msgstr ""
+"Pre sadzbu, z ktorej sa DPH vypočíta z tovaru a dopravy, musí číslo končiť znakom %, s medzerou alebo bez nej: 20% "
+"alebo 20 %"
 
 #: inventory/views.py
 msgid "Enter the name of the item to link."
@@ -4159,16 +4171,8 @@ msgid "Enter how many were bought."
 msgstr "Zadajte, koľko sa kúpilo."
 
 #: inventory/views.py
-msgid "Enter the VAT amount."
-msgstr "Zadajte sumu DPH."
-
-#: inventory/views.py
 msgid "Enter the unit price."
 msgstr "Zadajte jednotkovú cenu."
-
-#: inventory/views.py
-msgid "Enter the VAT rate."
-msgstr "Zadajte sadzbu DPH."
 
 #: inventory/views.py
 #, python-format
@@ -4199,6 +4203,10 @@ msgstr "%(what)s už je na tejto faktúre bez jednotkovej ceny. Najprv ju zadajt
 #, python-format
 msgid "%(what)s is already on this invoice at %(price)s. A row adding to it must give the same price."
 msgstr "%(what)s už je na tejto faktúre za %(price)s. Riadok, ktorý k nej pridáva, musí uviesť rovnakú cenu."
+
+#: inventory/views.py
+msgid "Enter shipping or VAT."
+msgstr "Zadajte dopravu alebo DPH."
 
 #: inventory/views.py
 msgid "An administrator already has every permission. Leave this blank, or set admin to false."
@@ -4907,10 +4915,6 @@ msgstr "Zadajte množstvo"
 #: inventory/views.py
 msgid "Enter the unit price"
 msgstr "Zadajte jednotkovú cenu"
-
-#: inventory/views.py
-msgid "Enter a VAT rate from 0 to 100 %"
-msgstr "Zadajte sadzbu DPH od 0 do 100 %"
 
 #: inventory/views.py
 msgid "Enter the price"
@@ -6198,10 +6202,6 @@ msgid "Adds the shipping cost to this invoice."
 msgstr "Pridá k tejto faktúre cenu dopravy."
 
 #: templates/inventory/_invoice_lines_table.html templates/phone/_invoice_extras.html
-msgid "Shipping price"
-msgstr "Cena dopravy"
-
-#: templates/inventory/_invoice_lines_table.html templates/phone/_invoice_extras.html
 msgid "Add VAT"
 msgstr "Pridať DPH"
 
@@ -6212,6 +6212,10 @@ msgstr "Pridá k tejto faktúre DPH."
 #: templates/inventory/_invoice_lines_table.html templates/phone/_invoice_extras.html
 msgid "Calculate from price"
 msgstr "Vypočítať z ceny"
+
+#: templates/inventory/_invoice_lines_table.html templates/phone/_invoice_extras.html
+msgid "VAT amount"
+msgstr "Suma DPH"
 
 #: templates/inventory/_invoice_lines_table.html templates/phone/_invoice_extras.html
 #, python-format

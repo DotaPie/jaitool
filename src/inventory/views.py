@@ -3292,9 +3292,9 @@ _LINE_TEMPLATES = {
             {"item_name": True, "quantity": True, "unit_price": True}),
     "nonstock": (_tab_part(_ADD_ITEMS, gettext_lazy("Non-stock")), InvoiceLine.Kind.NONSTOCK,
                  {"description": True, "quantity": True, "unit_price": True}),
-    "shipping": (_tab_part(_ADD_ITEMS, gettext_lazy("Shipping")), InvoiceLine.Kind.SHIPPING, {"unit_price": True}),
-    "vat": (_tab_part(_ADD_ITEMS, gettext_lazy("VAT amount")), InvoiceLine.Kind.VAT, {"unit_price": True}),
-    "vat_rate": (_tab_part(_ADD_ITEMS, gettext_lazy("VAT rate (%)")), InvoiceLine.Kind.VAT, {"vat_rate": True}),
+
+    # No one kind: a row adds shipping, VAT or both, through _vat_shipping_row.
+    "vat_shipping": (_tab_part(_ADD_ITEMS, gettext_lazy("VAT/Shipping")), None, {"vat": False, "shipping": False}),
 }
 
 _IMPORTS = {
@@ -3473,9 +3473,9 @@ def _import_columns(kind, definitions=(), what="", variant=""):
              "maintainer": _("User emails separated by |, a partner name, or any other text"),
              "supplier_name": _("Partner name (must be supplier)"),
              "manufacturer_name": _("Partner name (must be manufacturer)"),
-             "unit_price": _("Price per one")}
-    if what == "vat":
-        leads["unit_price"] = _("The VAT amount")
+             "unit_price": _("Price per one"),
+             "shipping": _("Shipping price"),
+             "vat": _("The VAT amount")}
     cols = []
     for name, field in form.fields.items():
         column = merged.get(name) or _import_column(name, field)
@@ -4024,8 +4024,9 @@ def _line_rules(template):
     if template == "lot":
         rules["item_name"] = [_("Lot item name")]
         rules["quantity"] = [_("At most what of the lot is not on an invoice yet")]
-    if template == "vat_rate":
-        rules["vat_rate"] = [_("The rate in percent to calculate the VAT from goods and shipping")]
+    if template == "vat_shipping":
+        rules["vat"] = [_("For a rate, which calculates the VAT from goods and shipping, the number must end with %, "
+                          "with or without a space: 20% or 20 %")]
     return rules
 
 
@@ -4034,16 +4035,14 @@ def _line_row(kind, template, number, cells, columns, state):
     form, errors = _import_part_row(kind, template, cells, columns)
     if errors:
         return errors, None
-    invoice, name, text, bp, n, paid, rate, location = (form.cleaned_data[k] for k in (
-        "invoice", "item_name", "description", "blueprint", "quantity", "unit_price", "vat_rate",
-        "warehouse_location"))
+    invoice, name, text, bp, n, paid, location = (form.cleaned_data[k] for k in (
+        "invoice", "item_name", "description", "blueprint", "quantity", "unit_price", "warehouse_location"))
     _label, tab, reads = _LINE_TEMPLATES[template]
     needed = {"item_name": _("Enter the name of the item to link."),
               "description": _("Describe what was bought."),
               "item_blueprint_name": _("Choose the blueprint to create stock from."),
               "quantity": _("Enter how many were bought."),
-              "unit_price": _("Enter the VAT amount.") if template == "vat" else _("Enter the unit price."),
-              "vat_rate": _("Enter the VAT rate.")}
+              "unit_price": _("Enter the unit price.")}
     missing = [(c, needed[c]) for c, must in reads.items() if must and not cells.get(c)]
     if missing:
         return missing, None
@@ -4072,10 +4071,6 @@ def _line_row(kind, template, number, cells, columns, state):
             return [("item_name", _("%(item)s is already on an invoice.") % {"item": item.display_name})], None
         else:
             picked, n = [item.pk], Decimal("1")
-    elif tab in (InvoiceLine.Kind.SHIPPING, InvoiceLine.Kind.VAT):
-        if invoice.lines.filter(kind=tab).exists():
-            return [(None, _line_taken(tab))], None
-        n = Decimal("1")
     into = _merge_target(invoice, line_kind, bp, pile, location)
     if into is not None and into.unit_price != paid:
         if into.pk in state["priced"]:
@@ -4089,11 +4084,34 @@ def _line_row(kind, template, number, cells, columns, state):
                     "same price.") % {"what": into.label, "price": price(into.unit_price)}
         return [("unit_price", msg)], None
     line, merged = _save_line(invoice, line_kind, bp, n, text=text, picked=picked,
-                              paid=paid, vat_rate=rate, pile=pile, location=location)
+                              paid=paid, pile=pile, location=location)
     if not merged:
         state["made"].add(line.pk)
     state["priced"].setdefault(line.pk, number)
     return [], "created" if line.pk in state["made"] else "updated"
+
+
+# An invoice holds one shipping line and one VAT line, as the Add shipping and Add VAT buttons allow.
+def _vat_shipping_row(kind, cells, columns):
+    form, errors = _import_part_row(kind, "vat_shipping", cells, columns)
+    if errors:
+        return errors, None
+    invoice, shipping, vat = (form.cleaned_data[k] for k in ("invoice", "shipping", "vat"))
+    if shipping is None and vat is None:
+        return [(None, _("Enter shipping or VAT."))], None
+    taken = [(column, _line_taken(line_kind)) for column, line_kind, given in (
+        ("shipping", InvoiceLine.Kind.SHIPPING, shipping), ("vat", InvoiceLine.Kind.VAT, vat))
+        if given is not None and invoice.lines.filter(kind=line_kind).exists()]
+    if taken:
+        return taken, None
+    if shipping is not None:
+        _save_line(invoice, InvoiceLine.Kind.SHIPPING, None, Decimal("1"), paid=shipping)
+
+    # A rate's amount is worked out by _save_line, and again whenever a line changes.
+    if vat is not None:
+        amount, rate = vat
+        _save_line(invoice, InvoiceLine.Kind.VAT, None, Decimal("1"), paid=amount, vat_rate=rate)
+    return [], "created"
 
 
 # ---------------------------------------------------------------------------
@@ -4233,6 +4251,8 @@ def _import_file(kind, upload, what, columns, confirmed):
                         found, outcome = _member_row(kind, cells, columns)
                     elif what == "missing":
                         found, outcome = _missing_row(kind, cells, columns)
+                    elif what == "vat_shipping":
+                        found, outcome = _vat_shipping_row(kind, cells, columns)
                     elif what in _LINE_TEMPLATES:
                         found, outcome = _line_row(kind, what, number, cells, columns, state)
                     elif what == "checklist":

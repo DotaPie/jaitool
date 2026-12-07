@@ -4,7 +4,7 @@
 # _TypeSchemaFieldsMixin renders a reference entity's custom fields as real cf_<key> form fields.
 # ---------------------------------------------------------------------------
 import re
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from django import forms
 from django.contrib.auth import get_user_model
@@ -689,8 +689,10 @@ class InvoiceItemForm(forms.Form):
 
     # Which of these a row must fill is decided per template by views._LINE_TEMPLATES.
     unit_price = forms.DecimalField(required=False, min_value=0)
-    vat_rate = forms.DecimalField(required=False, min_value=0, max_value=100, max_digits=5,
-                                  decimal_places=2)
+
+    # Text, not a number: an amount, or a rate when it ends in %, as the VAT popup's Calculate from price.
+    vat = forms.CharField(required=False, max_length=30)
+    shipping = forms.DecimalField(required=False, min_value=0)
     warehouse_location = forms.ModelChoiceField(queryset=Location.objects.filter(warehouse=True),
                                                 required=False, initial=_default_warehouse)
 
@@ -703,6 +705,28 @@ class InvoiceItemForm(forms.Form):
     def clean_unit_price(self):
         price = self.cleaned_data["unit_price"]
         return round_price(price) if price is not None else price
+
+    def clean_shipping(self):
+        price = self.cleaned_data["shipping"]
+        return round_price(price) if price is not None else price
+
+    # (amount, None) or (None, rate). Excel in a Slovak locale writes a rate as "20,5 %".
+    def clean_vat(self):
+        text = self.cleaned_data["vat"].strip()
+        if not text:
+            return None
+        rate = text.endswith("%")
+        try:
+            value = Decimal(csv_import.decimal(text.removesuffix("%")))
+        except InvalidOperation:
+            value = None
+        if value is None or not value.is_finite() or value < 0:
+            raise forms.ValidationError(_("Enter a VAT amount, or a rate such as 20%."))
+        if not rate:
+            return round_price(value), None
+        if value > 100:
+            raise forms.ValidationError(_("Enter a VAT rate from 0 to 100 %"))
+        return None, value.quantize(Decimal("0.01"))
 
 
 class ChecklistEntryForm(forms.Form):
