@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: JAI Tool\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 11:50+0000\n"
+"POT-Creation-Date: 2026-12-07 13:35+0000\n"
 "Language-Team: Slovak\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
@@ -5720,6 +5720,10 @@ msgstr "Pridať"
 #: templates/inventory/_assembly_blueprint_table.html templates/inventory/assembly_blueprint_form.html
 msgid "New assembly blueprint"
 msgstr "Nová šablóna zostavy"
+
+#: templates/inventory/_assembly_blueprint_table.html
+msgid "Some items have no price"
+msgstr "Niektoré položky nemajú cenu"
 
 #: templates/inventory/_assembly_bulk_delete_modal.html templates/inventory/_assembly_delete_modal.html
 #: templates/inventory/_user_delete_modal.html

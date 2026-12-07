@@ -31,7 +31,7 @@
       {% if 'min_buildable' in shown %}<td class="col-num muted">{{ b.min_buildable|default_if_none:"" }}</td>{% endif %}
       {% if 'materials' in shown %}<td class="col-num muted">{{ b.material_count }}</td>{% endif %}
       {% if 'suppliers' in shown %}<td class="col-num muted">{% if b.material_count %}{{ b.supplier_count }}{% else %}{% trans "N/A" %}{% endif %}</td>{% endif %}
-      {% if 'cost' in shown %}<td class="col-num{% if not b.material_count %} muted{% endif %}">{% if b.material_count %}{{ b.cost_one|money }}{% if not b.cost_complete %} <span class="muted">⚠</span>{% endif %}{% else %}{% trans "N/A" %}{% endif %}</td>{% endif %}
+      {% if 'cost' in shown %}<td class="col-num{% if not b.material_count %} muted{% endif %}">{% if b.material_count %}{% if not b.cost_complete %}<span class="state-icon" role="img" aria-label="{% trans 'Some items have no price' %}">{% include "icons/lucide/noprice.html" %}</span>{% endif %}{{ b.cost_one|money }}{% else %}{% trans "N/A" %}{% endif %}</td>{% endif %}
       {% include "inventory/_created_cells.html" with row=b %}
       {% if b.in_use %}
       {% include "inventory/_row_actions.html" with fields_url=fields_url bom_url=bom_url blueprint_items_url=blueprint_items_url del_off=_("In use") copy_create_url=bp_create_url copy_id=b.id %}
