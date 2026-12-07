@@ -24,6 +24,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.defaultfilters import filesizeformat
 from django.template.loader import render_to_string
 from django.urls import resolve, reverse
+from django.utils.functional import SimpleLazyObject
 from django.utils.html import format_html
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.safestring import mark_safe
@@ -982,7 +983,7 @@ _SCHEDULER_GRACE = datetime.timedelta(minutes=10)
 
 
 # In _sidebar.html order, kept in step. Lambdas, so a refused card costs no query.
-def _overview_entities(builds):
+def _overview_entities(builds, stock):
     ind, lot = ItemBlueprint.Tracking.INDIVIDUAL, ItemBlueprint.Tracking.LOT
     return [
         (_("Individual items"), "inventory:individual_item_list", "icons/lucide/item.html", "items",
@@ -998,8 +999,9 @@ def _overview_entities(builds):
          lambda: _assembly_bar(Assembly.objects.all(), builds)),
         (_("Assemblies - Blueprints"), "inventory:assembly_blueprint_list", "icons/lucide/template.html",
          "assembly_blueprints", lambda: _assembly_blueprint_bar(
-             _assembly_blueprint_rows(), _assembly_blueprint_options(_build_stock()))),
-        (_("Order list"), "inventory:order_list", "icons/lucide/order_list.html", "item_blueprints", _order_bar),
+             _assembly_blueprint_rows(), _assembly_blueprint_options(stock))),
+        (_("Order list"), "inventory:order_list", "icons/lucide/order_list.html", "item_blueprints",
+         lambda: _order_bar(stock)),
         (_("Invoices"), "inventory:invoice_list", "icons/lucide/invoice.html", "invoices",
          lambda: _invoice_bar(Invoice.objects.all())),
         (_("Maintenance"), "inventory:maintenance_list", "icons/lucide/wrench.html", "maintenance",
@@ -1019,9 +1021,9 @@ def _overview_entities(builds):
     ]
 
 
-def _overview_summary(user, builds):
+def _overview_summary(user, builds, stock):
     cards = []
-    for label, route, icon, area, bar in _overview_entities(builds):
+    for label, route, icon, area, bar in _overview_entities(builds, stock):
         if not (user.is_superuser if area is None else user.can_view(area)):
             continue
         facts = []
@@ -1123,8 +1125,8 @@ def _ov_stock(lot, key, title, tone):
                                   "lot" if lot else "individual", "for_stock", "for_assembly"))
 
 
-def _ov_low_build(key, title, tone):
-    low = sorted(((bp, can) for bp, can in _build_stock().values() if _build_stock_key(bp, can) == key),
+def _ov_low_build(stock, key, title, tone):
+    low = sorted(((bp, can) for bp, can in stock.values() if _build_stock_key(bp, can) == key),
                  key=lambda t: t[0].name.lower())
     if key == "below_min":
         low.sort(key=lambda t: t[1] / t[0].min_buildable)  # stable, so names still break ties
@@ -1243,7 +1245,7 @@ def _ov_invoices(key, value, title, tone):
                     link=_ov_link("inventory:invoice_list", options, key))
 
 
-def _overview_makers(builds, backup):
+def _overview_makers(builds, backup, stock):
     P, D = Invoice.Payment, Invoice.Delivery
 
     def supplier(inv):
@@ -1273,8 +1275,8 @@ def _overview_makers(builds, backup):
         "assembly_held_by_users": ("assemblies", _ov_assemblies_held, ()),
         "assembly_overdue": ("assemblies", _ov_overdue,
                              (Assembly.objects.all(), "inventory:assembly_list", _assembly_status_options())),
-        "out_of_stock_build": ("assembly_blueprints", _ov_low_build, ("out_of_stock",)),
-        "below_min_build": ("assembly_blueprints", _ov_low_build, ("below_min",)),
+        "out_of_stock_build": ("assembly_blueprints", _ov_low_build, (stock, "out_of_stock")),
+        "below_min_build": ("assembly_blueprints", _ov_low_build, (stock, "below_min")),
         "unpaid": ("invoices", _ov_invoices, (P.UNPAID, lambda inv: price(inv.sort_total))),
         "received_missing": ("invoices", _ov_invoices, (D.RECEIVED_MISSING, supplier)),
         "in_transit": ("invoices", _ov_invoices, (D.TRANSIT, supplier)),
@@ -1288,8 +1290,8 @@ def _overview_makers(builds, backup):
     }
 
 
-def _overview_cards(user, builds, backup):
-    makers = _overview_makers(builds, backup)
+def _overview_cards(user, builds, backup, stock):
+    makers = _overview_makers(builds, backup, stock)
     level = alerts.levels(SystemSettings.load())
     attention, ongoing = [], []
     for key, title, _default in alerts.EVENTS:
@@ -1311,7 +1313,10 @@ def overview(request):
     user = request.user
     builds = _assembly_states(Assembly.objects.all()) if user.can_view("assemblies") else {}
     backup = _backup_state() if user.is_superuser else None
-    attention, ongoing = _overview_cards(user, builds, backup)
+
+    # Built on first use and then shared: a summary bar, two cards and the order bar all read it.
+    stock = SimpleLazyObject(_build_stock)
+    attention, ongoing = _overview_cards(user, builds, backup, stock)
     attention_count = sum(c["count"] for c in attention)
     ongoing_count = sum(c["count"] for c in ongoing)
     ongoing_empty = all(c.get("pending") for c in ongoing)
@@ -1335,7 +1340,7 @@ def overview(request):
         "ongoing": ongoing,
         "ongoing_count": ongoing_count,
         "ongoing_empty": ongoing_empty,
-        "summary": _overview_summary(user, builds),
+        "summary": _overview_summary(user, builds, stock),
         "system": _overview_system(backup) if backup is not None else None,
         "update_check": updates.enabled(),
         **_section("overview"),
@@ -3292,9 +3297,9 @@ _LINE_TEMPLATES = {
             {"item_name": True, "quantity": True, "unit_price": True}),
     "nonstock": (_tab_part(_ADD_ITEMS, gettext_lazy("Non-stock")), InvoiceLine.Kind.NONSTOCK,
                  {"description": True, "quantity": True, "unit_price": True}),
-    "shipping": (_tab_part(_ADD_ITEMS, gettext_lazy("Shipping")), InvoiceLine.Kind.SHIPPING, {"unit_price": True}),
-    "vat": (_tab_part(_ADD_ITEMS, gettext_lazy("VAT amount")), InvoiceLine.Kind.VAT, {"unit_price": True}),
-    "vat_rate": (_tab_part(_ADD_ITEMS, gettext_lazy("VAT rate (%)")), InvoiceLine.Kind.VAT, {"vat_rate": True}),
+
+    # No one kind: a row adds shipping, VAT or both, through _vat_shipping_row.
+    "vat_shipping": (_tab_part(_ADD_ITEMS, gettext_lazy("VAT/Shipping")), None, {"vat": False, "shipping": False}),
 }
 
 _IMPORTS = {
@@ -3473,9 +3478,9 @@ def _import_columns(kind, definitions=(), what="", variant=""):
              "maintainer": _("User emails separated by |, a partner name, or any other text"),
              "supplier_name": _("Partner name (must be supplier)"),
              "manufacturer_name": _("Partner name (must be manufacturer)"),
-             "unit_price": _("Price per one")}
-    if what == "vat":
-        leads["unit_price"] = _("The VAT amount")
+             "unit_price": _("Price per one"),
+             "shipping": _("Shipping price"),
+             "vat": _("The VAT amount")}
     cols = []
     for name, field in form.fields.items():
         column = merged.get(name) or _import_column(name, field)
@@ -4024,8 +4029,9 @@ def _line_rules(template):
     if template == "lot":
         rules["item_name"] = [_("Lot item name")]
         rules["quantity"] = [_("At most what of the lot is not on an invoice yet")]
-    if template == "vat_rate":
-        rules["vat_rate"] = [_("The rate in percent to calculate the VAT from goods and shipping")]
+    if template == "vat_shipping":
+        rules["vat"] = [_("For a rate, which calculates the VAT from goods and shipping, the number must end with %, "
+                          "with or without a space: 20% or 20 %")]
     return rules
 
 
@@ -4034,16 +4040,14 @@ def _line_row(kind, template, number, cells, columns, state):
     form, errors = _import_part_row(kind, template, cells, columns)
     if errors:
         return errors, None
-    invoice, name, text, bp, n, paid, rate, location = (form.cleaned_data[k] for k in (
-        "invoice", "item_name", "description", "blueprint", "quantity", "unit_price", "vat_rate",
-        "warehouse_location"))
+    invoice, name, text, bp, n, paid, location = (form.cleaned_data[k] for k in (
+        "invoice", "item_name", "description", "blueprint", "quantity", "unit_price", "warehouse_location"))
     _label, tab, reads = _LINE_TEMPLATES[template]
     needed = {"item_name": _("Enter the name of the item to link."),
               "description": _("Describe what was bought."),
               "item_blueprint_name": _("Choose the blueprint to create stock from."),
               "quantity": _("Enter how many were bought."),
-              "unit_price": _("Enter the VAT amount.") if template == "vat" else _("Enter the unit price."),
-              "vat_rate": _("Enter the VAT rate.")}
+              "unit_price": _("Enter the unit price.")}
     missing = [(c, needed[c]) for c, must in reads.items() if must and not cells.get(c)]
     if missing:
         return missing, None
@@ -4072,10 +4076,6 @@ def _line_row(kind, template, number, cells, columns, state):
             return [("item_name", _("%(item)s is already on an invoice.") % {"item": item.display_name})], None
         else:
             picked, n = [item.pk], Decimal("1")
-    elif tab in (InvoiceLine.Kind.SHIPPING, InvoiceLine.Kind.VAT):
-        if invoice.lines.filter(kind=tab).exists():
-            return [(None, _line_taken(tab))], None
-        n = Decimal("1")
     into = _merge_target(invoice, line_kind, bp, pile, location)
     if into is not None and into.unit_price != paid:
         if into.pk in state["priced"]:
@@ -4089,11 +4089,34 @@ def _line_row(kind, template, number, cells, columns, state):
                     "same price.") % {"what": into.label, "price": price(into.unit_price)}
         return [("unit_price", msg)], None
     line, merged = _save_line(invoice, line_kind, bp, n, text=text, picked=picked,
-                              paid=paid, vat_rate=rate, pile=pile, location=location)
+                              paid=paid, pile=pile, location=location)
     if not merged:
         state["made"].add(line.pk)
     state["priced"].setdefault(line.pk, number)
     return [], "created" if line.pk in state["made"] else "updated"
+
+
+# An invoice holds one shipping line and one VAT line, as the Add shipping and Add VAT buttons allow.
+def _vat_shipping_row(kind, cells, columns):
+    form, errors = _import_part_row(kind, "vat_shipping", cells, columns)
+    if errors:
+        return errors, None
+    invoice, shipping, vat = (form.cleaned_data[k] for k in ("invoice", "shipping", "vat"))
+    if shipping is None and vat is None:
+        return [(None, _("Enter shipping or VAT."))], None
+    taken = [(column, _line_taken(line_kind)) for column, line_kind, given in (
+        ("shipping", InvoiceLine.Kind.SHIPPING, shipping), ("vat", InvoiceLine.Kind.VAT, vat))
+        if given is not None and invoice.lines.filter(kind=line_kind).exists()]
+    if taken:
+        return taken, None
+    if shipping is not None:
+        _save_line(invoice, InvoiceLine.Kind.SHIPPING, None, Decimal("1"), paid=shipping)
+
+    # A rate's amount is worked out by _save_line, and again whenever a line changes.
+    if vat is not None:
+        amount, rate = vat
+        _save_line(invoice, InvoiceLine.Kind.VAT, None, Decimal("1"), paid=amount, vat_rate=rate)
+    return [], "created"
 
 
 # ---------------------------------------------------------------------------
@@ -4233,6 +4256,8 @@ def _import_file(kind, upload, what, columns, confirmed):
                         found, outcome = _member_row(kind, cells, columns)
                     elif what == "missing":
                         found, outcome = _missing_row(kind, cells, columns)
+                    elif what == "vat_shipping":
+                        found, outcome = _vat_shipping_row(kind, cells, columns)
                     elif what in _LINE_TEMPLATES:
                         found, outcome = _line_row(kind, what, number, cells, columns, state)
                     elif what == "checklist":
@@ -7928,8 +7953,16 @@ def _tier_price(blueprint_supplier, quantity):
 _MAX_MAKE_N = 100000
 
 
+def _costing_parts(ids):
+    blueprints = ItemBlueprint.objects.filter(pk__in=ids).prefetch_related(
+        "supplier_options__supplier", "supplier_options__price_tiers"
+    )
+    by_id = {bp.id: bp for bp in blueprints}
+    return by_id, _free_stock(by_id.values())
+
+
 # The one definition of every buildability and cost figure. Totals cover every line, never the page.
-def _costing_rows(blueprint, n=1):
+def _costing_rows(blueprint, n=1, parts=None):
     flat = _flatten_blueprint(blueprint, Decimal(n))
     rows = []
     total_cost = Decimal("0")
@@ -7938,11 +7971,7 @@ def _costing_rows(blueprint, n=1):
     suppliers_used = {}
     lead_days = 0
     bottleneck = None
-    blueprints = ItemBlueprint.objects.filter(pk__in=flat).prefetch_related(
-        "supplier_options__supplier", "supplier_options__price_tiers"
-    )
-    by_id = {bp.id: bp for bp in blueprints}
-    free = _free_stock(by_id.values())
+    by_id, free = parts or _costing_parts(flat)
     for bp_id, needed in flat.items():
         item_bp = by_id.get(bp_id)
         if item_bp is None:
@@ -8003,8 +8032,11 @@ def _costing_rows(blueprint, n=1):
 
 
 def _attach_blueprint_costs(page):
-    for bp in page:
-        _rows, totals = _costing_rows(bp, 1)
+    blueprints = list(page)
+    prefetch_related_objects(blueprints, "materials")
+    parts = _costing_parts({m.item_blueprint_id for bp in blueprints for m in bp.materials.all()})
+    for bp in blueprints:
+        _rows, totals = _costing_rows(bp, 1, parts)
         bp.cost_one = totals["cost_one"]
         bp.cost_complete = totals["cost_complete"]
         bp.buildable = totals["buildable"]
@@ -9240,25 +9272,25 @@ def _order_labels(section):
     return own, _("Min. stock & Assemblies")
 
 
-def _order_bar():
-    demands = _order_demands()
+def _order_bar(build_stock):
+    needs = _order_needs(build_stock)
     stock, assembly = _order_options("items"), _order_options("assembly")
     stock_only, both = _order_labels("items")
     return [
-        _fact(stock_only, len(_order_rows(demands, set(_defaults(stock))))),
-        {**_fact(_order_labels("assembly")[0], len(_order_rows(demands, set(_defaults(assembly))))),
+        _fact(stock_only, len(_order_rows(needs, set(_defaults(stock))))),
+        {**_fact(_order_labels("assembly")[0], len(_order_rows(needs, set(_defaults(assembly))))),
          "route": "inventory:assembly_order_list", "query": {}},  # empty: that tab's own default
-        _fact(both, len(_order_rows(demands, {o["key"] for o in stock})),
+        _fact(both, len(_order_rows(needs, {o["key"] for o in stock})),
               options=stock, keys=("for_stock", "for_assembly")),
     ]
 
 
 # Every need counts for every user, so two people never see different amounts for the same part.
-def _order_demands():
+def _order_demands(build_stock):
     found = defaultdict(list)
     for pk, least in ItemBlueprint.objects.filter(min_stock__gt=0).values_list("pk", "min_stock"):
         found[pk].append({"reason": "min_stock", "need": "for_stock", "qty": least})
-    low = [bp for bp, can in _build_stock().values() if _build_stock_key(bp, can) in ("below_min", "out_of_stock")]
+    low = [bp for bp, can in build_stock.values() if _build_stock_key(bp, can) in ("below_min", "out_of_stock")]
     for bp in low:
         for pk, need in _flatten_blueprint(bp, Decimal(bp.min_buildable)).items():
             found[pk].append({"reason": "min_build", "need": "for_assembly", "qty": need})
@@ -9280,12 +9312,19 @@ def _on_order(blueprints):
     return {bp.pk: found.get(bp.pk) or Decimal("0") for bp in blueprints}
 
 
+# Every blueprint any need names, of both kinds: one page reads it for several sets of ticked states.
+def _order_needs(build_stock):
+    demands = _order_demands(build_stock)
+    blueprints = list(ItemBlueprint.objects.filter(pk__in=list(demands)).prefetch_related(
+        "supplier_options__supplier", "supplier_options__price_tiers"))
+    return {"demands": demands, "blueprints": blueprints,
+            "free": _free_stock(blueprints), "ordered": _on_order(blueprints)}
+
+
 # Min. stock is a reserve no build takes; what is on order counts as stock, or it would be ordered twice.
-def _order_rows(demands, checked):
-    blueprints = [bp for bp in ItemBlueprint.objects.filter(pk__in=list(demands)).prefetch_related(
-        "supplier_options__supplier", "supplier_options__price_tiers")
-        if ("individual" if bp.is_individual else "lot") in checked]
-    free, ordered = _free_stock(blueprints), _on_order(blueprints)
+def _order_rows(needs, checked):
+    demands, free, ordered = needs["demands"], needs["free"], needs["ordered"]
+    blueprints = [bp for bp in needs["blueprints"] if ("individual" if bp.is_individual else "lot") in checked]
     words = {o["key"]: o["label"] for o in _order_options()}
     out = []
     for bp in blueprints:
@@ -9334,22 +9373,22 @@ def _order_shown(request, options, table=None):
     q = (request.GET.get("q") or "").strip()
     keys = [o["key"] for o in options]
     checked = set(_checked(request, "states", keys, _defaults(options), table))
-    demands = _order_demands()
-    rows = _order_rows(demands, checked)
+    needs = _order_needs(_build_stock())
+    rows = _order_rows(needs, checked)
     if q:
         rows = [r for r in rows if _order_match(r, q)]
-    return rows, checked, demands
+    return rows, checked, needs
 
 
 @login_required
 def order_list(request, section="items"):
     options = _order_options(section)
-    rows, checked, demands = _order_shown(
+    rows, checked, needs = _order_shown(
         request, options, "order_list" if section == "items" else "assembly_order_list")
     q = (request.GET.get("q") or "").strip()
     keys = [o["key"] for o in options]
     only, both = _order_labels(section)
-    every = [r for r in _order_rows(demands, set(keys)) if not q or _order_match(r, q)]
+    every = [r for r in _order_rows(needs, set(keys)) if not q or _order_match(r, q)]
     facts = [_fact(only, None),
              _fact(both, len(every), options=options, keys=("for_stock", "for_assembly"))]
     rows.sort(key=lambda r: columns.text_key(r["blueprint"].name))
@@ -9376,7 +9415,7 @@ def order_list(request, section="items"):
     ctx = {
         "page_obj": page, "q": q,
         "bar": _info_bar(request, facts + [_fact(_("Total price"), price(cost))],
-                         len(_order_rows(demands, set(_defaults(options)))), len(rows), options),
+                         len(_order_rows(needs, set(_defaults(options)))), len(rows), options),
         "status_options": options,
         "status_initial": {k: (k in checked) for k in keys},
         "suppliers_csv_url": "%s?%s" % (reverse("inventory:order_list_suppliers_csv"), query),
