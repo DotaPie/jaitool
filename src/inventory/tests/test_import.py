@@ -18,6 +18,7 @@ from accounts.perms import Level
 from core import csv_import, export
 from core.models import FieldSchema, SystemSettings
 from inventory import views
+from inventory.forms import InvoiceItemForm
 from inventory.models import (Assembly, AssemblyBlueprint, BlueprintMaterial, BlueprintSupplier, Category, Customer,
                               Invoice, InvoiceLine, Item, ItemBlueprint, ItemPlacement, Location, Maintenance, Partner,
                               PriceTier)
@@ -348,28 +349,76 @@ class PartImportTests(ImportTestCase):
         self.assertEqual([(row, column) for row, column, _msg in self._errors(resp)], [(2, "item_name")])
         self.assertFalse(self._lines().exists())
 
-    def test_invoice_nonstock_shipping_and_vat(self):
-        for what, rows, match in (
-                ("nonstock", [["invoice_name", "description", "quantity", "unit_price"], ["INV-1", "Cable ties", "1", "5"]],
-                 {"kind": InvoiceLine.Kind.NONSTOCK, "text": "Cable ties", "unit_price": 5}),
-                ("shipping", [["invoice_name", "unit_price"], ["INV-1", "12.50"]],
-                 {"kind": InvoiceLine.Kind.SHIPPING, "unit_price": Decimal("12.5")}),
-                ("vat", [["invoice_name", "unit_price"], ["INV-1", "20"]],
-                 {"kind": InvoiceLine.Kind.VAT, "unit_price": 20})):
-            with self.subTest(what=what):
-                self.assertImported(self._import("invoice", rows, what=what), 1)
-                self.assertTrue(self._lines(**match).exists())
+    def _nonstock(self, price, description="Cable ties"):
+        rows = [["invoice_name", "description", "quantity", "unit_price"], ["INV-1", description, "1", price]]
+        self.assertImported(self._import("invoice", rows, what="nonstock"), 1)
 
-    def test_invoice_vat_rate(self):
-        self.assertImported(self._import("invoice", [["invoice_name", "vat_rate"], ["INV-1", "20"]], what="vat_rate"), 1)
-        self.assertEqual(self._lines(kind=InvoiceLine.Kind.VAT).get().vat_rate, 20)
+    def test_invoice_nonstock(self):
+        self._nonstock("5")
+        line = self._lines(kind=InvoiceLine.Kind.NONSTOCK).get()
+        self.assertEqual((line.text, line.qty, line.unit_price), ("Cable ties", 1, 5))
 
-    def test_a_second_shipping_line_is_refused(self):
-        rows = [["invoice_name", "unit_price"], ["INV-1", "10"]]
-        self._import("invoice", rows, what="shipping")
-        resp = self._import("invoice", rows, what="shipping")
-        self.assertEqual([(row, column) for row, column, _msg in self._errors(resp)], [(2, None)])
-        self.assertEqual(self._lines(kind=InvoiceLine.Kind.SHIPPING).count(), 1)
+    # {kind: (unit_price, vat_rate)} of the invoice's shipping and VAT lines.
+    def _charges(self):
+        return {line.kind: (line.unit_price, line.vat_rate)
+                for line in self._lines(kind__in=[InvoiceLine.Kind.SHIPPING, InvoiceLine.Kind.VAT])}
+
+    def _vat_shipping(self, *rows):
+        return self._import("invoice", [["invoice_name", "vat", "shipping"], *rows], what="vat_shipping")
+
+    def test_the_vat_shipping_template(self):
+        resp = self.client.get(f"{_route('invoice')}?template=1&what=vat_shipping")
+        self.assertEqual(next(csv.reader(io.StringIO(resp.content.decode("utf-8-sig")))),
+                         ["invoice_name", "vat", "shipping"])
+
+    def test_a_vat_amount_and_shipping(self):
+        self.assertImported(self._vat_shipping(["INV-1", "20,50", "12.50"]), 1)
+        self.assertEqual(self._charges(), {InvoiceLine.Kind.SHIPPING: (Decimal("12.5"), None),
+                                           InvoiceLine.Kind.VAT: (Decimal("20.5"), None)})
+
+    def test_a_vat_rate_follows_the_goods_and_shipping(self):
+        self._nonstock("100")
+        self.assertImported(self._vat_shipping(["INV-1", "20 %", "10"]), 1)
+        self.assertEqual(self._charges()[InvoiceLine.Kind.VAT], (Decimal("22"), Decimal("20")))
+        self._nonstock("50", "Labels")
+        self.assertEqual(self._charges()[InvoiceLine.Kind.VAT], (Decimal("32"), Decimal("20")))
+
+    def test_a_row_may_give_either_one(self):
+        self.assertImported(self._vat_shipping(["INV-1", "", "5"], ["inv-1", "19%", ""]), 2)
+        self.assertEqual(self._charges(), {InvoiceLine.Kind.SHIPPING: (Decimal("5"), None),
+                                           InvoiceLine.Kind.VAT: (Decimal("0.95"), Decimal("19"))})
+
+    def test_a_row_must_give_vat_or_shipping(self):
+        self.assertRefused(self._vat_shipping(["INV-1", "", ""]), (2, None, "Enter shipping or VAT."))
+
+    def test_the_vat_cell_reads_what_excel_writes(self):
+        for text, expected in (("20", (Decimal("20"), None)), ("20,50", (Decimal("20.5"), None)),
+                               ("1 234,50", (Decimal("1234.5"), None)), ("20%", (None, Decimal("20"))),
+                               ("20 %", (None, Decimal("20"))), ("20,5\xa0%", (None, Decimal("20.5"))),
+                               ("0%", (None, Decimal("0")))):
+            with self.subTest(text=text):
+                form = InvoiceItemForm({"invoice": self.invoice.pk, "vat": text})
+                self.assertTrue(form.is_valid(), form.errors)
+                self.assertEqual(form.cleaned_data["vat"], expected)
+
+    def test_a_vat_cell_it_cannot_read_is_refused(self):
+        for text, msg in (("twenty", "Enter a VAT amount, or a rate such as 20%."),
+                          ("-5", "Enter a VAT amount, or a rate such as 20%."),
+                          ("%", "Enter a VAT amount, or a rate such as 20%."),
+                          ("120 %", "Enter a VAT rate from 0 to 100 %")):
+            with self.subTest(text=text):
+                self.assertRefused(self._vat_shipping(["INV-1", text, "5"]), (2, "vat", msg))
+        self.assertEqual(self._charges(), {})
+
+    def test_an_invoice_holds_one_shipping_and_one_vat(self):
+        self.assertImported(self._vat_shipping(["INV-1", "20%", "10"]), 1)
+        self.assertRefused(self._vat_shipping(["INV-1", "5", "3"]),
+                           (2, "shipping", "Already has shipping"), (2, "vat", "Already has VAT"))
+
+        Invoice.objects.create(name="INV-2", supplier=self.acme)
+        self.assertRefused(self._vat_shipping(["INV-2", "", "10"], ["INV-2", "", "3"]),
+                           (3, "shipping", "Already has shipping"))
+        self.assertFalse(InvoiceLine.objects.filter(invoice__name="INV-2").exists())
 
     def test_checklist(self):
         rows = [["maintenance_name", "text", "done"], ["Service 1", "Check fuses", "true"], ["Service 1", "Clean filter", ""]]
