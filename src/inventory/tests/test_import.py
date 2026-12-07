@@ -1,0 +1,509 @@
+# ---------------------------------------------------------------------------
+# Import from CSV: every template, one real file per list and per part, the rules a file is held to,
+# and the reader's handling of what Excel saves.
+# The templates are walked from views._IMPORTS, so a new list or part is covered without a new test.
+# ---------------------------------------------------------------------------
+import csv
+import io
+from decimal import Decimal
+from urllib.parse import urlencode
+
+from django.contrib.messages import get_messages
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import SimpleTestCase, TestCase, override_settings
+from django.urls import reverse
+
+from accounts.models import User
+from accounts.perms import Level
+from core import csv_import, export
+from core.models import FieldSchema, SystemSettings
+from inventory import views
+from inventory.models import (Assembly, AssemblyBlueprint, BlueprintMaterial, BlueprintSupplier, Category, Customer,
+                              Invoice, InvoiceLine, Item, ItemBlueprint, ItemPlacement, Location, Maintenance, Partner,
+                              PriceTier)
+
+SERIAL = {"key": "serial", "label": "Serial", "type": "text", "options": [], "unique": True}
+
+
+def _csv(rows):
+    buf = io.StringIO()
+    csv.writer(buf).writerows(rows)
+    return buf.getvalue().encode()
+
+
+def _route(kind):
+    return reverse(views._IMPORTS[kind]["route"].replace("_list", "_import"))
+
+
+def _templates():
+    for kind, spec in views._IMPORTS.items():
+        for what in spec.get("parts") or [""]:
+            for variant in dict(views._import_variants(what) or ()) or [""]:
+                yield kind, what, variant
+
+
+def _toasts(resp):
+    return [str(m) for m in get_messages(resp.wsgi_request)]
+
+
+# Geocoding off: a location saved with an address alone would ask the internet for its coordinates.
+@override_settings(MAP_GEOCODING=False)
+class ImportTestCase(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.admin = User.objects.create_superuser(email="admin@example.com", password="Admin-test-12345")
+        cls.alice = User.objects.create_user(email="alice@example.com", first_name="Alice", last_name="A")
+        cls.warehouse = Location.objects.create(name="Main Warehouse")
+        cls.site = Location.objects.create(name="Site A", warehouse=False)
+        SystemSettings.objects.update_or_create(pk=1, defaults={"default_item_location": cls.warehouse})
+        cls.acme = Partner.objects.create(name="Acme", role=Partner.Role.BOTH)
+        cls.category = Category.objects.create(name="Parts")
+        cls.customer = Customer.objects.create(name="Customer")
+        cls.sensor = ItemBlueprint.objects.create(name="Sensor", category=cls.category, custom_fields=[SERIAL])
+        cls.screw = ItemBlueprint.objects.create(name="Screw", tracking=ItemBlueprint.Tracking.LOT)
+        cls.kit = AssemblyBlueprint.objects.create(name="Kit")
+        BlueprintMaterial.objects.create(assembly_blueprint=cls.kit, item_blueprint=cls.sensor, qty=Decimal("1"))
+        BlueprintMaterial.objects.create(assembly_blueprint=cls.kit, item_blueprint=cls.screw, qty=Decimal("10"))
+        cls.sensor_a = Item.objects.create(blueprint=cls.sensor, name="Sensor A", assigned_location=cls.warehouse)
+        cls.screw_lot = Item.objects.create(blueprint=cls.screw, name="Screw lot", quantity=Decimal("100"),
+                                            assigned_location=cls.warehouse)
+        cls.kit_1 = Assembly.objects.create(blueprint=cls.kit, name="Kit 1", assigned_location=cls.warehouse)
+        cls.invoice = Invoice.objects.create(name="INV-1", supplier=cls.acme)
+        cls.service = Maintenance.objects.create(name="Service 1", serviced_assembly=cls.kit_1)
+
+    def setUp(self):
+        self.client.force_login(self.admin)
+
+    def _import(self, kind, rows=None, what="", confirm=False, raw=None):
+        # A toast waits in the session until a full page shows it: drop earlier ones, so a check reads only this one's.
+        session = self.client.session
+        session.pop("_messages", None)
+        session.save()
+        data = {"file": SimpleUploadedFile("import.csv", raw if raw is not None else _csv(rows), "text/csv")}
+        if what:
+            data["what"] = what
+        if confirm:
+            data["confirm"] = "1"
+        return self.client.post(_route(kind), data)
+
+    def _errors(self, resp):
+        if resp.status_code != 200 or resp.context is None:
+            return []
+        return [(row, column, str(msg)) for row, column, msg in resp.context["errors"]]
+
+    def assertImported(self, resp, n):
+        warning = resp.context.get("warning") if resp.context else ""
+        self.assertEqual(resp.status_code, 302, (self._errors(resp), warning, _toasts(resp)))
+        self.assertIn("%d row%s imported" % (n, "" if n == 1 else "s"), _toasts(resp))
+
+    def assertRefused(self, resp, *errors):
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(self._errors(resp), list(errors))
+        self.assertIn("Nothing imported", _toasts(resp))
+
+
+class TemplateTests(ImportTestCase):
+    def test_every_template_downloads_and_its_columns_import(self):
+        wrong = []
+        for kind, what, variant in _templates():
+            query = urlencode({"template": 1, **({"what": what} if what else {}),
+                               **({"variant": variant} if variant else {})})
+            resp = self.client.get(f"{_route(kind)}?{query}")
+            if resp.status_code != 200 or not resp["Content-Type"].startswith("text/csv"):
+                wrong.append(f"{kind}/{what}/{variant}: template answered {resp.status_code}")
+                continue
+            header = next(csv.reader(io.StringIO(resp.content.decode("utf-8-sig"))))
+            resp = self._import(kind, [header, ["x"] + [""] * (len(header) - 1)], what=what)
+            wrong += [f"{kind}/{what}/{variant}: {column} {msg}" for row, column, msg in self._errors(resp) if row == 1]
+        self.assertEqual(wrong, [])
+
+    def test_a_blueprint_template_lists_its_custom_fields(self):
+        resp = self.client.get(f"{_route('individual')}?template=1&blueprint={self.sensor.pk}")
+        self.assertIn("cf_serial", resp.content.decode("utf-8-sig"))
+
+
+class RecordImportTests(ImportTestCase):
+    def test_categories(self):
+        self.assertImported(self._import("category", [["name", "note"], ["Bolts", "M6 and M8"], ["Nuts", ""]]), 2)
+        self.assertEqual(Category.objects.get(name="Bolts").note, "M6 and M8")
+        self.assertTrue(Category.objects.filter(name="Nuts").exists())
+
+    def test_partners(self):
+        self.assertImported(self._import("partner", [["name", "role"], ["Bolt Co", "manufacturer"], ["Shop", ""]]), 2)
+        self.assertEqual(Partner.objects.get(name="Bolt Co").role, Partner.Role.MANUFACTURER)
+        self.assertEqual(Partner.objects.get(name="Shop").role, Partner.Role.SUPPLIER)
+
+    def test_locations(self):
+        rows = [["name", "warehouse", "latitude", "longitude"], ["Van", "false", "48,1486", "17,1077"],
+                ["Store", "", "", ""]]
+        self.assertImported(self._import("location", rows), 2)
+        van = Location.objects.get(name="Van")
+        self.assertFalse(van.warehouse)
+        self.assertEqual((van.latitude, van.longitude), (Decimal("48.1486"), Decimal("17.1077")))
+        self.assertTrue(Location.objects.get(name="Store").warehouse)
+
+    def test_customers(self):
+        self.assertImported(self._import("customer", [["name", "note"], ["Globex", "Key account"]]), 1)
+        self.assertEqual(Customer.objects.get(name="Globex").note, "Key account")
+
+    def test_item_blueprints(self):
+        rows = [["name", "category_name", "manufacturer_name", "min_stock"], ["Relay", "parts", "Acme", "2"]]
+        self.assertImported(self._import("individual_blueprints", rows), 1)
+        relay = ItemBlueprint.objects.get(name="Relay")
+        self.assertEqual((relay.tracking, relay.category, relay.manufacturer, relay.min_stock),
+                         (ItemBlueprint.Tracking.INDIVIDUAL, self.category, self.acme, Decimal("2")))
+
+        self.assertImported(self._import("lot_blueprints", [["name", "unit", "min_stock"], ["Cable", "m", "12,5"]]), 1)
+        cable = ItemBlueprint.objects.get(name="Cable")
+        self.assertEqual((cable.tracking, cable.unit, cable.min_stock),
+                         (ItemBlueprint.Tracking.LOT, "m", Decimal("12.5")))
+
+    def test_assembly_blueprints(self):
+        self.assertImported(self._import("assemblyblueprint", [["name", "min_buildable"], ["Big kit", "3"]]), 1)
+        self.assertEqual(AssemblyBlueprint.objects.get(name="Big kit").min_buildable, 3)
+
+    def test_individual_items(self):
+        rows = [["item_blueprint_name", "name", "reserved", "customer_name", "assigned_to", "due_date", "cf_serial"],
+                ["Sensor", "Sensor B", "true", "Customer", "Main Warehouse", "", "SN-1"],
+                ["sensor", "Sensor C", "", "", "Site A", "2027-01-31", "SN-2"],
+                ["Sensor", "Sensor D", "", "", "alice@example.com", "", ""],
+                ["Sensor", "", "", "", "", "", ""]]
+        self.assertImported(self._import("individual", rows), 4)
+        b, c, d = (Item.objects.get(name=n) for n in ("Sensor B", "Sensor C", "Sensor D"))
+        self.assertEqual((b.reserved, b.customer, b.assigned_location, b.field_values["serial"]),
+                         (True, self.customer, self.warehouse, "SN-1"))
+        self.assertEqual((c.assigned_location, c.due_date.isoformat()), (self.site, "2027-01-31"))
+        self.assertEqual((d.assigned_user, d.assigned_location), (self.alice, None))
+        unnamed = Item.objects.filter(blueprint=self.sensor).exclude(
+            name__in=["Sensor A", "Sensor B", "Sensor C", "Sensor D"]).get()
+        self.assertEqual(unnamed.assigned_location, self.warehouse)
+
+    def test_lot_items(self):
+        rows = [["item_blueprint_name", "name", "quantity", "assigned_to"], ["Screw", "Screw box", "250", ""]]
+        self.assertImported(self._import("lot", rows), 1)
+        box = Item.objects.get(name="Screw box")
+        self.assertEqual((box.quantity, box.assigned_location), (Decimal("250"), self.warehouse))
+
+    def test_assemblies(self):
+        rows = [["assembly_blueprint_name", "name", "customer_name", "assigned_to"], ["Kit", "Kit 2", "Customer", ""]]
+        self.assertImported(self._import("assembly", rows), 1)
+        kit = Assembly.objects.get(name="Kit 2")
+        self.assertEqual((kit.blueprint, kit.customer, kit.assigned_location), (self.kit, self.customer, self.warehouse))
+
+    def test_invoices(self):
+        rows = [["name", "supplier_name", "date", "payment", "delivery"],
+                ["INV-2", "Acme", "2026-11-30", "paid", "received_included"]]
+        self.assertImported(self._import("invoice", rows), 1)
+        inv = Invoice.objects.get(name="INV-2")
+        self.assertEqual((inv.supplier, inv.date.isoformat(), inv.payment, inv.delivery),
+                         (self.acme, "2026-11-30", "paid", "received_included"))
+
+    def test_maintenance(self):
+        rows = [["name", "serviced", "status", "completed_on", "maintainer"],
+                ["Service 2", "Kit 1", "done", "2026-11-01", "Acme"],
+                ["Service 3", "Sensor A", "", "", "alice@example.com|admin@example.com"],
+                ["Service 4", "Kit 1", "in_progress", "", "Local electrician"]]
+        self.assertImported(self._import("maintenance", rows), 3)
+        two, three, four = (Maintenance.objects.get(name=n) for n in ("Service 2", "Service 3", "Service 4"))
+        self.assertEqual((two.serviced_assembly, two.status, two.completed_on.isoformat(), two.maintainer,
+                          two.maintainer_partner), (self.kit_1, "done", "2026-11-01", "partner", self.acme))
+        self.assertEqual((three.serviced_item, three.status, three.maintainer), (self.sensor_a, "planned", "users"))
+        self.assertEqual(set(three.maintainer_users.all()), {self.alice, self.admin})
+        self.assertEqual((four.maintainer, four.maintainer_other), ("other", "Local electrician"))
+
+    def test_users(self):
+        rows = [["email", "first_name", "last_name"], ["carol@example.com", "Carol", "C"]]
+        self.assertImported(self._import("user", rows), 1)
+        carol = User.objects.get(email="carol@example.com")
+        self.assertFalse(carol.is_superuser)
+        self.assertFalse(carol.has_usable_password())
+        self.assertEqual(carol.level("items"), Level.NONE)
+
+
+class PartImportTests(ImportTestCase):
+    def _tiers(self, blueprint):
+        option = BlueprintSupplier.objects.get(blueprint=blueprint, supplier=self.acme)
+        tiers = {t.min_qty: t.unit_price for t in PriceTier.objects.filter(blueprint_supplier=option)}
+        return option.lead_time_days, option.supplier_code, tiers
+
+    def test_prices(self):
+        rows = [["item_blueprint_name", "supplier_name", "lead_time_days", "supplier_code", "min_qty", "unit_price"],
+                ["Sensor", "Acme", "5", "AC-1", "1", "2,50"], ["Sensor", "Acme", "5", "AC-1", "10", "2.00"]]
+        self.assertImported(self._import("individual_blueprints", rows, what="prices"), 2)
+        self.assertEqual(self._tiers(self.sensor), (5, "AC-1", {Decimal("1"): Decimal("2.5"), Decimal("10"): Decimal("2")}))
+
+    def test_a_new_supplier_also_gets_a_tier_at_one(self):
+        rows = [["item_blueprint_name", "supplier_name", "min_qty", "unit_price"], ["Screw", "Acme", "100", "0.05"]]
+        self.assertImported(self._import("lot_blueprints", rows, what="prices"), 1)
+        self.assertEqual(self._tiers(self.screw), (0, "", {Decimal("1"): None, Decimal("100"): Decimal("0.05")}))
+
+    def test_changing_a_price_waits_for_confirmation(self):
+        option = BlueprintSupplier.objects.create(blueprint=self.sensor, supplier=self.acme)
+        PriceTier.objects.create(blueprint_supplier=option, min_qty=1, unit_price=Decimal("2.50"))
+        rows = [["item_blueprint_name", "supplier_name", "unit_price"], ["Sensor", "Acme", "3"]]
+        resp = self._import("individual_blueprints", rows, what="prices")
+        self.assertEqual((resp.status_code, resp.context["warning"]),
+                         (200, "This import will also update one existing row."))
+        self.assertEqual(self._tiers(self.sensor)[2], {Decimal("1"): Decimal("2.5")})
+        self.assertImported(self._import("individual_blueprints", rows, what="prices", confirm=True), 1)
+        self.assertEqual(self._tiers(self.sensor)[2], {Decimal("1"): Decimal("3")})
+
+    # A field added where rows exist counts as an update to them, so it waits for confirmation.
+    def test_blueprint_custom_fields(self):
+        rows = [["item_blueprint_name", "label", "type", "options"], ["Sensor", "Colour", "dropdown", "Red|Blue"]]
+        self.assertEqual(self._import("individual_blueprints", rows, what="fields").context["warning"],
+                         "This import will also update one existing row.")
+        self.assertImported(self._import("individual_blueprints", rows, what="fields", confirm=True), 1)
+        self.sensor.refresh_from_db()
+        self.assertEqual(self.sensor.custom_fields, [SERIAL, {"key": "colour", "label": "Colour", "type": "dropdown",
+                                                              "options": ["Red", "Blue"], "unique": False}])
+
+        rows = [["item_blueprint_name", "label", "type"], ["Screw", "Batch date", "date"]]
+        self.assertImported(self._import("lot_blueprints", rows, what="fields", confirm=True), 1)
+        self.screw.refresh_from_db()
+        self.assertEqual([(f["key"], f["type"]) for f in self.screw.custom_fields], [("batch_date", "date")])
+
+        rows = [["assembly_blueprint_name", "label", "type"], ["Kit", "Tested", "checkbox"]]
+        self.assertImported(self._import("assemblyblueprint", rows, what="fields", confirm=True), 1)
+        self.kit.refresh_from_db()
+        self.assertEqual([(f["key"], f["type"]) for f in self.kit.custom_fields], [("tested", "checkbox")])
+
+    def test_list_custom_fields(self):
+        for kind in views._SCHEMA_ENTITIES:
+            with self.subTest(kind=kind):
+                rows = [["label", "type", "options"], ["Grade", "radio", "A|B"]]
+                self.assertImported(self._import(kind, rows, what="fields", confirm=True), 1)
+                self.assertEqual(FieldSchema.load(kind).fields, [{"key": "grade", "label": "Grade", "type": "radio",
+                                                                  "options": ["A", "B"], "unique": False}])
+
+    def test_a_list_custom_field_takes_values_on_import(self):
+        self._import("category", [["label", "type", "options"], ["Grade", "radio", "A|B"]], what="fields", confirm=True)
+        self.assertImported(self._import("category", [["name", "cf_grade"], ["Bolts", "B"]]), 1)
+        self.assertEqual(Category.objects.get(name="Bolts").field_values["grade"], "B")
+        resp = self._import("category", [["name", "cf_grade"], ["Nuts", "C"]])
+        self.assertEqual([(row, column) for row, column, _msg in self._errors(resp)], [(2, "cf_grade")])
+
+    def test_materials(self):
+        washer = ItemBlueprint.objects.create(name="Washer", tracking=ItemBlueprint.Tracking.LOT)
+        rows = [["assembly_blueprint_name", "item_blueprint_name", "amount"], ["Kit", "Washer", "4"]]
+        self.assertImported(self._import("assemblyblueprint", rows, what="materials"), 1)
+        self.assertEqual(BlueprintMaterial.objects.get(assembly_blueprint=self.kit, item_blueprint=washer).qty, 4)
+
+        rows = [["assembly_blueprint_name", "item_blueprint_name", "amount"], ["Kit", "Screw", "20"]]
+        self.assertEqual(self._import("assemblyblueprint", rows, what="materials").context["warning"],
+                         "This import will also update one existing row.")
+        self.assertImported(self._import("assemblyblueprint", rows, what="materials", confirm=True), 1)
+        self.assertEqual(BlueprintMaterial.objects.get(assembly_blueprint=self.kit, item_blueprint=self.screw).qty, 20)
+
+    def test_members(self):
+        rows = [["assembly_name", "item_name", "quantity"], ["Kit 1", "Sensor A", "1"], ["Kit 1", "Screw lot", "10"]]
+        self.assertImported(self._import("assembly", rows, what="members"), 2)
+        self.sensor_a.refresh_from_db()
+        self.assertEqual(self.sensor_a.assembly, self.kit_1)
+        placed = ItemPlacement.objects.filter(item=self.screw_lot, assembly=self.kit_1)
+        self.assertEqual(sum(p.quantity for p in placed), Decimal("10"))
+
+    def test_an_individual_member_is_one_unit(self):
+        rows = [["assembly_name", "item_name", "quantity"], ["Kit 1", "Sensor A", "2"]]
+        self.assertRefused(self._import("assembly", rows, what="members"),
+                           (2, "quantity", "An individual item is one unit. Enter 1."))
+
+    def test_missing(self):
+        rows = [["assembly_name", "item_blueprint_name", "quantity"], ["Kit 1", "Sensor", "1"], ["Kit 1", "Screw", "10"]]
+        self.assertImported(self._import("assembly", rows, what="missing"), 2)
+        self.assertEqual(Item.objects.filter(blueprint=self.sensor, assembly=self.kit_1).count(), 1)
+        placed = ItemPlacement.objects.filter(item__blueprint=self.screw, assembly=self.kit_1)
+        self.assertEqual(sum(p.quantity for p in placed), Decimal("10"))
+
+    def test_missing_creates_no_more_than_the_build_misses(self):
+        rows = [["assembly_name", "item_blueprint_name", "quantity"], ["Kit 1", "Sensor", "2"]]
+        self.assertRefused(self._import("assembly", rows, what="missing"),
+                           (2, "quantity", "The build needs only 1 more of Sensor."))
+
+    def _lines(self, **match):
+        return InvoiceLine.objects.filter(invoice=self.invoice, **match)
+
+    def test_invoice_new_items(self):
+        rows = [["invoice_name", "item_blueprint_name", "quantity", "unit_price"], ["INV-1", "Sensor", "2", "3.50"]]
+        self.assertImported(self._import("invoice", rows, what="new"), 1)
+        line = self._lines(kind=InvoiceLine.Kind.NEW).get()
+        self.assertEqual((line.blueprint, line.qty, line.unit_price, line.location, line.pending),
+                         (self.sensor, 2, Decimal("3.5"), self.warehouse, True))
+
+    def test_invoice_existing_item(self):
+        rows = [["invoice_name", "item_name", "unit_price"], ["INV-1", "Sensor A", "4"]]
+        self.assertImported(self._import("invoice", rows, what="existing"), 1)
+        self.sensor_a.refresh_from_db()
+        self.assertEqual(self.sensor_a.invoice, self.invoice)
+
+    def test_invoice_lot(self):
+        rows = [["invoice_name", "item_name", "quantity", "unit_price"], ["INV-1", "Screw lot", "30", "0.10"]]
+        self.assertImported(self._import("invoice", rows, what="lot"), 1)
+        line = self._lines(lot_item=self.screw_lot).get()
+        self.assertEqual((line.qty, line.unit_price), (30, Decimal("0.1")))
+
+    def test_an_individual_item_is_refused_by_the_lot_template(self):
+        rows = [["invoice_name", "item_name", "quantity", "unit_price"], ["INV-1", "Sensor A", "1", "4"]]
+        resp = self._import("invoice", rows, what="lot")
+        self.assertEqual([(row, column) for row, column, _msg in self._errors(resp)], [(2, "item_name")])
+        self.assertFalse(self._lines().exists())
+
+    def test_invoice_nonstock_shipping_and_vat(self):
+        for what, rows, match in (
+                ("nonstock", [["invoice_name", "description", "quantity", "unit_price"], ["INV-1", "Cable ties", "1", "5"]],
+                 {"kind": InvoiceLine.Kind.NONSTOCK, "text": "Cable ties", "unit_price": 5}),
+                ("shipping", [["invoice_name", "unit_price"], ["INV-1", "12.50"]],
+                 {"kind": InvoiceLine.Kind.SHIPPING, "unit_price": Decimal("12.5")}),
+                ("vat", [["invoice_name", "unit_price"], ["INV-1", "20"]],
+                 {"kind": InvoiceLine.Kind.VAT, "unit_price": 20})):
+            with self.subTest(what=what):
+                self.assertImported(self._import("invoice", rows, what=what), 1)
+                self.assertTrue(self._lines(**match).exists())
+
+    def test_invoice_vat_rate(self):
+        self.assertImported(self._import("invoice", [["invoice_name", "vat_rate"], ["INV-1", "20"]], what="vat_rate"), 1)
+        self.assertEqual(self._lines(kind=InvoiceLine.Kind.VAT).get().vat_rate, 20)
+
+    def test_a_second_shipping_line_is_refused(self):
+        rows = [["invoice_name", "unit_price"], ["INV-1", "10"]]
+        self._import("invoice", rows, what="shipping")
+        resp = self._import("invoice", rows, what="shipping")
+        self.assertEqual([(row, column) for row, column, _msg in self._errors(resp)], [(2, None)])
+        self.assertEqual(self._lines(kind=InvoiceLine.Kind.SHIPPING).count(), 1)
+
+    def test_checklist(self):
+        rows = [["maintenance_name", "text", "done"], ["Service 1", "Check fuses", "true"], ["Service 1", "Clean filter", ""]]
+        self.assertImported(self._import("maintenance", rows, what="checklist"), 2)
+        self.service.refresh_from_db()
+        self.assertEqual(self.service.checklist, [{"text": "Check fuses", "done": True},
+                                                  {"text": "Clean filter", "done": False}])
+
+        rows = [["maintenance_name", "text", "done"], ["Service 1", "clean filter", "true"]]
+        self.assertImported(self._import("maintenance", rows, what="checklist", confirm=True), 1)
+        self.service.refresh_from_db()
+        self.assertEqual(self.service.checklist[1], {"text": "Clean filter", "done": True})
+
+    def test_permissions(self):
+        rows = [["email", "items", "invoices"], ["alice@example.com", "edit", "view"]]
+        self.assertEqual(self._import("user", rows, what="permissions").context["warning"],
+                         "This import will also update one existing row.")
+        self.alice.refresh_from_db()
+        self.assertEqual(self.alice.level("items"), Level.NONE)
+        self.assertImported(self._import("user", rows, what="permissions", confirm=True), 1)
+        self.alice.refresh_from_db()
+        self.assertEqual((self.alice.level("items"), self.alice.level("invoices")), (Level.EDIT, Level.VIEW))
+
+    def test_an_admin_row_takes_no_levels(self):
+        rows = [["email", "admin", "items"], ["alice@example.com", "true", "edit"]]
+        resp = self._import("user", rows, what="permissions", confirm=True)
+        self.assertEqual([(row, column) for row, column, _msg in self._errors(resp)], [(2, "items")])
+        self.alice.refresh_from_db()
+        self.assertFalse(self.alice.is_superuser)
+
+
+class ImportRuleTests(ImportTestCase):
+    def test_one_bad_row_imports_nothing(self):
+        resp = self._import("category", [["name"], ["Bolts"], ["bolts@example.com"], ["Nuts"]])
+        self.assertRefused(resp, (3, "name", "A name cannot be an email address."))
+        self.assertFalse(Category.objects.filter(name__in=["Bolts", "Nuts"]).exists())
+
+    def test_every_problem_is_reported_in_one_pass(self):
+        resp = self._import("category", [["name"], ["a@example.com"], ["Bolts"], ["b@example.com"]])
+        self.assertEqual([row for row, _column, _msg in self._errors(resp)], [2, 4])
+
+    def test_a_name_twice_in_one_file_is_refused(self):
+        self.assertRefused(self._import("category", [["name"], ["Bolts"], ["BOLTS"]]),
+                           (3, "name", "Row 2 already has this name."))
+
+    def test_a_name_already_in_use_is_refused(self):
+        resp = self._import("category", [["name"], ["parts"]])
+        self.assertEqual([(row, column) for row, column, _msg in self._errors(resp)], [(2, "name")])
+        self.assertEqual(Category.objects.count(), 1)
+
+    def test_columns_are_checked_before_any_row(self):
+        resp = self._import("category", [["note", "colour"], ["x", "y"]])
+        self.assertRefused(resp, (1, "colour", "Unknown column. The template lists the columns this import takes."),
+                           (1, "name", "This column is required."))
+
+    def test_a_unique_custom_field_is_unique_within_the_file(self):
+        rows = [["item_blueprint_name", "name", "cf_serial"], ["Sensor", "Sensor B", "SN-1"], ["Sensor", "Sensor C", "sn-1"]]
+        self.assertRefused(self._import("individual", rows),
+                           (3, "cf_serial", "Another row of this blueprint already uses this value."))
+
+    def test_a_lot_goes_to_a_warehouse_location(self):
+        rows = [["item_blueprint_name", "quantity", "assigned_to"], ["Screw", "5", "alice@example.com"]]
+        self.assertRefused(self._import("lot", rows), (2, "assigned_to", "A lot goes to a warehouse location, not a user."))
+
+    def test_a_due_date_needs_a_user_or_a_site(self):
+        rows = [["item_blueprint_name", "assigned_to", "due_date"], ["Sensor", "Main Warehouse", "2027-01-31"]]
+        self.assertRefused(self._import("individual", rows), (2, None, "Fill due_date only on a row assigned to a user "
+                                                                       "or a non-warehouse location."))
+
+    def test_completed_on_only_when_done(self):
+        rows = [["serviced", "maintainer", "status", "completed_on"], ["Kit 1", "Acme", "planned", "2026-11-01"]]
+        self.assertRefused(self._import("maintenance", rows),
+                           (2, None, "Fill completed_on only on a row whose status is done."))
+
+    def test_a_reference_must_exist(self):
+        rows = [["item_blueprint_name", "assigned_to"], ["Sensor", "Nowhere"]]
+        resp = self._import("individual", rows)
+        self.assertEqual([(row, column) for row, column, _msg in self._errors(resp)], [(2, "assigned_to")])
+
+    def test_a_viewer_cannot_import(self):
+        viewer = User.objects.create_user(email="viewer@example.com", perm_categories=Level.VIEW)
+        self.client.force_login(viewer)
+        resp = self._import("category", [["name"], ["Bolts"]])
+        self.assertNotEqual(resp.status_code, 200)
+        self.assertFalse(Category.objects.filter(name="Bolts").exists())
+
+    def test_what_excel_saves_in_a_slovak_locale(self):
+        raw = "name;note\r\nŠróby;Ľahké\r\n".encode("cp1250")
+        self.assertImported(self._import("category", raw=raw), 1)
+        self.assertEqual(Category.objects.get(name="Šróby").note, "Ľahké")
+
+
+class CsvReadTests(SimpleTestCase):
+    def _read(self, data):
+        raw = data if isinstance(data, bytes) else data.encode()
+        return csv_import.read(SimpleUploadedFile("a.csv", raw))
+
+    def assertUnreadable(self, data, message):
+        with self.assertRaisesMessage(csv_import.CsvError, message):
+            self._read(data)
+
+    def test_separators_and_encodings(self):
+        expected = (["name", "note"], [(2, {"name": "Šróby", "note": "a"})])
+        for raw in ("name,note\nŠróby,a".encode(), "name;note\r\nŠróby;a".encode("cp1250"),
+                    "﻿name\tnote\nŠróby\ta".encode(), "Name,NOTE\nŠróby,a".encode()):
+            with self.subTest(raw=raw):
+                self.assertEqual(self._read(raw), expected)
+
+    def test_blank_rows_are_skipped_but_keep_their_number(self):
+        self.assertEqual(self._read("name\n\n,\nA\n")[1], [(4, {"name": "A"})])
+
+    def test_an_exported_file_reads_back_cell_for_cell(self):
+        rows = [["name", "note"], ["=1+1", "-5"], ["@home", "+x"], ["-1 234,50", "plain"]]
+        self.assertEqual(self._read(export.rows_text(rows).encode())[1],
+                         [(n, dict(zip(rows[0], row))) for n, row in enumerate(rows[1:], start=2)])
+
+    def test_files_it_refuses(self):
+        self.assertUnreadable(b"", "The file is empty.")
+        self.assertUnreadable("name\n", "The file has no rows under its header.")
+        self.assertUnreadable("name,Name\nA,B", "Two columns have the same name.")
+        self.assertUnreadable("name\nA,B", "Row 2 has more cells than the header has columns.")
+        self.assertUnreadable("name,\nA,B", "Row 2 has a value in a column with no name.")
+        self.assertUnreadable(b"\x81\x83\x88", "The file is not text.")
+        self.assertUnreadable("name\n" + "a\n" * (csv_import.MAX_ROWS + 1), "Import at most 2000 at a time.")
+        self.assertUnreadable(b"x" * (csv_import.MAX_BYTES + 1), "The file is larger than 5 MB.")
+
+    def test_trailing_empty_cells_are_allowed(self):
+        self.assertEqual(self._read("name\nA,,")[1], [(2, {"name": "A"})])
+
+    def test_cell_formats(self):
+        self.assertEqual(csv_import.decimal("1 234,50"), "1234.50")
+        self.assertEqual(csv_import.decimal("2,5"), "2.5")
+        self.assertEqual(csv_import.decimal("1,234.50"), "1,234.50")
+        self.assertEqual([csv_import.boolean(t) for t in ("TRUE", "false", "")], [True, False, False])
+        with self.assertRaises(ValueError):
+            csv_import.boolean("yes")
+        self.assertEqual(csv_import.split(" a | b ||c"), ["a", "b", "c"])
