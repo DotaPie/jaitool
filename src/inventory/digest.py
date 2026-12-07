@@ -10,6 +10,7 @@ import time
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import translation
+from django.utils.functional import SimpleLazyObject
 from django.utils.translation import gettext as _
 
 from core import alerts, mail, schedule, updates
@@ -38,13 +39,15 @@ def cards(user, shared=None):
         if "backup" not in shared:
             shared["backup"] = views._backup_state()
         backup = shared["backup"]
-    attention, _ongoing = views._overview_cards(user, builds, backup)
+    if "stock" not in shared:
+        shared["stock"] = SimpleLazyObject(views._build_stock)
+    attention, _ongoing = views._overview_cards(user, builds, backup, shared["stock"])
     return [c for c in attention if not c.get("pending")]
 
 
 def events(user):
     level = alerts.levels(SystemSettings.load())
-    makers = views._overview_makers({}, None)
+    makers = views._overview_makers({}, None, {})
     counts = {c["key"]: c["count"] for c in cards(user)}
     rows = []
     for key, label, _default in alerts.EVENTS:
