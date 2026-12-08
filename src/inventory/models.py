@@ -523,11 +523,8 @@ class Assembly(GeneratedNameMixin, CustomFieldsMixin, BaseModel, ImageMixin):
         NOT_STARTED = "not_started", _("Not started")
         IN_PROGRESS = "in_progress", _("In progress")
         HALTED = "halted", _("Halted")
+        # Picked by hand, and only once every material is in.
         COMPLETED = "completed", _("Completed")
-        COMPLETED_TESTED = "completed_tested", _("Completed & tested")
-
-    # Picked by hand; these two only once every material is in.
-    DONE = (Status.COMPLETED, Status.COMPLETED_TESTED)
 
     status = models.CharField(
         _("status"), max_length=16, choices=Status.choices, default=Status.NOT_STARTED)
@@ -651,12 +648,10 @@ class Invoice(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixin):
         UNPAID = "unpaid", _("Unpaid")
         PAID = "paid", _("Paid")
 
-    # Delivered is picked by hand, never derived from attachments: a file is not proof it is the invoice.
     class Delivery(models.TextChoices):
         ORDERED = "ordered", _("Ordered")
         TRANSIT = "transit", _("In transit")
         DELIVERED = "delivered", _("Delivered")
-        DELIVERED_NO_INVOICE = "delivered_no_invoice", _("Delivered (no invoice)")
 
     payment = models.CharField(
         _("payment"), max_length=8, choices=Payment.choices, default=Payment.UNPAID)
@@ -781,7 +776,7 @@ class Maintenance(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixi
         PLANNED = "planned", _("Planned")
         IN_PROGRESS = "in_progress", _("In progress")
 
-        # Not "completed": a status is also its row's tint class, and state-completed is the assembly blue.
+        # Not "completed": a status is also its row's tint class, and state-completed is the assembly's.
         DONE = "done", _("Completed")
 
     status = models.CharField(

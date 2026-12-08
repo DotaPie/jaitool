@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: JAI Tool\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 15:54+0000\n"
+"POT-Creation-Date: 2026-12-08 17:38+0000\n"
 "Language-Team: Slovak\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
@@ -987,9 +987,9 @@ msgstr "Nedá sa zostaviť dosť"
 msgid "Unpaid"
 msgstr "Neuhradená"
 
-#: core/alerts.py inventory/models.py
-msgid "Delivered (no invoice)"
-msgstr "Doručená (bez faktúry)"
+#: core/alerts.py inventory/views.py templates/inventory/_invoice_table.html
+msgid "No file or image"
+msgstr "Bez súboru a obrázka"
 
 #: core/alerts.py inventory/models.py
 msgid "In transit"
@@ -2521,9 +2521,12 @@ msgid "Choose a supplier."
 msgstr "Vyberte dodávateľa."
 
 #: inventory/forms.py
-msgid "A sale has only non-stock, shipping and VAT lines. Remove the stock lines on its Add items tab first."
+msgid ""
+"Its stock lines record items bought on this invoice, so it cannot become a sale. Create a new invoice for the sale, "
+"or remove those lines first."
 msgstr ""
-"Predaj má iba neskladové položky, dopravu a DPH. Najprv odstráňte skladové položky na jeho karte Pridať položky."
+"Jej skladové riadky zaznamenávajú položky kúpené na tejto faktúre, preto z nej nemôže byť predaj. Pre predaj vytvorte "
+"novú faktúru, alebo tieto riadky najprv odstráňte."
 
 #: inventory/forms.py inventory/views.py templates/inventory/_serviced_cell.html
 #: templates/inventory/_serviced_switch.html
@@ -2822,10 +2825,6 @@ msgstr "priradený používateľ"
 #: inventory/models.py
 msgid "due date"
 msgstr "termín vrátenia"
-
-#: inventory/models.py
-msgid "Completed & tested"
-msgstr "Dokončená a otestovaná"
 
 #: inventory/models.py
 msgid "status"
@@ -4887,6 +4886,10 @@ msgid "Max %(max)s at once"
 msgstr "Naraz najviac %(max)s"
 
 #: inventory/views.py
+msgid "Has a file or image"
+msgstr "So súborom alebo obrázkom"
+
+#: inventory/views.py
 msgid "Total bought (filtered)"
 msgstr "Celkom nakúpené (filtrované)"
 
@@ -6300,10 +6303,6 @@ msgstr "Sadzba DPH (%%)"
 #: templates/inventory/_invoice_lines_table.html templates/phone/_invoice_region.html
 msgid "Remove from invoice"
 msgstr "Odobrať z faktúry"
-
-#: templates/inventory/_invoice_table.html
-msgid "No file or image"
-msgstr "Bez súboru a obrázka"
 
 #: templates/inventory/_invoice_table.html
 msgid "No files"

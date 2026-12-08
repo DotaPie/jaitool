@@ -18,19 +18,27 @@ def drop_orphan_placements(apps, schema_editor):
     schema_editor.execute("SET CONSTRAINTS ALL IMMEDIATE")
 
 
-DELIVERY_RENAMES = {"received_included": "delivered", "received_missing": "delivered_no_invoice"}
-
-
-# History rows too, or the history tab shows the old values raw. The Overview level follows its event's new key.
-def rename_delivery(apps, schema_editor):
+# Whether the invoice came is now read from its files, so both received values become delivered.
+# History rows too, or the history tab shows the old values raw. The Overview event for the old value goes with it.
+def merge_received(apps, schema_editor):
     for model in ("Invoice", "HistoricalInvoice"):
-        rows = apps.get_model("inventory", model)._base_manager
-        for old, new in DELIVERY_RENAMES.items():
-            rows.filter(delivery=old).update(delivery=new)
+        apps.get_model("inventory", model)._base_manager.filter(
+            delivery__in=["received_included", "received_missing"]).update(delivery="delivered")
     for cfg in apps.get_model("core", "SystemSettings").objects.all():
         levels = cfg.overview_levels or {}
-        if "received_missing" in levels:
-            levels["delivered_no_invoice"] = levels.pop("received_missing")
+        if levels.pop("received_missing", None) is not None:
+            cfg.save(update_fields=["overview_levels"])
+
+
+# Completed & tested is gone, so it becomes Completed, whose Overview event takes over the old one's level.
+def merge_tested(apps, schema_editor):
+    for model in ("Assembly", "HistoricalAssembly"):
+        apps.get_model("inventory", model)._base_manager.filter(
+            status="completed_tested").update(status="completed")
+    for cfg in apps.get_model("core", "SystemSettings").objects.all():
+        levels = cfg.overview_levels or {}
+        if "awaiting_test" in levels:
+            levels["completed"] = levels.pop("awaiting_test")
             cfg.save(update_fields=["overview_levels"])
 
 
@@ -92,12 +100,12 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='historicalinvoice',
             name='delivery',
-            field=models.CharField(choices=[('ordered', 'Ordered'), ('transit', 'In transit'), ('delivered', 'Delivered'), ('delivered_no_invoice', 'Delivered (no invoice)')], default='ordered', max_length=20, verbose_name='delivery'),
+            field=models.CharField(choices=[('ordered', 'Ordered'), ('transit', 'In transit'), ('delivered', 'Delivered')], default='ordered', max_length=20, verbose_name='delivery'),
         ),
         migrations.AlterField(
             model_name='invoice',
             name='delivery',
-            field=models.CharField(choices=[('ordered', 'Ordered'), ('transit', 'In transit'), ('delivered', 'Delivered'), ('delivered_no_invoice', 'Delivered (no invoice)')], default='ordered', max_length=20, verbose_name='delivery'),
+            field=models.CharField(choices=[('ordered', 'Ordered'), ('transit', 'In transit'), ('delivered', 'Delivered')], default='ordered', max_length=20, verbose_name='delivery'),
         ),
         migrations.AlterField(
             model_name='invoice',
@@ -108,5 +116,16 @@ class Migration(migrations.Migration):
             model_name='invoice',
             constraint=models.CheckConstraint(condition=models.Q(models.Q(('customer__isnull', True), ('supplier__isnull', False), ('type', 'purchase')), models.Q(('customer__isnull', False), ('supplier__isnull', True), ('type', 'sale')), _connector='OR'), name='invoice_party_matches_type'),
         ),
-        migrations.RunPython(rename_delivery, migrations.RunPython.noop),
+        migrations.RunPython(merge_received, migrations.RunPython.noop),
+        migrations.AlterField(
+            model_name='assembly',
+            name='status',
+            field=models.CharField(choices=[('not_started', 'Not started'), ('in_progress', 'In progress'), ('halted', 'Halted'), ('completed', 'Completed')], default='not_started', max_length=16, verbose_name='status'),
+        ),
+        migrations.AlterField(
+            model_name='historicalassembly',
+            name='status',
+            field=models.CharField(choices=[('not_started', 'Not started'), ('in_progress', 'In progress'), ('halted', 'Halted'), ('completed', 'Completed')], default='not_started', max_length=16, verbose_name='status'),
+        ),
+        migrations.RunPython(merge_tested, migrations.RunPython.noop),
     ]

@@ -1003,7 +1003,7 @@ def _overview_entities(builds, stock):
         (_("Order list"), "inventory:order_list", "icons/lucide/order_list.html", "item_blueprints",
          lambda: _order_bar(stock)),
         (_("Invoices"), "inventory:invoice_list", "icons/lucide/invoice.html", "invoices",
-         lambda: _invoice_bar(Invoice.objects.all())),
+         lambda: _invoice_bar(Invoice.objects.annotate(has_file=_invoice_has_file_q()))),
         (_("Maintenance"), "inventory:maintenance_list", "icons/lucide/wrench.html", "maintenance",
          lambda: _maintenance_bar(Maintenance.objects.all())),
         (_("Categories"), "inventory:category_list", "icons/lucide/category.html", "categories",
@@ -1269,7 +1269,7 @@ def _overview_makers(builds, backup, stock):
         "no_supplier_lot": ("item_blueprints", _ov_blueprints, (True, "no_supplier")),
         "halted": ("assemblies", _ov_builds, (builds, "halted", False)),
         "pending_complete": ("assemblies", _ov_builds, (builds, "in_progress", True)),
-        "awaiting_test": ("assemblies", _ov_builds, (builds, "completed", False)),
+        "completed": ("assemblies", _ov_builds, (builds, "completed", False)),
         "in_progress": ("assemblies", _ov_builds, (builds, "in_progress", False)),
         "not_started": ("assemblies", _ov_builds, (builds, "not_started", False)),
         "assembly_held_by_users": ("assemblies", _ov_assemblies_held, ()),
@@ -1278,7 +1278,7 @@ def _overview_makers(builds, backup, stock):
         "out_of_stock_build": ("assembly_blueprints", _ov_low_build, (stock, "out_of_stock")),
         "below_min_build": ("assembly_blueprints", _ov_low_build, (stock, "below_min")),
         "unpaid": ("invoices", _ov_invoices, (P.UNPAID, lambda inv: price(inv.sort_total))),
-        "delivered_no_invoice": ("invoices", _ov_invoices, (D.DELIVERED_NO_INVOICE, party)),
+        "no_file": ("invoices", _ov_invoices, ("no_file", party)),
         "in_transit": ("invoices", _ov_invoices, (D.TRANSIT, party)),
         "ready_to_close": ("maintenance", _ov_maintenance, (_READY_TO_CLOSE, True)),
         "closed_open_tasks": ("maintenance", _ov_maintenance, (_CLOSED_OPEN_TASKS, True)),
@@ -2698,7 +2698,7 @@ def _rec_field(bf, inst):
         return _rec_link(bf.label, raw)
     if isinstance(f, forms.BooleanField):
         return _rec_text(bf.label, _("Yes") if raw else _("No"))
-    if name in ("status", "payment", "delivery") and on_model and raw:
+    if name in ("status", "type", "payment", "delivery") and on_model and raw:
         return _rec_text(bf.label, getattr(inst, f"get_{name}_display")(), pill=raw)
     if on_model and raw not in (None, "") and hasattr(inst, f"get_{name}_display"):
         return _rec_text(bf.label, getattr(inst, f"get_{name}_display")())
@@ -7224,7 +7224,8 @@ def assembly_bulk_edit(request):
 
         # The form's rule: a status already held stays, a new completed one needs every material in.
         builds = _assembly_states(assemblies)
-        if status in Assembly.DONE and any(a.status != status and not builds[a.pk].met for a in assemblies):
+        if status == Assembly.Status.COMPLETED and any(a.status != status and not builds[a.pk].met
+                                                        for a in assemblies):
             _bulk_refuse(request, _("Some of the ticked assemblies are still missing items, so they "
                                     "cannot be completed."))
             return _back(request)
@@ -8237,14 +8238,19 @@ def assembly_blueprint_orders_zip(request, pk):
 # ---------------------------------------------------------------------------
 
 # The groups' keys never overlap, as they share one states CSV.
+# Files reads a has_file annotation: the Exists itself breaks inside the bar's aggregate, which wraps the query.
 def _invoice_status_options():
-    kind, payment, delivery = _("Type"), _("Payment"), _("Delivery")
+    kind, payment, delivery, files = _("Type"), _("Payment"), _("Delivery"), _("Files")
     return ([{"key": k, "label": label, "group": kind, "q": Q(type=k)}
              for k, label in Invoice.Type.choices]
             + [{"key": k, "label": label, "group": payment, "q": Q(payment=k)}
                for k, label in Invoice.Payment.choices]
             + [{"key": k, "label": label, "group": delivery, "q": Q(delivery=k)}
-               for k, label in Invoice.Delivery.choices])
+               for k, label in Invoice.Delivery.choices]
+            + [{"key": "has_file", "label": _("Has a file or image"), "group": files, "plain": True,
+                "q": Q(has_file=True)},
+               {"key": "no_file", "label": _("No file or image"), "group": files, "plain": True,
+                "q": Q(has_file=False)}])
 
 
 def _choice_rank(field, values):

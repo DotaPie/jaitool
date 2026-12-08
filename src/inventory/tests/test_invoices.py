@@ -1,5 +1,6 @@
 # ---------------------------------------------------------------------------
 # Invoice types: a sale names a customer, holds no stock lines, and is summed apart from purchases.
+# And the list's No file or image filter, which the Overview's invoice event opens.
 # ---------------------------------------------------------------------------
 from decimal import Decimal
 
@@ -8,6 +9,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import User
+from core.models import Attachment
 from inventory import views
 from inventory.models import Customer, Invoice, InvoiceLine, Item, ItemBlueprint, Location, Partner
 
@@ -63,6 +65,15 @@ class InvoiceTypeTests(TestCase):
         self._add_line(sale, kind="nonstock", text="Repair", qty="1", unit_price="40")
         self.assertEqual(sale.lines.get().kind, InvoiceLine.Kind.NONSTOCK)
         self.assertNotContains(self.client.get(reverse("inventory:invoice_lines", args=[sale.pk])), 'id="bp-region"')
+
+    def test_the_list_filters_the_invoices_with_no_file(self):
+        filed = Invoice.objects.create(name="INV-1", supplier=self.acme)
+        Invoice.objects.create(name="INV-2", supplier=self.acme)
+        Attachment.objects.create(entity_type="invoice", entity_id=filed.pk, file="files/inv-1.pdf",
+                                  original_name="inv-1.pdf")
+        states = views._only(views._invoice_status_options(), "no_file")
+        resp = self.client.get(reverse("inventory:invoice_list"), {"states": states})
+        self.assertEqual([i.name for i in resp.context["page_obj"]], ["INV-2"])
 
     def test_the_list_sums_purchases_and_sales_apart(self):
         bought = Invoice.objects.create(name="INV-1", supplier=self.acme)

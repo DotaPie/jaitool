@@ -14,7 +14,6 @@
   --st-red: #dc4a3f;
   --st-blue: #2f74e8;
   --st-violet: #8150e8;
-  --st-grey: #98a1ae;
   --danger: #dc3d32;
   --danger-contrast: #ffffff;
   --knob: #ffffff;
@@ -54,7 +53,6 @@
   --st-red: #ff6b5e;
   --st-blue: #5ea8ff;
   --st-violet: #a98bff;
-  --st-grey: #8d97a6;
   --danger: #e5484d;
   --knob: #f4f5f7;
   --pill-ink: 88%;
@@ -1360,11 +1358,10 @@ label.bulk-pick input[type="checkbox"]:disabled + span { color: var(--muted); }
 
 .checklist { margin: 4px 0 18px; }
 
-.state-not_started { --state-ink: var(--st-grey); }
+.state-not_started { --state-ink: var(--st-blue); }
 .state-in_progress { --state-ink: var(--st-amber); }
 .state-halted { --state-ink: var(--st-red); }
-.state-completed { --state-ink: var(--st-blue); }
-.state-completed_tested { --state-ink: var(--st-green); }
+.state-completed { --state-ink: var(--st-green); }
 
 .state-warehouse { --state-ink: var(--st-green); }
 .state-location, .state-non_warehouse { --state-ink: var(--st-blue); }
@@ -1390,12 +1387,13 @@ label.bulk-pick input[type="checkbox"]:disabled + span { color: var(--muted); }
 .state-linked { --state-ink: var(--st-blue); }
 .state-other { --state-ink: var(--st-violet); }
 
+.state-purchase { --state-ink: var(--st-blue); }
+.state-sale { --state-ink: var(--st-green); }
 .state-unpaid { --state-ink: var(--st-red); }
 .state-paid { --state-ink: var(--st-green); }
-.state-ordered { --state-ink: var(--st-grey); }
+.state-ordered { --state-ink: var(--st-blue); }
 .state-transit { --state-ink: var(--st-amber); }
 .state-delivered { --state-ink: var(--st-green); }
-.state-delivered_no_invoice { --state-ink: var(--st-blue); }
 
 .state-planned { --state-ink: var(--st-blue); }
 .state-done { --state-ink: var(--st-green); }

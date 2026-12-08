@@ -370,8 +370,8 @@ class InvoiceForm(_DefaultThumbnailMixin, _TypeSchemaFieldsMixin, _UniqueActiveN
                 cleaned[other] = None
         if (kind == Invoice.Type.SALE and self.instance.pk and self.instance.lines.filter(
                 kind__in=(InvoiceLine.Kind.NEW, InvoiceLine.Kind.EXISTING)).exists()):
-            self.add_error("type", _("A sale has only non-stock, shipping and VAT lines. Remove the stock lines "
-                                     "on its Add items tab first."))
+            self.add_error("type", _("Its stock lines record items bought on this invoice, so it cannot become a "
+                                     "sale. Create a new invoice for the sale, or remove those lines first."))
         return cleaned
 
 
@@ -946,7 +946,7 @@ class AssemblyForm(ImageUploadMixin, _UniqueActiveNameMixin, forms.ModelForm):
         # A new assembly holds nothing yet, so it starts as Not started.
         if self.instance.pk:
             if not self.build_met:
-                self.fields["status"].widget.off = {s for s in Assembly.DONE if s != self.instance.status}
+                self.fields["status"].widget.off = {Assembly.Status.COMPLETED} - {self.instance.status}
         else:
             del self.fields["status"]
         self.fields["assigned_user"].queryset = get_user_model().objects.filter(is_active=True)

@@ -37,7 +37,7 @@ GROUPS = [
     (_("Assemblies"), False, [
         ("halted", _("Halted"), HIGH),
         ("pending_complete", _("Pending complete"), LOW),
-        ("awaiting_test", _("Completed"), INFO),
+        ("completed", _("Completed"), INFO),
         ("in_progress", _("In progress"), INFO),
         ("not_started", _("Not started"), NONE),
         ("assembly_held_by_users", _("Assigned to user"), NONE),
@@ -49,7 +49,7 @@ GROUPS = [
     ]),
     (_("Invoices"), False, [
         ("unpaid", _("Unpaid"), LOW),
-        ("delivered_no_invoice", _("Delivered (no invoice)"), LOW),
+        ("no_file", _("No file or image"), LOW),
         ("in_transit", _("In transit"), INFO),
     ]),
     (_("Maintenance"), False, [
