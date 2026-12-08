@@ -5638,7 +5638,7 @@ def assembly_items(request, pk):
     check_cols = _plain_columns(columns.checklist())
     rows = _sorted(request, rows, check_cols, param="csort", python_keys={
         "id": lambda r: r["blueprint"].pk,
-        "name": lambda r: columns.text_key(r["name"]),
+        "item_blueprint": lambda r: columns.text_key(r["name"]),
         "needed": lambda r: r["need"],
         "remaining": lambda r: r["short"],
         "available": _available,
@@ -5691,9 +5691,9 @@ def assembly_items(request, pk):
     text = columns.text_key
     members = _sorted(request, members, member_cols, param="msort", python_keys={
         "id": lambda m: m["item"].pk,
-        "name": lambda m: text(m["item"].display_name),
+        "item": lambda m: text(m["item"].display_name),
         "quantity": lambda m: m["quantity"],
-        "blueprint": lambda m: text(m["item"].blueprint.name),
+        "item_blueprint": lambda m: text(m["item"].blueprint.name),
         "category": lambda m: text(m["item"].blueprint.category
                                    and m["item"].blueprint.category.name),
         "customer": lambda m: text(m["customer"] and m["customer"].name),

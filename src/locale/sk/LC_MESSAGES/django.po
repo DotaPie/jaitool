@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: JAI Tool\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 17:38+0000\n"
+"POT-Creation-Date: 2026-12-08 18:09+0000\n"
 "Language-Team: Slovak\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
@@ -2270,6 +2270,10 @@ msgstr "Na sklade"
 msgid "Min. stock"
 msgstr "Min. zásoba"
 
+#: inventory/columns.py inventory/views.py
+msgid "Item blueprint"
+msgstr "Šablóna položky"
+
 #: inventory/columns.py templates/inventory/_assembly_add_results.html
 #: templates/inventory/_blueprint_available_table.html templates/inventory/_blueprint_materials_table.html
 #: templates/inventory/_invoice_blueprint_picker.html templates/inventory/_invoice_lines_table.html
@@ -2319,6 +2323,10 @@ msgstr "Zostáva"
 #: inventory/columns.py templates/inventory/assembly_items.html
 msgid "Available"
 msgstr "K dispozícii"
+
+#: inventory/columns.py inventory/views.py
+msgid "Item"
+msgstr "Položka"
 
 #: inventory/columns.py inventory/views.py
 msgid "On blueprint"
@@ -2373,10 +2381,6 @@ msgstr "Doručenie"
 msgctxt "sequence"
 msgid "Order"
 msgstr "Poradie"
-
-#: inventory/columns.py inventory/views.py
-msgid "Item blueprint"
-msgstr "Šablóna položky"
 
 #: inventory/columns.py inventory/views.py templates/inventory/_row_actions.html
 msgid "Stock"
@@ -3417,10 +3421,6 @@ msgstr ""
 #, python-format
 msgid "%(new)s is out. This server runs %(mine)s."
 msgstr "Vyšla verzia %(new)s. Tento server beží na %(mine)s."
-
-#: inventory/views.py
-msgid "Item"
-msgstr "Položka"
 
 #: inventory/views.py
 msgid "Assembly blueprint"

@@ -146,7 +146,7 @@ def item_blueprint(unit=False):
 
 
 def blueprint_material(amount=False):
-    cols = [_id(), _thumb(), col("name", _("Name"), sort="name")]
+    cols = [_id(), _thumb(), col("item_blueprint", _("Item blueprint"), sort="name")]
     if amount:
         cols.append(col("amount", _("Amount"), sort="amount", css="col-amount"))
     return cols + [col("category", _("Category"), sort="category__name"),
@@ -155,7 +155,8 @@ def blueprint_material(amount=False):
 
 def costing(currency=""):
     return [
-        _id(), _thumb(), col("name", _("Name"), sort="name"),
+        # Still keyed name: the table's column choice is saved, and a new key would hide this column.
+        _id(), _thumb(), col("name", _("Item blueprint"), sort="name"),
         col("unit", _("Unit"), sort="unit"),
         col("needed", _("Needed"), sort="needed", css="col-num"),
         col("stock", _("In stock"), sort="stock", css="col-num"),
@@ -185,7 +186,7 @@ def order_list(currency=""):
 
 def checklist():
     return [
-        _id(), _thumb(), col("name", _("Name"), sort="name"),
+        _id(), _thumb(), col("item_blueprint", _("Item blueprint"), sort="item_blueprint"),
         col("needed", _("Needed"), sort="needed", css="col-num"),
         col("remaining", _("Remaining"), sort="remaining", css="col-num"),
         col("available", _("Available"), sort="available", css="col-num"),
@@ -193,8 +194,8 @@ def checklist():
 
 
 def stock_pick():
-    return [_id(), _thumb(), col("name", _("Name"), sort="name"),
-            col("blueprint", _("Blueprint"), sort="blueprint__name"),
+    return [_id(), _thumb(), col("item", _("Item"), sort="name"),
+            col("item_blueprint", _("Item blueprint"), sort="blueprint__name"),
             col("quantity", _("Quantity"), sort="quantity", css="col-num"),
             col("category", _("Category"), sort="blueprint__category__name"),
             col("customer", _("Customer"), sort="customer__name"),
@@ -203,9 +204,9 @@ def stock_pick():
 
 def members():
     return [
-        _id(), _thumb(), col("name", _("Name"), sort="name"),
+        _id(), _thumb(), col("item", _("Item"), sort="item"),
         col("quantity", _("Quantity"), sort="quantity", css="col-num"),
-        col("blueprint", _("Blueprint"), sort="blueprint"),
+        col("item_blueprint", _("Item blueprint"), sort="item_blueprint"),
         col("category", _("Category"), sort="category"),
         col("customer", _("Customer"), sort="customer"),
         col("assigned", _("Assigned to"), sort="assigned"),
