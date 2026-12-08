@@ -475,50 +475,17 @@ class Item(GeneratedNameMixin, CustomFieldsMixin, BaseModel, ImageMixin):
 class ItemPlacement(BaseModel):
     item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="placements")
     quantity = models.DecimalField(max_digits=12, decimal_places=3)
-    assigned_location = models.ForeignKey(
-        "Location", null=True, blank=True, on_delete=models.SET_NULL, related_name="placements"
-    )
-    assigned_user = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        null=True,
-        blank=True,
-        on_delete=models.SET_NULL,
-        related_name="+",
-    )
-    assembly = models.ForeignKey(
-        "Assembly", null=True, blank=True, on_delete=models.SET_NULL, related_name="placements"
-    )
+    assembly = models.ForeignKey("Assembly", on_delete=models.CASCADE, related_name="placements")
 
     class Meta:
         ordering = ["id"]
-        constraints = [
-            models.CheckConstraint(
-                condition=~(
-                    (models.Q(assigned_location__isnull=False)
-                     & models.Q(assigned_user__isnull=False))
-                    | (models.Q(assigned_location__isnull=False) & models.Q(assembly__isnull=False))
-                    | (models.Q(assigned_user__isnull=False) & models.Q(assembly__isnull=False))
-                ),
-                name="placement_at_most_one_target",
-            ),
-        ]
 
     def __str__(self):
-        return f"{self.quantity} @ {self.target_name or _('Unassigned')}"
-
-    @property
-    def in_assembly(self):
-        return self.assembly_id is not None
+        return f"{self.quantity} @ {self.target_name}"
 
     @property
     def target_name(self):
-        if self.assigned_location_id:
-            return self.assigned_location.name
-        if self.assigned_user_id:
-            return self.assigned_user.email
-        if self.assembly_id:
-            return self.assembly.display_name
-        return ""
+        return self.assembly.display_name
 
 
 # ---------------------------------------------------------------------------

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: JAI Tool\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 13:35+0000\n"
+"POT-Creation-Date: 2026-12-08 15:34+0000\n"
 "Language-Team: Slovak\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
@@ -632,7 +632,7 @@ msgstr "Vrátené do predvolenej lokality."
 msgid "Returned to %(loc)s."
 msgstr "Vrátené do %(loc)s."
 
-#: core/activity.py inventory/models.py inventory/views.py
+#: core/activity.py inventory/views.py
 msgid "Unassigned"
 msgstr "Nepriradené"
 
@@ -2059,8 +2059,8 @@ msgid "Free space"
 msgstr "Voľné miesto"
 
 #: core/views.py
-msgid "File pooling saved"
-msgstr "Ušetrené zdieľaním súborov"
+msgid "File pooling saving"
+msgstr "Úspora zdieľaním súborov"
 
 #: core/views.py templates/_sidebar.html
 msgid "Backup & Restore"
@@ -3835,7 +3835,7 @@ msgstr[2] "Použiť na %(n)d používateľov?"
 msgid "Edit custom fields"
 msgstr "Upraviť vlastné polia"
 
-#: inventory/views.py templates/inventory/_assembly_contents_modal.html
+#: inventory/views.py templates/inventory/_assembly_add_results.html templates/inventory/_assembly_contents_modal.html
 #: templates/inventory/_invoice_blueprint_picker.html templates/inventory/_invoice_lines_table.html
 #: templates/inventory/invoice_lines.html
 msgid "Create"
@@ -5690,9 +5690,17 @@ msgstr "Pridať položky v telefóne"
 msgid "Add selected items"
 msgstr "Pridať vybrané položky"
 
+#: templates/inventory/_assembly_add_results.html templates/inventory/_invoice_line_picker.html
+msgid "Selected"
+msgstr "Vybrané"
+
 #: templates/inventory/_assembly_add_results.html
 msgid "Nothing in stock to add"
 msgstr "Na sklade nie je čo pridať"
+
+#: templates/inventory/_assembly_add_results.html
+msgid "From stock"
+msgstr "Zo skladu"
 
 #: templates/inventory/_assembly_add_results.html templates/inventory/_assembly_members_table.html
 #: templates/inventory/_blueprint_available_table.html templates/inventory/_blueprint_materials_table.html

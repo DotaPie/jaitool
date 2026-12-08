@@ -25,7 +25,7 @@
   <a href="https://github.com/DotaPie/jaitool-demo">Demo repo</a>
 </p>
 
-JustAnotherInventoryTool (JAI Tool) is a simple, self-hosted inventory app for small teams.
+Just Another Inventory Tool (JAI Tool) is a simple, self-hosted inventory app for small teams.
 Plenty of features without the complexity of ERP software.
 
 **Why does it exist?**
