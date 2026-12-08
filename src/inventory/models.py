@@ -405,6 +405,11 @@ class Item(GeneratedNameMixin, CustomFieldsMixin, BaseModel, ImageMixin):
         "InvoiceLine", null=True, blank=True, on_delete=models.SET_NULL, related_name="items"
     )
 
+    # The sale it left on; invoice_line is the purchase it came in on.
+    sale_line = models.ForeignKey(
+        "InvoiceLine", null=True, blank=True, on_delete=models.SET_NULL, related_name="sold_items"
+    )
+
     class Meta:
         ordering = ["-created_at"]
         indexes = [
@@ -523,11 +528,17 @@ class Assembly(GeneratedNameMixin, CustomFieldsMixin, BaseModel, ImageMixin):
         NOT_STARTED = "not_started", _("Not started")
         IN_PROGRESS = "in_progress", _("In progress")
         HALTED = "halted", _("Halted")
+
         # Picked by hand, and only once every material is in.
         COMPLETED = "completed", _("Completed")
 
     status = models.CharField(
         _("status"), max_length=16, choices=Status.choices, default=Status.NOT_STARTED)
+
+    # The sale it left on. Its members leave with it, so none of them names the sale.
+    sale_line = models.ForeignKey(
+        "InvoiceLine", null=True, blank=True, on_delete=models.SET_NULL, related_name="sold_assemblies"
+    )
 
     # Item and pile ids it held when last deleted, so a restore can offer them back.
     contents_at_delete = models.JSONField(default=dict, blank=True, editable=False)
@@ -628,7 +639,7 @@ class BlueprintMaterial(BaseModel):
 # ---------------------------------------------------------------------------
 
 # Not an accounting system: its total is always its lines' sum, shipping and VAT included.
-# A sale has only non-stock, shipping and VAT lines: stock leaves through Move and Customer, never an invoice.
+# A sale never creates stock: it links stock that exists, which goes to its customer, as a purchase's links came in.
 class Invoice(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixin):
     class Type(models.TextChoices):
         PURCHASE = "purchase", _("Purchase")
@@ -640,6 +651,12 @@ class Invoice(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixin):
                                  verbose_name=_("supplier"))
     customer = models.ForeignKey(Customer, null=True, blank=True, on_delete=models.PROTECT,
                                  related_name="invoices", verbose_name=_("customer"))
+
+    # A sale's only: where the stock it links goes, a non-warehouse location or a user. Unset, it links lots only.
+    assigned_location = models.ForeignKey(Location, null=True, blank=True, on_delete=models.SET_NULL,
+                                          related_name="+", verbose_name=_("assigned location"))
+    assigned_user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                      related_name="+", verbose_name=_("assigned user"))
 
     # Never created_at: spend per window is about when something was bought.
     date = models.DateField(_("date"), default=timezone.localdate)
@@ -713,6 +730,10 @@ class InvoiceLine(BaseModel):
     blueprint = models.ForeignKey(
         ItemBlueprint, null=True, blank=True, on_delete=models.PROTECT,
         related_name="invoice_lines")
+
+    # A sale's line of assemblies, in place of blueprint: one line per assembly blueprint, as for items.
+    assembly_blueprint = models.ForeignKey(
+        AssemblyBlueprint, null=True, blank=True, on_delete=models.PROTECT, related_name="invoice_lines")
     text = models.CharField(_("description"), max_length=300, blank=True, default="")
     qty = models.DecimalField(max_digits=12, decimal_places=3, null=True, blank=True)
     unit_price = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True)
@@ -741,6 +762,8 @@ class InvoiceLine(BaseModel):
     def label(self):
         if self.blueprint_id:
             return self.blueprint.name
+        if self.assembly_blueprint_id:
+            return self.assembly_blueprint.name
         if self.kind == self.Kind.NONSTOCK:
             return self.text
         if self.vat_rate is not None:

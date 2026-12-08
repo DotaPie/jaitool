@@ -4,8 +4,8 @@
   {% include "inventory/_table_controls.html" %}
   <div class="toolbar-actions">
     {% trans "Add items on phone" as phone_label %}{% include "inventory/_phone_qr.html" with label=phone_label %}
-    {% if can.edit %}<button type="submit" form="link-items-form" class="btn">{% include "icons/lucide/item_plus.html" %}{% trans "Add selected items" %}<span class="btn-short">{% trans "Selected" %}</span></button>
-    {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn" icon="icons/lucide/item_plus.html" label=_("Add selected items") short=_("Selected") %}{% endif %}
+    {% if can.edit and not pick_off %}<button type="submit" form="link-items-form" class="btn">{% include "icons/lucide/item_plus.html" %}{% trans "Add selected items" %}<span class="btn-short">{% trans "Selected" %}</span></button>
+    {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why|default:pick_off cls="btn" icon="icons/lucide/item_plus.html" label=_("Add selected items") short=_("Selected") %}{% endif %}
   </div>
 </div>
 <form method="post" action="{{ add_url }}" id="link-items-form" class="pick-form" novalidate x-data="pickAll()">
@@ -30,14 +30,16 @@
         <td>{{ it.display_name }}</td>
         <td class="muted"><a class="ref-link" href="{% url 'inventory:item_blueprint_preview' it.blueprint.id %}" data-no-row>{{ it.blueprint.name }}</a></td>
         <td class="muted">{% if it.blueprint.category %}<a class="ref-link" href="{% url 'inventory:category_preview' it.blueprint.category.id %}" data-no-row>{{ it.blueprint.category.name }}</a>{% endif %}</td>
+        {% if not obj.is_sale %}
         <td class="muted">{% if it.base_price is not None %}{{ it.base_price|money }}{% endif %}</td>
         <td class="muted">{% include "inventory/_assigned_to.html" with assembly=it.in_assembly stop=1 only %}</td>
+        {% endif %}
         <td class="muted">{% include "inventory/_assigned_cell.html" with hop=it.assigned via=it.in_assembly stop=1 %}</td>
         <td class="col-actions">
           <div class="actions-cell">
-            {% if can.edit %}<button type="button" class="icon-btn" value="{{ it.id }}" @click="only($el.value)" data-no-row
+            {% if can.edit and not pick_off %}<button type="button" class="icon-btn" value="{{ it.id }}" @click="only($el.value)" data-no-row
                     aria-label="{% trans 'Add' %}">{% include "icons/lucide/item_plus.html" %}</button>
-            {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="icon-btn" icon="icons/lucide/item_plus.html" aria=_("Add") only %}{% endif %}
+            {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why|default:pick_off cls="icon-btn" icon="icons/lucide/item_plus.html" aria=_("Add") only %}{% endif %}
           </div>
         </td>
       </tr>

@@ -21,10 +21,12 @@
       <td>{{ it.display_name }}</td>
       <td class="muted"><a class="ref-link" href="{% url 'inventory:item_blueprint_preview' it.blueprint.id %}" data-no-row>{{ it.blueprint.name }}</a></td>
       <td class="muted">{% if it.blueprint.category %}<a class="ref-link" href="{% url 'inventory:category_preview' it.blueprint.category.id %}" data-no-row>{{ it.blueprint.category.name }}</a>{% endif %}</td>
+      {% if not obj.is_sale %}
       <td class="muted">{% if it.base_price is not None %}{{ it.base_price|money }}{% endif %}</td>
       <td class="muted">{{ it.total|qty }} {{ it.blueprint.unit }}</td>
+      {% endif %}
       <td class="muted">{{ it.stock|qty }} {{ it.blueprint.unit }}</td>
-      <td class="muted">{{ it.invoiced|qty }} {{ it.blueprint.unit }}</td>
+      {% if not obj.is_sale %}<td class="muted">{{ it.invoiced|qty }} {{ it.blueprint.unit }}</td>{% endif %}
       <td class="col-actions">
         <form method="post" action="{{ add_url }}" class="add-form" novalidate>
           {% csrf_token %}
@@ -32,8 +34,8 @@
           <input type="hidden" name="lot" value="{{ it.id }}">
           <input type="number" name="qty" min="0" step="any" class="amount-input" inputmode="decimal"
                  placeholder="{% trans 'Amount' %}" aria-label="{% trans 'Quantity' %}" data-no-row>
-          {% if can.edit %}<button type="submit" class="icon-btn" aria-label="{% trans 'Add' %}" data-no-row>{% include "icons/lucide/item_plus.html" %}</button>
-          {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="icon-btn" icon="icons/lucide/item_plus.html" aria=_("Add") only %}{% endif %}
+          {% if can.edit and not lot_off %}<button type="submit" class="icon-btn" aria-label="{% trans 'Add' %}" data-no-row>{% include "icons/lucide/item_plus.html" %}</button>
+          {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why|default:lot_off cls="icon-btn" icon="icons/lucide/item_plus.html" aria=_("Add") only %}{% endif %}
         </form>
       </td>
     </tr>

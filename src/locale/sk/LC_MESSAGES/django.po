@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: JAI Tool\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 18:09+0000\n"
+"POT-Creation-Date: 2026-12-08 18:56+0000\n"
 "Language-Team: Slovak\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
@@ -715,6 +715,16 @@ msgstr "K faktúre %(inv)s prepojené %(qty)s %(unit)s."
 #, python-format
 msgid "Linked to invoice %(inv)s."
 msgstr "Prepojené s faktúrou %(inv)s."
+
+#: core/activity.py
+#, python-format
+msgid "Sold on invoice %(inv)s."
+msgstr "Predané na faktúre %(inv)s."
+
+#: core/activity.py
+#, python-format
+msgid "Sold %(qty)s %(unit)s on invoice %(inv)s."
+msgstr "Predané %(qty)s %(unit)s na faktúre %(inv)s."
 
 #: core/activity.py
 #, python-format
@@ -2386,6 +2396,10 @@ msgstr "Poradie"
 msgid "Stock"
 msgstr "Zásoby"
 
+#: inventory/columns.py inventory/views.py
+msgid "Assembly blueprint"
+msgstr "Šablóna zostavy"
+
 #: inventory/columns.py
 msgid "In invoices"
 msgstr "Na faktúrach"
@@ -2503,6 +2517,10 @@ msgstr "Šablóny položiek alebo faktúry ho stále používajú ako dodávate�
 msgid "Item blueprints or assemblies still use it as a manufacturer. Remove it there first."
 msgstr "Šablóny položiek alebo zostavy ho stále používajú ako výrobcu. Najprv ho odstráňte tam."
 
+#: inventory/forms.py inventory/views.py templates/inventory/_assign_modal.html
+msgid "Assign to"
+msgstr "Priradiť k"
+
 #: inventory/forms.py inventory/models.py
 msgid "Paid"
 msgstr "Uhradená"
@@ -2523,14 +2541,6 @@ msgstr "Vyberte zákazníka."
 #: inventory/forms.py inventory/views.py
 msgid "Choose a supplier."
 msgstr "Vyberte dodávateľa."
-
-#: inventory/forms.py
-msgid ""
-"Its stock lines record items bought on this invoice, so it cannot become a sale. Create a new invoice for the sale, "
-"or remove those lines first."
-msgstr ""
-"Jej skladové riadky zaznamenávajú položky kúpené na tejto faktúre, preto z nej nemôže byť predaj. Pre predaj vytvorte "
-"novú faktúru, alebo tieto riadky najprv odstráňte."
 
 #: inventory/forms.py inventory/views.py templates/inventory/_serviced_cell.html
 #: templates/inventory/_serviced_switch.html
@@ -2846,7 +2856,7 @@ msgstr "Šablóna zostavy s týmto názvom už existuje."
 msgid "Purchase"
 msgstr "Nákup"
 
-#: inventory/models.py
+#: inventory/models.py inventory/views.py
 msgid "Sale"
 msgstr "Predaj"
 
@@ -3115,7 +3125,7 @@ msgstr "Iná zostava už používa tento názov."
 msgid "An assembly already uses this name."
 msgstr "Zostava už používa tento názov."
 
-#: inventory/models.py
+#: inventory/models.py inventory/views.py
 #, python-format
 msgid "There is no assembly \"%(value)s\"."
 msgstr "Zostava \"%(value)s\" neexistuje."
@@ -3421,10 +3431,6 @@ msgstr ""
 #, python-format
 msgid "%(new)s is out. This server runs %(mine)s."
 msgstr "Vyšla verzia %(new)s. Tento server beží na %(mine)s."
-
-#: inventory/views.py
-msgid "Assembly blueprint"
-msgstr "Šablóna zostavy"
 
 #: inventory/views.py
 msgid "Assembly blueprints"
@@ -3882,6 +3888,10 @@ msgstr "Prepojiť existujúce individuálne položky"
 msgid "Link existing lot items"
 msgstr "Prepojiť existujúce množstevné položky"
 
+#: inventory/views.py templates/inventory/invoice_lines.html
+msgid "Link existing assemblies"
+msgstr "Prepojiť existujúce zostavy"
+
 #: inventory/views.py
 msgid "VAT/Shipping"
 msgstr "DPH/Doprava"
@@ -4044,6 +4054,10 @@ msgid "Required with type sale, and only then"
 msgstr "Povinné s typom sale, a iba vtedy"
 
 #: inventory/views.py
+msgid "With type sale only: a non-warehouse location or a user, where the stock it links goes"
+msgstr "Iba s typom sale: neskladová lokalita alebo používateľ, kam ide tovar, ktorý prepojí"
+
+#: inventory/views.py
 msgid "Only with a user or a non-warehouse location in assigned_to"
 msgstr "Iba s používateľom alebo neskladovou lokalitou v assigned_to"
 
@@ -4098,6 +4112,10 @@ msgstr "Vyplňte supplier_name iba v riadku s typom purchase."
 #: inventory/views.py
 msgid "Fill customer_name only on a row whose type is sale."
 msgstr "Vyplňte customer_name iba v riadku s typom sale."
+
+#: inventory/views.py
+msgid "Fill assigned_to only on a row whose type is sale."
+msgstr "Vyplňte assigned_to iba v riadku s typom sale."
 
 #: inventory/views.py
 msgid "Fill due_date only on a row assigned to a user or a non-warehouse location."
@@ -4184,6 +4202,23 @@ msgid "The build needs only %(short)s%(unit)s more of %(name)s."
 msgstr "Zostavenie potrebuje už iba %(short)s%(unit)s z %(name)s."
 
 #: inventory/views.py
+msgid "A sale only links stock that exists"
+msgstr "Predaj iba prepája existujúci tovar"
+
+#: inventory/views.py
+msgid "Only a sale links assemblies"
+msgstr "Zostavy prepája iba predaj"
+
+#: inventory/views.py
+msgid "Set Assign to on the Edit tab first"
+msgstr "Najprv nastavte Priradiť k na karte Upraviť"
+
+#: inventory/views.py
+#, python-format
+msgid "%(invoice)s has no Assign to, so what it sells has nowhere to go. Set it on its Edit tab."
+msgstr "%(invoice)s nemá nastavené Priradiť k, takže predaný tovar nemá kam ísť. Nastavte ho na karte Upraviť."
+
+#: inventory/views.py
 msgid "Individual item name"
 msgstr "Názov individuálnej položky"
 
@@ -4192,8 +4227,14 @@ msgid "Lot item name"
 msgstr "Názov množstevnej položky"
 
 #: inventory/views.py
-msgid "At most what of the lot is not on an invoice yet"
-msgstr "Najviac toľko z množstevnej položky, koľko ešte nie je na faktúre"
+msgid "On a purchase, at most what of the lot is not on an invoice yet. On a sale, at most what it holds"
+msgstr ""
+"Pri nákupe najviac toľko z množstevnej položky, koľko ešte nie je na faktúre. Pri predaji najviac toľko, koľko "
+"obsahuje"
+
+#: inventory/views.py
+msgid "A completed assembly, on a sale only"
+msgstr "Dokončená zostava, iba na predaji"
 
 #: inventory/views.py
 msgid ""
@@ -4204,29 +4245,38 @@ msgstr ""
 "alebo 20 %"
 
 #: inventory/views.py
-#, python-format
-msgid "%(invoice)s is a sale, which has only non-stock, shipping and VAT lines."
-msgstr "%(invoice)s je predaj, ktorý má iba neskladové položky, dopravu a DPH."
-
-#: inventory/views.py
 msgid "Enter the name of the item to link."
 msgstr "Zadajte názov položky na prepojenie."
 
 #: inventory/views.py
-msgid "Describe what was bought."
-msgstr "Popíšte, čo sa kúpilo."
+msgid "Enter the name of the assembly to sell."
+msgstr "Zadajte názov zostavy na predaj."
+
+#: inventory/views.py
+msgid "Describe the item."
+msgstr "Popíšte položku."
 
 #: inventory/views.py
 msgid "Choose the blueprint to create stock from."
 msgstr "Vyberte šablónu, z ktorej sa vytvoria zásoby."
 
 #: inventory/views.py
-msgid "Enter how many were bought."
-msgstr "Zadajte, koľko sa kúpilo."
+msgid "Enter the quantity."
+msgstr "Zadajte množstvo."
 
 #: inventory/views.py
 msgid "Enter the unit price."
 msgstr "Zadajte jednotkovú cenu."
+
+#: inventory/views.py
+#, python-format
+msgid "%(a)s is already sold."
+msgstr "%(a)s je už predaná."
+
+#: inventory/views.py
+#, python-format
+msgid "%(a)s is not completed."
+msgstr "%(a)s nie je dokončená."
 
 #: inventory/views.py
 #, python-format
@@ -4237,6 +4287,11 @@ msgstr "%(item)s je individuálna položka. Použite šablónu \"%(template)s\".
 #, python-format
 msgid "%(item)s is a lot. Use the \"%(template)s\" template."
 msgstr "%(item)s je množstevná položka. Použite šablónu \"%(template)s\"."
+
+#: inventory/views.py
+#, python-format
+msgid "Only %(q)s on hand"
+msgstr "Na sklade iba %(q)s"
 
 #: inventory/views.py
 #, python-format
@@ -4443,11 +4498,6 @@ msgid_plural "%(n)d parts short on stock"
 msgstr[0] "%(n)d dielu chýbajú zásoby"
 msgstr[1] "%(n)d dielom chýbajú zásoby"
 msgstr[2] "%(n)d dielom chýbajú zásoby"
-
-#: inventory/views.py
-#, python-format
-msgid "Only %(q)s on hand"
-msgstr "Na sklade iba %(q)s"
 
 #: inventory/views.py
 msgid "Not at a warehouse location"
@@ -4967,8 +5017,14 @@ msgid "Already has VAT"
 msgstr "DPH už je pridaná"
 
 #: inventory/views.py
-msgid "A sale has only non-stock, shipping and VAT lines"
-msgstr "Predaj má iba neskladové položky, dopravu a DPH"
+#, python-format
+msgid "%(item)s is already sold."
+msgstr "%(item)s je už predaná."
+
+#: inventory/views.py
+#, python-format
+msgid "%(item)s is in an assembly, which is sold whole."
+msgstr "%(item)s je v zostave, ktorá sa predáva celá."
 
 #: inventory/views.py
 msgid "Describe the item"
@@ -5236,9 +5292,30 @@ msgid "Invoice ID"
 msgstr "ID faktúry"
 
 #: inventory/views.py
+msgid "Item or assembly ID"
+msgstr "ID položky alebo zostavy"
+
+#: inventory/views.py
+msgid "Already sold"
+msgstr "Už predané"
+
+#: inventory/views.py
+msgid "Not completed"
+msgstr "Nie je dokončená"
+
+#: inventory/views.py
+#, python-format
+msgid "%(lot)s has none on hand"
+msgstr "%(lot)s nemá nič na sklade"
+
+#: inventory/views.py
 #, python-format
 msgid "%(lot)s is fully invoiced"
 msgstr "%(lot)s je celá vyfakturovaná"
+
+#: inventory/views.py
+msgid "In an assembly, which is sold whole"
+msgstr "V zostave, ktorá sa predáva celá"
 
 #: inventory/views.py
 msgid "Already on this invoice"
@@ -5747,8 +5824,8 @@ msgstr "Automaticky pridať všetko zo skladu"
 msgid "Auto create all missing items"
 msgstr "Automaticky vytvoriť všetky chýbajúce položky"
 
-#: templates/inventory/_assembly_add_results.html templates/inventory/_invoice_line_picker.html
-#: templates/inventory/_invoice_lot_picker.html
+#: templates/inventory/_assembly_add_results.html templates/inventory/_invoice_assembly_picker.html
+#: templates/inventory/_invoice_line_picker.html templates/inventory/_invoice_lot_picker.html
 msgid "Add items on phone"
 msgstr "Pridať položky v telefóne"
 
@@ -5756,7 +5833,8 @@ msgstr "Pridať položky v telefóne"
 msgid "Add selected items"
 msgstr "Pridať vybrané položky"
 
-#: templates/inventory/_assembly_add_results.html templates/inventory/_invoice_line_picker.html
+#: templates/inventory/_assembly_add_results.html templates/inventory/_invoice_assembly_picker.html
+#: templates/inventory/_invoice_line_picker.html
 msgid "Selected"
 msgstr "Vybrané"
 
@@ -5770,9 +5848,9 @@ msgstr "Zo skladu"
 
 #: templates/inventory/_assembly_add_results.html templates/inventory/_assembly_members_table.html
 #: templates/inventory/_blueprint_available_table.html templates/inventory/_blueprint_materials_table.html
-#: templates/inventory/_files_table.html templates/inventory/_invoice_line_picker.html
-#: templates/inventory/_invoice_lines_table.html templates/inventory/_sel_all.html
-#: templates/inventory/entity_gallery.html
+#: templates/inventory/_files_table.html templates/inventory/_invoice_assembly_picker.html
+#: templates/inventory/_invoice_line_picker.html templates/inventory/_invoice_lines_table.html
+#: templates/inventory/_sel_all.html templates/inventory/entity_gallery.html
 msgid "Select all"
 msgstr "Vybrať všetko"
 
@@ -5785,9 +5863,10 @@ msgid "N/A"
 msgstr "N/A"
 
 #: templates/inventory/_assembly_add_results.html templates/inventory/_blueprint_available_table.html
-#: templates/inventory/_invoice_blueprint_picker.html templates/inventory/_invoice_line_picker.html
-#: templates/inventory/_invoice_lines_table.html templates/inventory/_invoice_lot_picker.html
-#: templates/phone/_assembly_region.html templates/phone/_invoice_extras.html templates/phone/_invoice_region.html
+#: templates/inventory/_invoice_assembly_picker.html templates/inventory/_invoice_blueprint_picker.html
+#: templates/inventory/_invoice_line_picker.html templates/inventory/_invoice_lines_table.html
+#: templates/inventory/_invoice_lot_picker.html templates/phone/_assembly_region.html
+#: templates/phone/_invoice_extras.html templates/phone/_invoice_region.html
 msgid "Add"
 msgstr "Pridať"
 
@@ -5932,10 +6011,6 @@ msgstr "Priradiť"
 #, python-brace-format
 msgid "Where do you want to assign {name}?"
 msgstr "Kam chcete priradiť {name}?"
-
-#: templates/inventory/_assign_modal.html
-msgid "Assign to"
-msgstr "Priradiť k"
 
 #: templates/inventory/_assign_modal.html templates/inventory/_bulk_edit_modal.html
 #: templates/inventory/_invoice_bulk_edit_modal.html templates/inventory/_maintenance_bulk_edit_modal.html
@@ -6221,6 +6296,10 @@ msgstr "Nová"
 #: templates/inventory/_image_modal.html
 msgid "Drag an image here or click to choose one from your computer."
 msgstr "Pretiahnite sem obrázok alebo kliknite a vyberte ho z počítača."
+
+#: templates/inventory/_invoice_assembly_picker.html
+msgid "Add selected assemblies"
+msgstr "Pridať vybrané zostavy"
 
 #: templates/inventory/_invoice_blueprint_picker.html
 #, python-format, python-brace-format

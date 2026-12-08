@@ -2724,8 +2724,12 @@ def _rec_assembly(a):
     return [_rec_text(_("Name"), a.name), _rec_link(_("Blueprint"), a.blueprint),
             _rec_link(_("Customer"), a.customer), _rec_link(_("Manufacturer"), a.manufacturer),
             _rec_text(_("Status"), a.get_status_display(), pill=a.status),
-            _rec_assigned(a.assigned_location, a.assigned_user), *_rec_due(a),
+            _rec_assigned(a.assigned_location, a.assigned_user), *_rec_due(a), *_rec_sale(a),
             _rec_note(a), *_rec_custom(a, a.blueprint.custom_fields or [])]
+
+
+def _rec_sale(obj, **extra):
+    return [{**_rec_link(_("Sale"), obj.sale_line.invoice), **extra}] if obj.sale_line_id else []
 
 
 def _rec_item(it):
@@ -2743,6 +2747,7 @@ def _rec_item(it):
     owner = held or it
     rows.append({**_rec_assigned(owner.assigned_location, owner.assigned_user), "via": via})
     rows += _rec_due(owner, via=via)
+    rows += _rec_sale(held or it, via=via)
     return rows + [_rec_note(it), *_rec_custom(it, it.blueprint.custom_fields or [])]
 
 
@@ -2802,7 +2807,11 @@ def _rec_rows(obj):
     elif model == "itemblueprint":
         rows = _rec_form_rows(ItemBlueprintForm(instance=obj, tracking=obj.tracking))
     elif model == "invoice":
-        rows = _rec_form_rows(InvoiceForm(instance=obj), skip={"supplier" if obj.is_sale else "customer"})
+        rows = _rec_form_rows(InvoiceForm(instance=obj), skip={
+            "supplier" if obj.is_sale else "customer", "assign_mode", "assigned_location", "assigned_user"})
+        if obj.is_sale:
+            at = next((i + 1 for i, r in enumerate(rows) if r["label"] == _("Customer")), len(rows))
+            rows.insert(at, {**_rec_assigned(obj.assigned_location, obj.assigned_user), "label": _("Assign to")})
     else:
         rows = _rec_form_rows(_REC_FORMS[model](instance=obj))
     at = next((i for i, r in enumerate(rows) if r.get("note")), len(rows))
@@ -3282,6 +3291,7 @@ def field_schema_edit(request, entity):
 # ---------------------------------------------------------------------------
 
 _LOT_TAB = "lot"
+_ASSEMBLY_TAB = "assembly"
 
 
 # A part is named as the record page's tab it fills, then the words on that tab for its kind.
@@ -3299,6 +3309,8 @@ _LINE_TEMPLATES = {
                  {"item_name": True, "unit_price": True}),
     "lot": (_tab_part(_ADD_ITEMS, gettext_lazy("Link existing lot items")), _LOT_TAB,
             {"item_name": True, "quantity": True, "unit_price": True}),
+    "assembly": (_tab_part(_ADD_ITEMS, gettext_lazy("Link existing assemblies")), _ASSEMBLY_TAB,
+                 {"assembly_name": True, "unit_price": True}),
     "nonstock": (_tab_part(_ADD_ITEMS, gettext_lazy("Non-stock")), InvoiceLine.Kind.NONSTOCK,
                  {"description": True, "quantity": True, "unit_price": True}),
 
@@ -3591,6 +3603,8 @@ def _import_rules(kind, what="", variant=""):
     if kind == "invoice":
         rules["supplier_name"] = [_("Required with type purchase, and only then")]
         rules["customer_name"] = [_("Required with type sale, and only then")]
+        rules["assigned_to"] = [_("With type sale only: a non-warehouse location or a user, where the stock it "
+                                  "links goes")]
     if kind in ("individual", "assembly"):
         rules["due_date"] = [_("Only with a user or a non-warehouse location in assigned_to")]
     if kind == "lot":
@@ -3661,6 +3675,8 @@ def _import_modes(kind, cells):
             return None, _("Fill supplier_name only on a row whose type is purchase.")
         if not sale and cells.get("customer_name"):
             return None, _("Fill customer_name only on a row whose type is sale.")
+        if not sale and cells.get("assigned_to"):
+            return None, _("Fill assigned_to only on a row whose type is sale.")
 
     # The forms drop a due date in a warehouse, for the same reason; an unknown location is reported later.
     held = cells.get("assigned_to") or ""
@@ -4032,7 +4048,47 @@ def _missing_row(kind, cells, columns):
 # Invoice line rows
 # ---------------------------------------------------------------------------
 
-_ADD_TABS = (InvoiceLine.Kind.NEW, InvoiceLine.Kind.EXISTING, _LOT_TAB)
+_STOCK_TABS = (InvoiceLine.Kind.NEW, InvoiceLine.Kind.EXISTING, _LOT_TAB, _ASSEMBLY_TAB)
+
+
+# A purchase brings stock in, new or linked; a sale only links stock that exists, assemblies included.
+def _add_tabs(invoice):
+    if invoice.is_sale:
+        return (InvoiceLine.Kind.EXISTING, _LOT_TAB, _ASSEMBLY_TAB)
+    return (InvoiceLine.Kind.NEW, InvoiceLine.Kind.EXISTING, _LOT_TAB)
+
+
+def _off_tab(invoice):
+    return (_("A sale only links stock that exists") if invoice.is_sale
+            else _("Only a sale links assemblies"))
+
+
+# Where a sale sends the stock it links. None while Assign to is unset, or names a location deleted since.
+def _sale_place(invoice):
+    loc = invoice.assigned_location
+    if loc is not None and loc.deleted_at is None:
+        return loc
+    return invoice.assigned_user
+
+
+# Why a sale cannot take stock of this add method, or "". Security: selling moves or empties stock, so it takes
+# that area's Create/Edit, as the item and assembly pages would, beside the invoice's own.
+def _sale_off(user, invoice, kind):
+    if not invoice.is_sale or kind not in (InvoiceLine.Kind.EXISTING, _LOT_TAB, _ASSEMBLY_TAB):
+        return ""
+    why = _sale_perm(user, kind)
+    if not why and kind != _LOT_TAB and _sale_place(invoice) is None:
+        why = _("Set Assign to on the Edit tab first")
+    return why
+
+
+def _sale_perm(user, kind):
+    return perms.why_not(user, [("assemblies" if kind == _ASSEMBLY_TAB else "items",)], perms.Level.EDIT)
+
+
+def _no_place(invoice):
+    return _("%(invoice)s has no Assign to, so what it sells has nowhere to go. Set it on its Edit tab.") % {
+        "invoice": invoice.display_name}
 
 
 def _line_rules(template):
@@ -4043,7 +4099,10 @@ def _line_rules(template):
         rules["item_name"] = [_("Individual item name")]
     if template == "lot":
         rules["item_name"] = [_("Lot item name")]
-        rules["quantity"] = [_("At most what of the lot is not on an invoice yet")]
+        rules["quantity"] = [_("On a purchase, at most what of the lot is not on an invoice yet. On a sale, at "
+                               "most what it holds")]
+    if template == "assembly":
+        rules["assembly_name"] = [_("A completed assembly, on a sale only")]
     if template == "vat_shipping":
         rules["vat"] = [_("For a rate, which calculates the VAT from goods and shipping, the number must end with %, "
                           "with or without a space: 20% or 20 %")]
@@ -4055,24 +4114,39 @@ def _line_row(kind, template, number, cells, columns, state):
     form, errors = _import_part_row(kind, template, cells, columns)
     if errors:
         return errors, None
-    invoice, name, text, bp, n, paid, location = (form.cleaned_data[k] for k in (
-        "invoice", "item_name", "description", "blueprint", "quantity", "unit_price", "warehouse_location"))
+    invoice, name, assembly_name, text, bp, n, paid, location = (form.cleaned_data[k] for k in (
+        "invoice", "item_name", "assembly_name", "description", "blueprint", "quantity", "unit_price",
+        "warehouse_location"))
     _label, tab, reads = _LINE_TEMPLATES[template]
-    if invoice.is_sale and tab in _ADD_TABS:
-        return [("invoice_name", _("%(invoice)s is a sale, which has only non-stock, shipping and VAT lines.")
-                 % {"invoice": invoice.display_name})], None
+    sale = invoice.is_sale
+    if tab in _STOCK_TABS and tab not in _add_tabs(invoice):
+        return [("invoice_name", "%s: %s." % (invoice.display_name, _off_tab(invoice)))], None
     needed = {"item_name": _("Enter the name of the item to link."),
-              "description": _("Describe what was bought."),
+              "assembly_name": _("Enter the name of the assembly to sell."),
+              "description": _("Describe the item."),
               "item_blueprint_name": _("Choose the blueprint to create stock from."),
-              "quantity": _("Enter how many were bought."),
+              "quantity": _("Enter the quantity."),
               "unit_price": _("Enter the unit price.")}
     missing = [(c, needed[c]) for c, must in reads.items() if must and not cells.get(c)]
     if missing:
         return missing, None
-    picked, pile, line_kind = (), None, tab
+    why = _sale_perm(get_current_user(), tab) if sale and tab in _STOCK_TABS else ""
+    if why:
+        return [(None, why)], None
+    if sale and tab in (InvoiceLine.Kind.EXISTING, _ASSEMBLY_TAB) and _sale_place(invoice) is None:
+        return [("invoice_name", _no_place(invoice))], None
+    picked, pile, line_kind, abp = (), None, tab, None
     if tab == InvoiceLine.Kind.NEW:
         if bp.fractional(n):
             return [("quantity", _("Enter a whole number."))], None
+    elif tab == _ASSEMBLY_TAB:
+        found = Assembly.objects.select_related("blueprint").filter(name__iexact=assembly_name).first()
+        if found is None:
+            return [("assembly_name", _('There is no assembly "%(value)s".') % {"value": assembly_name})], None
+        if not _sale_assemblies("").filter(pk=found.pk).exists():
+            return [("assembly_name", (_("%(a)s is already sold.") if found.sale_line_id
+                                       else _("%(a)s is not completed.")) % {"a": found.display_name})], None
+        abp, line_kind, picked, n = found.blueprint, InvoiceLine.Kind.EXISTING, [found.pk], Decimal("1")
     elif tab in (InvoiceLine.Kind.EXISTING, _LOT_TAB):
         item = Item.objects.select_related("blueprint").filter(name__iexact=name).first()
         if item is None:
@@ -4085,16 +4159,20 @@ def _line_row(kind, template, number, cells, columns, state):
                      % {"item": item.display_name, "template": other})], None
         bp, line_kind = item.blueprint, InvoiceLine.Kind.EXISTING
         if tab == _LOT_TAB:
-            pile = _lot_piles().get(pk=item.pk)
+            pile = (_sale_lots("") if sale else _lot_piles()).filter(pk=item.pk).first()
             if bp.fractional(n):
                 return [("quantity", _("Enter a whole number."))], None
-            if n > pile.room:
+            if sale and (pile is None or n > pile.stock):
+                return [("quantity", _("Only %(q)s on hand") % {"q": qty(pile.stock if pile else 0)})], None
+            if not sale and n > pile.room:
                 return [("quantity", _lot_room_left(pile))], None
-        elif not _line_candidates(invoice, "").filter(pk=item.pk).exists():
+        elif sale and not _sale_candidates("").filter(pk=item.pk).exists():
+            return [("item_name", _unsellable(item))], None
+        elif not sale and not _line_candidates(invoice, "").filter(pk=item.pk).exists():
             return [("item_name", _("%(item)s is already on an invoice.") % {"item": item.display_name})], None
         else:
             picked, n = [item.pk], Decimal("1")
-    into = _merge_target(invoice, line_kind, bp, pile, location)
+    into = _merge_target(invoice, line_kind, bp, pile, location, abp)
     if into is not None and into.unit_price != paid:
         if into.pk in state["priced"]:
             msg = _("Row %(row)d gives %(what)s a different unit price.") % {
@@ -4107,7 +4185,7 @@ def _line_row(kind, template, number, cells, columns, state):
                     "same price.") % {"what": into.label, "price": price(into.unit_price)}
         return [("unit_price", msg)], None
     line, merged = _save_line(invoice, line_kind, bp, n, text=text, picked=picked,
-                              paid=paid, pile=pile, location=location)
+                              paid=paid, pile=pile, location=location, abp=abp)
     if not merged:
         state["made"].add(line.pk)
     state["priced"].setdefault(line.pk, number)
@@ -8336,10 +8414,9 @@ def _invoice_lines_bar(invoice):
     other = [(_("Non-stock item value"), sums.get(K.NONSTOCK, Decimal("0"))),
              (_("Shipping"), sums.get(K.SHIPPING, Decimal("0"))),
              (_("VAT"), sums.get(K.VAT, Decimal("0")))]
-    if not invoice.is_sale:
-        other.insert(0, (_("Stock item value"), total - sum((amount for _label, amount in other), Decimal("0"))))
+    stock = total - sum((amount for _label, amount in other), Decimal("0"))
     return {"buttons": [],
-            "facts": [_fact(label, price(amount)) for label, amount in other]
+            "facts": [_fact(label, price(amount)) for label, amount in [(_("Stock item value"), stock), *other]]
             + [_fact(_("Total"), price(total), total=True)]}
 
 
@@ -8425,7 +8502,8 @@ def invoice_preview(request, pk):
 @login_required
 def invoice_create(request):
     form = InvoiceForm(request.POST or None, request.FILES or None,
-                       initial=_duplicate_initial(request, Invoice, ["type", "supplier", "customer", "note"]))
+                       initial=_duplicate_initial(request, Invoice, ["type", "supplier", "customer",
+                                                                     "assigned_location", "assigned_user", "note"]))
     if request.method == "POST" and form.is_valid():
         obj = form.save()
         log_activity(obj, Verb.CREATED, "created")
@@ -8644,7 +8722,7 @@ def _line_matches(row, ql):
 
 
 def _invoice_lines(invoice):
-    return invoice.lines.select_related("blueprint")
+    return invoice.lines.select_related("blueprint", "assembly_blueprint")
 
 
 def _invoice_label_items(invoice):
@@ -8677,11 +8755,17 @@ def _line_rows(invoice):
     rows = []
     for n, line in enumerate(_invoice_lines(invoice), 1):
         stock = _line_stock(line)
+        if line.blueprint:
+            icon, tip = line.blueprint.kind_icon, line.blueprint.kind_label
+        elif line.assembly_blueprint:
+            icon, tip = "icons/lucide/assembly.html", _("Assembly")
+        else:
+            icon, tip = _LINE_ICONS.get(line.kind, "icons/lucide/doc.html"), line.get_kind_display()
         rows.append({
             "line": line,
             "n": n,
-            "icon": line.blueprint.kind_icon if line.blueprint else _LINE_ICONS.get(line.kind, "icons/lucide/doc.html"),
-            "icon_tip": line.blueprint.kind_label if line.blueprint else line.get_kind_display(),
+            "icon": icon,
+            "icon_tip": tip,
             "total": line.line_total,
 
             # A created or linked line's quantity is what stock holds, so editing it would contradict stock.
@@ -8705,6 +8789,8 @@ def _invoice_default_location(warehouse_only):
 
 def _unlink_invoice_line(line):
     line.items.update(invoice_line=None)
+    line.sold_items.update(sale_line=None)
+    line.sold_assemblies.update(sale_line=None)
     if line.lot_item_id:
         line.lot_item = None
         line.save(update_fields=["lot_item", "updated_at"])
@@ -8728,7 +8814,8 @@ def _lot_piles():
         total=on_hand + summed(ItemPlacement.objects.all(), "item", "quantity"),
         stock=Case(When(Q(**_FREE_STOCK), then=on_hand), default=Value(Decimal("0")),
                    output_field=DecimalField()),
-        invoiced=summed(InvoiceLine.objects.all(), "lot_item", "qty"),
+        # Purchases only: a sale's line names the lot it took from, which is no part of what came in.
+        invoiced=summed(InvoiceLine.objects.filter(invoice__type=Invoice.Type.PURCHASE), "lot_item", "qty"),
     ).annotate(room=F("total") - F("invoiced"))
 
 
@@ -8805,6 +8892,61 @@ def _line_candidates(invoice, q):
         sort_assigned=_sort_assigned()).order_by("-id")
 
 
+# What a sale can take of individual stock: not sold yet, and not inside an assembly, which is sold whole.
+def _sale_candidates(q):
+    qs = Item.objects.filter(sale_line__isnull=True, assembly__isnull=True,
+                             blueprint__tracking=ItemBlueprint.Tracking.INDIVIDUAL)
+    if q:
+        qs = qs.filter(_item_search_q(q))
+    return qs.select_related("blueprint", "blueprint__category", "assigned_location", "assigned_user").annotate(
+        sort_assigned=_sort_assigned()).order_by("-id")
+
+
+# A lot sells from what it holds in free stock.
+def _sale_lots(q):
+    qs = _lot_piles().filter(stock__gt=0)
+    if q:
+        qs = qs.filter(_item_search_q(q))
+    return qs.select_related("blueprint", "blueprint__category").order_by("-id")
+
+
+def _sale_assemblies(q):
+    qs = Assembly.objects.filter(status=Assembly.Status.COMPLETED, sale_line__isnull=True)
+    if q:
+        qs = qs.filter(_assembly_search_q(q))
+    return qs.select_related("blueprint", "customer", "assigned_location", "assigned_user").annotate(
+        sort_assigned=Coalesce("assigned_location__name", "assigned_user__email",
+                               output_field=TextField())).order_by("-id")
+
+
+def _unsellable(item):
+    if item.sale_line_id:
+        return _("%(item)s is already sold.") % {"item": item.display_name}
+    return _("%(item)s is in an assembly, which is sold whole.") % {"item": item.display_name}
+
+
+# Sold stock leaves: a lot gives up the amount, a unit or an assembly goes to the customer at the sale's place.
+# An assembly's members follow it, as they always take their place and customer from it.
+def _sell(line, picked, pile, amount):
+    invoice = line.invoice
+    if pile is not None:
+        pile.quantity = (pile.quantity or Decimal("0")) - amount
+        pile.save(update_fields=["quantity", "updated_at"])
+        log_activity(pile, Verb.EDITED, "sold_qty", target=invoice, qty=plain_qty(amount),
+                     unit=pile.blueprint.unit, inv=invoice.display_name)
+        return
+    place = _sale_place(invoice)
+    loc = place if isinstance(place, Location) else None
+    for obj in (Assembly if line.assembly_blueprint_id else Item).objects.filter(pk__in=picked):
+        before = _place(obj)
+        obj.sale_line, obj.customer, obj.due_date = line, invoice.customer, None
+        obj.assigned_location, obj.assigned_user = loc, None if loc else place
+        obj.save()
+        log_activity(obj, Verb.EDITED, "sold", target=invoice, inv=invoice.display_name)
+        if _place(obj) != before:
+            _log_move(obj, before)
+
+
 # Suppliers through Exists, never a join: a join fans rows out and bypasses the soft-delete manager.
 def _blueprint_search_q(q):
     cond = _text_search_q(q, ["name", "note", "category__name", "manufacturer__name"])
@@ -8832,18 +8974,24 @@ def _lines_context(request, invoice):
     bq = (request.GET.get("bq") or "").strip()
     pq = (request.GET.get("pq") or "").strip()
     lotq = (request.GET.get("lotq") or "").strip()
+    aq = (request.GET.get("aq") or "").strip()
     kind = request.GET.get("kind") or ""
     lines_url = reverse("inventory:invoice_lines", args=[invoice.pk])
+    sale = invoice.is_sale
+    tabs = _add_tabs(invoice)
 
-    # Every table has its own param prefix: one context renders all four.
-    lot_cols = _plain_columns(columns.invoice_lot(currency()))
-    lots = _sorted(request, _lot_candidates(lotq).annotate(base_price=_base_price("blueprint_id", invoice)),
-                   lot_cols, param="lotsort", base=lines_url,
+    # Every table has its own param prefix: one context renders them all.
+    if sale:
+        lot_cols, lot_rows = _plain_columns(columns.invoice_sale_lot()), _sale_lots(lotq)
+        pick_cols, pick_rows = _plain_columns(columns.invoice_sale_stock()), _sale_candidates(pq)
+    else:
+        lot_cols = _plain_columns(columns.invoice_lot(currency()))
+        lot_rows = _lot_candidates(lotq).annotate(base_price=_base_price("blueprint_id", invoice))
+        pick_cols = _plain_columns(columns.invoice_stock(currency()))
+        pick_rows = _line_candidates(invoice, pq).annotate(base_price=_base_price("blueprint_id", invoice))
+    lots = _sorted(request, lot_rows, lot_cols, param="lotsort", base=lines_url,
                    target="#lot-region", extra="frag=lots", include="[name=lotq]")
-    pick_cols = _plain_columns(columns.invoice_stock(currency()))
-    picks = _sorted(request, _line_candidates(invoice, pq).annotate(
-        base_price=_base_price("blueprint_id", invoice)),
-                    pick_cols, param="psort", base=lines_url,
+    picks = _sorted(request, pick_rows, pick_cols, param="psort", base=lines_url,
                     target="#pick-region", extra="frag=pick", include="[name=pq]")
     pick_page = _paginate(request, picks, "invoice_pick", param="ppage", size_param="psize")
 
@@ -8852,9 +9000,16 @@ def _lines_context(request, invoice):
         it.in_assembly = _in_assembly(it)
         it.assigned = _assigned_hop(it)
     bp_cols = _plain_columns(columns.invoice_blueprint(currency()))
-    bps = _sorted(request, _line_blueprints(bq, invoice), bp_cols, param="bsort", base=lines_url,
-                  target="#bp-region", extra="frag=blueprints", include="[name=bq]")
-    bp_page = _paginate(request, bps, "invoice_bp", param="bpage", size_param="bsize")
+    asm_cols = _plain_columns(columns.invoice_assembly())
+    bp_page = asm_page = None
+    if sale:
+        asms = _sorted(request, _sale_assemblies(aq), asm_cols, param="asort", base=lines_url,
+                       target="#assembly-region", extra="frag=assemblies", include="[name=aq]")
+        asm_page = _paginate(request, asms, "invoice_assembly", param="apage", size_param="asize")
+    else:
+        bps = _sorted(request, _line_blueprints(bq, invoice), bp_cols, param="bsort", base=lines_url,
+                      target="#bp-region", extra="frag=blueprints", include="[name=bq]")
+        bp_page = _paginate(request, bps, "invoice_bp", param="bpage", size_param="bsize")
     line_cols = _plain_columns(columns.invoice_line(currency()))
     text = columns.text_key
     _recall(request, "invoice_lines", search="lq", sort="lsort", dates=False)
@@ -8893,19 +9048,25 @@ def _lines_context(request, invoice):
         "pending_n": len(pending),
         "items_off": perms.why_not(request.user, [("items",)], perms.Level.EDIT),
         "has_labels": _invoice_label_items(invoice).exists(),
-        "line_kind": kind if kind in _ADD_TABS else InvoiceLine.Kind.NEW,
+        "line_kind": kind if kind in tabs else tabs[0],
+        "pick_off": _sale_off(request.user, invoice, InvoiceLine.Kind.EXISTING),
+        "lot_off": _sale_off(request.user, invoice, _LOT_TAB),
+        "asm_off": _sale_off(request.user, invoice, _ASSEMBLY_TAB),
         "default_vat_rate": SystemSettings.load().default_vat_rate,
         "has_shipping": any(r["line"].kind == InvoiceLine.Kind.SHIPPING for r in every),
         "has_vat": any(r["line"].kind == InvoiceLine.Kind.VAT for r in every),
         "bq": bq,
         "bp_page": bp_page,
-        "bp_columns": bp_cols["columns"], "bp_sort": bp_cols["sort"],
+        "bp_columns": bp_cols["columns"], "bp_sort": bp_cols.get("sort"),
         "pq": pq,
         "pick_page": pick_page,
         "pick_columns": pick_cols["columns"], "pick_sort": pick_cols["sort"],
         "lotq": lotq,
         "lot_page": _paginate(request, lots, "invoice_lot", param="lotpage", size_param="lotsize"),
         "lot_columns": lot_cols["columns"], "lot_sort": lot_cols["sort"],
+        "aq": aq,
+        "asm_page": asm_page,
+        "asm_columns": asm_cols["columns"], "asm_sort": asm_cols.get("sort"),
         "lines_url": lines_url,
         "add_url": reverse("inventory:invoice_add_line", args=[invoice.pk]),
         "update_url": reverse("inventory:invoice_update_line", args=[invoice.pk]),
@@ -8929,6 +9090,9 @@ def invoice_lines(request, pk):
     if request.htmx and frag == "lots":
         return render(request, "inventory/_invoice_lot_picker.html",
                       {**ctx, **_phone_qr("phone_invoice", obj.pk)})
+    if request.htmx and frag == "assemblies":
+        return render(request, "inventory/_invoice_assembly_picker.html",
+                      {**ctx, **_phone_qr("phone_invoice", obj.pk)})
     if request.htmx and frag == "lines":
         return render(request, "inventory/_invoice_lines_table.html", ctx)
     return render(request, "inventory/invoice_lines.html", {
@@ -8946,8 +9110,9 @@ def _invoice_option(bp, invoice):
     return next((o for o in options if o.supplier_id == invoice.supplier_id), options[0] if options else None)
 
 
+# None on a sale: the catalog holds what suppliers charge, never a selling price.
 def _catalog_price(bp, amount, invoice):
-    option = _invoice_option(bp, invoice) if bp else None
+    option = _invoice_option(bp, invoice) if bp and not invoice.is_sale else None
     return round_price(_tier_price(option, amount)) if option else None
 
 
@@ -8955,11 +9120,11 @@ def _catalog_price(bp, amount, invoice):
 @require_POST
 def invoice_add_line(request, pk):
     invoice = get_object_or_404(Invoice, pk=pk)
-    method = request.POST.get("kind") or InvoiceLine.Kind.NEW
-    if method not in (*_ADD_TABS, InvoiceLine.Kind.NONSTOCK, InvoiceLine.Kind.SHIPPING, InvoiceLine.Kind.VAT):
-        method = InvoiceLine.Kind.NEW
+    method = request.POST.get("kind") or _add_tabs(invoice)[0]
+    if method not in (*_STOCK_TABS, InvoiceLine.Kind.NONSTOCK, InvoiceLine.Kind.SHIPPING, InvoiceLine.Kind.VAT):
+        method = _add_tabs(invoice)[0]
 
-    # A stock line's price is read off the catalog, never posted.
+    # A stock line's price is read off the catalog, never posted; a sale's is typed on the line afterwards.
     paid = None
     if method in (InvoiceLine.Kind.NONSTOCK, InvoiceLine.Kind.SHIPPING, InvoiceLine.Kind.VAT):
         paid = round_price(_decimal_or_none(request.POST.get("unit_price")))
@@ -8977,13 +9142,19 @@ def invoice_add_line(request, pk):
     return redirect(_lines_url(invoice, request.POST.get("tab") or method))
 
 
-# kind is the add method, so it may be _LOT_TAB, which adds an EXISTING line on the picked pile.
+# kind is the add method, so it may be _LOT_TAB or _ASSEMBLY_TAB, which add an EXISTING line.
 def _add_line(request, invoice, kind, text="", bp=None, amount=None, picked=(), paid=None,
               calculated=False, vat_rate=None, lot=None, location=None):
     rate = None
     pile = None
-    if invoice.is_sale and kind in _ADD_TABS:
-        fail(request, _("A sale has only non-stock, shipping and VAT lines"))
+    abp = None
+    sale = invoice.is_sale
+    if kind in _STOCK_TABS and kind not in _add_tabs(invoice):
+        fail(request, _off_tab(invoice))
+        return
+    why = _sale_off(request.user, invoice, kind)
+    if why:
+        fail(request, why)
         return
     if kind == InvoiceLine.Kind.NONSTOCK:
         if not text:
@@ -9022,7 +9193,8 @@ def _add_line(request, invoice, kind, text="", bp=None, amount=None, picked=(), 
             fail(request, _("Choose a warehouse location"))
             return
     elif kind == _LOT_TAB:
-        pile = _lot_piles().select_related("blueprint").filter(pk=lot).first() if lot else None
+        piles = _sale_lots("") if sale else _lot_piles()
+        pile = piles.select_related("blueprint").filter(pk=lot).first() if lot else None
         if pile is None:
             fail(request, _("Choose a lot"))
             return
@@ -9032,32 +9204,44 @@ def _add_line(request, invoice, kind, text="", bp=None, amount=None, picked=(), 
         if pile.blueprint.fractional(amount):
             fail(request, _("Whole numbers only"))
             return
-        if amount > pile.room:
+        if sale and amount > pile.stock:
+            fail(request, _("Only %(q)s on hand") % {"q": qty(pile.stock)})
+            return
+        if not sale and amount > pile.room:
             fail(request, _lot_room_left(pile))
             return
         kind, bp = InvoiceLine.Kind.EXISTING, pile.blueprint
     else:
         # The blueprint comes from the ticked stock, never posted beside it, so the two cannot disagree.
-        claimable = {i.pk: i for i in _line_candidates(invoice, "").filter(pk__in=picked)}
+        if kind == _ASSEMBLY_TAB:
+            pool = _sale_assemblies("")
+        else:
+            pool = _sale_candidates("") if sale else _line_candidates(invoice, "")
+        claimable = {o.pk: o for o in pool.filter(pk__in=picked)}
         chosen = [claimable[i] for i in picked if i in claimable]
         if not chosen:
             fail(request, _("Nothing selected"))
             return
-        if len({i.blueprint_id for i in chosen}) > 1:
+        if len({o.blueprint_id for o in chosen}) > 1:
             fail(request, _("Pick stock of one blueprint"))
             return
-        bp = chosen[0].blueprint
-        picked = [i.pk for i in chosen]
+        if kind == _ASSEMBLY_TAB:
+            kind, abp = InvoiceLine.Kind.EXISTING, chosen[0].blueprint
+        else:
+            bp = chosen[0].blueprint
+        picked = [o.pk for o in chosen]
 
-        # Counted, never typed: what arrived is exactly what was ticked.
+        # Counted, never typed: what arrived or left is exactly what was ticked.
         amount = Decimal(len(chosen))
 
     line = _save_line(invoice, kind, bp, amount, text=text, picked=picked,
-                      paid=paid, vat_rate=rate, pile=pile, location=location)[0]
+                      paid=paid, vat_rate=rate, pile=pile, location=location, abp=abp)[0]
     ok(request, _("%(name)s added") % {"name": line.label})
 
 
-def _merge_target(invoice, kind, bp, pile=None, location=None):
+def _merge_target(invoice, kind, bp, pile=None, location=None, abp=None):
+    if abp is not None:
+        return invoice.lines.filter(assembly_blueprint=abp, kind=kind).order_by("position", "id").first()
     if bp is None:
         return None
     same = invoice.lines.filter(blueprint=bp, kind=kind)
@@ -9069,10 +9253,10 @@ def _merge_target(invoice, kind, bp, pile=None, location=None):
 
 
 def _save_line(invoice, kind, bp, amount, text="", picked=(), paid=None, vat_rate=None, pile=None,
-               location=None):
+               location=None, abp=None):
     if kind not in (InvoiceLine.Kind.NEW, InvoiceLine.Kind.EXISTING):
         bp = None
-    line = _merge_target(invoice, kind, bp, pile, location)
+    line = _merge_target(invoice, kind, bp, pile, location, abp)
     merged = line is not None
     if merged:
         line.qty = (line.qty or Decimal("0")) + amount
@@ -9090,11 +9274,13 @@ def _save_line(invoice, kind, bp, amount, text="", picked=(), paid=None, vat_rat
         last = invoice.lines.aggregate(n=Max("position"))["n"]
         new = kind == InvoiceLine.Kind.NEW
         line = InvoiceLine.objects.create(
-            invoice=invoice, kind=kind, blueprint=bp, text=text, qty=amount, unit_price=unit_price,
-            price_edited=paid is not None, vat_rate=vat_rate, lot_item=pile, pending=new,
+            invoice=invoice, kind=kind, blueprint=bp, assembly_blueprint=abp, text=text, qty=amount,
+            unit_price=unit_price, price_edited=paid is not None, vat_rate=vat_rate, lot_item=pile, pending=new,
             location=location if new else None, position=(last or 0) + 1)
 
-    if kind == InvoiceLine.Kind.EXISTING:
+    if kind == InvoiceLine.Kind.EXISTING and invoice.is_sale:
+        _sell(line, picked, pile, amount)
+    elif kind == InvoiceLine.Kind.EXISTING:
         Item.objects.filter(pk__in=picked).update(invoice_line=line)
         _log_linked(line, amount, picked, pile)
 
@@ -9227,7 +9413,8 @@ def invoice_create_items(request, pk):
 
 def _lines_url(invoice, tab=None):
     url = reverse("inventory:invoice_lines", args=[invoice.pk])
-    if tab in _ADD_TABS and tab != InvoiceLine.Kind.NEW:
+    tabs = _add_tabs(invoice)
+    if tab in tabs and tab != tabs[0]:
         url += "?kind=%s" % tab
     return url
 
@@ -10852,20 +11039,15 @@ def phone_assign_find(request, pk):
                         _("No item you can add matches."))
 
 
-# Purchases only: these pages link existing stock, and a sale has none.
-def _phone_invoices():
-    return Invoice.objects.filter(type=Invoice.Type.PURCHASE).select_related("supplier")
-
-
 @_phone_login_required
 @perms.require("invoices")
 def phone_invoice_list(request):
     q = (request.GET.get("q") or "").strip()
-    qs = _phone_invoices()
+    qs = Invoice.objects.select_related("supplier", "customer")
     rows = []
     for inv in (_id_found(qs, q) if q else qs.none()):
         rows.append({"url": reverse("phone_invoice", args=[inv.pk]), "name": inv.display_name,
-                     "id_note": _id_note(inv), "sub": "%s, %s" % (inv.supplier.name, day(inv.date)),
+                     "id_note": _id_note(inv), "sub": "%s, %s" % (inv.party.name, day(inv.date)),
                      "right": inv.get_delivery_display(), "state": inv.delivery,
                      "icon": "icons/lucide/invoice.html"})
     ctx = {"rows": rows, "q": q, "title": _("Invoices - Add items"), "placeholder": _("Invoice ID")}
@@ -10893,40 +11075,68 @@ def _phone_invoice_ctx(request, invoice, ask=None):
             "has_shipping": InvoiceLine.Kind.SHIPPING in kinds, "has_vat": InvoiceLine.Kind.VAT in kinds,
             "default_vat_rate": SystemSettings.load().default_vat_rate,
             "total_bar": {"buttons": [], "facts": [_fact(_("Total"), price(total), total=True)]},
-            "id_label": _("Item ID"), "scan_off": not request.user.can_edit("invoices")}
+            "id_label": _("Item or assembly ID") if invoice.is_sale else _("Item ID"),
+            "scan_off": not request.user.can_edit("invoices")}
 
 
 @_phone_login_required
 @perms.require("invoices")
 def phone_invoice(request, pk):
-    invoice = get_object_or_404(_phone_invoices(), pk=pk)
+    invoice = get_object_or_404(Invoice, pk=pk)
     return render(request, "phone/_invoice_region.html" if request.htmx else "phone/invoice.html",
                   _phone_invoice_ctx(request, invoice))
+
+
+# A label's URL names its kind; bare digits are an item ID, as the box asks for.
+def _scanned_kind(code):
+    try:
+        match = resolve(urlsplit((code or "").strip()).path)
+    except Http404:
+        return "item"
+    return "assembly" if match.view_name == LABELABLE["assembly"][1] else "item"
 
 
 @_phone_login_required
 @perms.require("invoices", perms.Level.EDIT)
 @require_POST
 def phone_invoice_scan(request, pk):
-    invoice = get_object_or_404(_phone_invoices(), pk=pk)
+    invoice = get_object_or_404(Invoice, pk=pk)
+    sale = invoice.is_sale
+    piles = _sale_lots("") if sale else _lot_piles()
     ask = None
     if "amount" in request.POST:
         lot = request.POST.get("item") or ""
-        if not _lot_piles().filter(pk=int(lot) if lot.isdigit() else 0).exists():
+        if not piles.filter(pk=int(lot) if lot.isdigit() else 0).exists():
             fail(request, _("Item not found"))
         else:
             _add_line(request, invoice, _LOT_TAB, amount=_decimal_or_none(request.POST.get("amount")),
                       lot=int(lot))
         return render(request, "phone/_invoice_region.html", _phone_invoice_ctx(request, invoice))
 
-    item = _scanned(request, "item", request.POST.get("code"))
+    code = request.POST.get("code")
+    if _scanned_kind(code) == "assembly":
+        found = _scanned(request, "assembly", code)
+        if found is not None and not sale:
+            fail(request, _off_tab(invoice))
+        elif found is not None and not _sale_assemblies("").filter(pk=found.pk).exists():
+            fail(request, _("Already sold") if found.sale_line_id else _("Not completed"))
+        elif found is not None:
+            _add_line(request, invoice, _ASSEMBLY_TAB, picked=[found.pk])
+        return render(request, "phone/_invoice_region.html", _phone_invoice_ctx(request, invoice))
+
+    item = _scanned(request, "item", code)
     if item is not None and not item.is_individual:
-        pile = _lot_piles().select_related("blueprint").get(pk=item.pk)
-        if pile.room > 0:
-            ask = {"item": pile, "room": pile.room}
+        pile = piles.select_related("blueprint").filter(pk=item.pk).first()
+        room = (pile.stock if sale else pile.room) if pile is not None else Decimal("0")
+        if room > 0:
+            ask = {"item": pile, "room": room}
+        elif sale:
+            fail(request, _("%(lot)s has none on hand") % {"lot": item.display_name})
         else:
-            fail(request, _("%(lot)s is fully invoiced") % {"lot": pile.display_name})
-    elif item is not None and not _line_candidates(invoice, "").filter(pk=item.pk).exists():
+            fail(request, _("%(lot)s is fully invoiced") % {"lot": item.display_name})
+    elif item is not None and sale and not _sale_candidates("").filter(pk=item.pk).exists():
+        fail(request, _("Already sold") if item.sale_line_id else _("In an assembly, which is sold whole"))
+    elif item is not None and not sale and not _line_candidates(invoice, "").filter(pk=item.pk).exists():
         # Checked here: _add_line could only say "Nothing picked" about a claimed row.
         line = item.invoice_line
         if line is not None and line.invoice_id == invoice.pk:
@@ -10944,7 +11154,7 @@ def phone_invoice_scan(request, pk):
 @perms.require("invoices", perms.Level.EDIT)
 @require_POST
 def phone_invoice_price(request, pk):
-    invoice = get_object_or_404(_phone_invoices(), pk=pk)
+    invoice = get_object_or_404(Invoice, pk=pk)
     _update_line(request, invoice)
     return render(request, "phone/_invoice_region.html", _phone_invoice_ctx(request, invoice))
 
@@ -10953,7 +11163,7 @@ def phone_invoice_price(request, pk):
 @perms.require("invoices", perms.Level.EDIT)
 @require_POST
 def phone_invoice_add(request, pk):
-    invoice = get_object_or_404(_phone_invoices(), pk=pk)
+    invoice = get_object_or_404(Invoice, pk=pk)
     kind = request.POST.get("kind")
     if kind in (InvoiceLine.Kind.SHIPPING, InvoiceLine.Kind.VAT):
         _add_line(request, invoice, kind, paid=round_price(_decimal_or_none(request.POST.get("unit_price"))),
@@ -10966,21 +11176,32 @@ def phone_invoice_add(request, pk):
 @perms.require("invoices", perms.Level.EDIT)
 @require_POST
 def phone_invoice_remove(request, pk, line):
-    invoice = get_object_or_404(_phone_invoices(), pk=pk)
+    invoice = get_object_or_404(Invoice, pk=pk)
     _remove_lines(request, invoice, [line])
     return redirect("phone_invoice", pk=invoice.pk)
 
 
-# What the two Link existing tabs list: individual stock no invoice has claimed, and lots with room left.
+# What the Link existing tabs list: on a purchase, individual stock no invoice has claimed and lots with room left;
+# on a sale, unsold stock outside assemblies, lots with stock, and completed assemblies.
 @_phone_login_required
 @perms.require("invoices", perms.Level.EDIT)
 def phone_invoice_find(request, pk):
-    invoice = get_object_or_404(_phone_invoices(), pk=pk)
+    invoice = get_object_or_404(Invoice, pk=pk)
     q = (request.GET.get("q") or "").strip()
-    items = Item.objects.none()
-    if q:
+    rows = []
+    if q and invoice.is_sale:
+        linkable = Q(pk__in=_sale_candidates("").values("pk")) | Q(pk__in=_sale_lots("").values("pk"))
+        rows = _phone_item_rows(_id_found(Item.objects.filter(linkable).select_related(*_PHONE_ITEM_JOINS), q))
+
+        # Posted as the assembly's page URL, as its label holds, so the scan cannot read it as an item ID.
+        for a in _id_found(_sale_assemblies(""), q):
+            place = a.assigned_location or a.assigned_user
+            rows.append({"pk": a.pk, "code": reverse(LABELABLE["assembly"][1], args=[a.pk]),
+                         "name": a.display_name, "id_note": _id_note(a), "icon": "icons/lucide/assembly.html",
+                         "sub": _place_name(place), "state": a.status})
+    elif q:
         linkable = (Q(pk__in=_line_candidates(invoice, "").values("pk"))
                     | Q(pk__in=_lot_candidates("").values("pk")))
-        items = _id_found(Item.objects.filter(linkable).select_related(*_PHONE_ITEM_JOINS), q)
-    return _phone_found(request, _phone_item_rows(items), q, reverse("phone_invoice_scan", args=[pk]),
+        rows = _phone_item_rows(_id_found(Item.objects.filter(linkable).select_related(*_PHONE_ITEM_JOINS), q))
+    return _phone_found(request, rows, q, reverse("phone_invoice_scan", args=[pk]),
                         _("No item you can add matches."))

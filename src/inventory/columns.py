@@ -290,6 +290,34 @@ def invoice_stock(currency=""):
     ]
 
 
+# A sale's pickers: no catalog price, which is what suppliers charge, and no members, which leave with their assembly.
+def invoice_sale_stock():
+    return [
+        _id(), _thumb(), col("name", _("Name"), sort="name"),
+        col("item_blueprint", _("Item blueprint"), sort="blueprint__name"),
+        col("category", _("Category"), sort="blueprint__category__name"),
+        col("assigned", _("Assigned to"), sort="sort_assigned"),
+    ]
+
+
+def invoice_sale_lot():
+    return [
+        _id(), _thumb(), col("name", _("Name"), sort="name"),
+        col("item_blueprint", _("Item blueprint"), sort="blueprint__name"),
+        col("category", _("Category"), sort="blueprint__category__name"),
+        col("stock", _("In stock"), sort="stock"),
+    ]
+
+
+def invoice_assembly():
+    return [
+        _id(), _thumb(), col("name", _("Name"), sort="name"),
+        col("assembly_blueprint", _("Assembly blueprint"), sort="blueprint__name"),
+        col("customer", _("Customer"), sort="customer__name"),
+        col("assigned", _("Assigned to"), sort="sort_assigned"),
+    ]
+
+
 def invoice_lot(currency=""):
     return [
         _id(), _thumb(), col("name", _("Name"), sort="name"),

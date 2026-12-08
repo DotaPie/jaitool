@@ -1,0 +1,51 @@
+{% load i18n formatting %}
+{% with page_obj=asm_page page_param="apage" size_param="asize" hx_target="#assembly-region" hx_base=lines_url extra_qs="frag=assemblies" size_extra="frag=assemblies" search_param="aq" search_value=aq search_extra="frag=assemblies" sort=asm_sort %}
+<div class="table-tools">
+  {% include "inventory/_table_controls.html" %}
+  <div class="toolbar-actions">
+    {% trans "Add items on phone" as phone_label %}{% include "inventory/_phone_qr.html" with label=phone_label %}
+    {% if can.edit and not asm_off %}<button type="submit" form="link-assemblies-form" class="btn">{% include "icons/lucide/item_plus.html" %}{% trans "Add selected assemblies" %}<span class="btn-short">{% trans "Selected" %}</span></button>
+    {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why|default:asm_off cls="btn" icon="icons/lucide/item_plus.html" label=_("Add selected assemblies") short=_("Selected") %}{% endif %}
+  </div>
+</div>
+<form method="post" action="{{ add_url }}" id="link-assemblies-form" class="pick-form" novalidate x-data="pickAll()">
+  {% csrf_token %}
+  <input type="hidden" name="kind" value="assembly">
+  <div class="table-scroll">
+  <table class="table">
+    <thead>
+      <tr>
+        <th class="col-sel"><input type="checkbox" class="sel-all" @change="toggleAll($event.target.checked)"
+            aria-label="{% trans 'Select all' %}"></th>
+        {% include "inventory/_thead.html" with columns=asm_columns sort=asm_sort %}<th class="col-actions"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in asm_page %}
+      <tr class="row-link" data-href="{% url 'inventory:assembly_preview' a.id %}">
+        <td class="col-sel" data-no-row><input type="checkbox" class="sel-box" name="sel" value="{{ a.id }}"
+                                                                     @change="syncHead()"></td>
+        <td class="col-id muted">#{{ a.id }}</td>
+        <td class="col-thumb">{% include "inventory/_thumb.html" with image=a.image %}</td>
+        <td>{{ a.display_name }}</td>
+        <td class="muted"><a class="ref-link" href="{% url 'inventory:assembly_blueprint_preview' a.blueprint.id %}" data-no-row>{{ a.blueprint.name }}</a></td>
+        <td class="muted">{% if a.customer %}<a class="ref-link" href="{% url 'inventory:customer_preview' a.customer.id %}" data-no-row>{{ a.customer.name }}</a>{% endif %}</td>
+        <td class="muted">{% include "inventory/_assigned_to.html" with location=a.assigned_location assigned_user=a.assigned_user stop=1 only %}</td>
+        <td class="col-actions">
+          <div class="actions-cell">
+            {% if can.edit and not asm_off %}<button type="button" class="icon-btn" value="{{ a.id }}" @click="only($el.value)" data-no-row
+                    aria-label="{% trans 'Add' %}">{% include "icons/lucide/item_plus.html" %}</button>
+            {% else %}{% include "inventory/_off_btn.html" with why=can.edit_why|default:asm_off cls="icon-btn" icon="icons/lucide/item_plus.html" aria=_("Add") only %}{% endif %}
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+      {% if not asm_page.paginator.count %}
+        {% include "inventory/_empty_row.html" %}
+      {% endif %}
+    </tbody>
+  </table>
+  </div>
+</form>
+{% include "inventory/_pager.html" %}
+{% endwith %}

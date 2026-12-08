@@ -116,6 +116,56 @@ class Migration(migrations.Migration):
             model_name='invoice',
             constraint=models.CheckConstraint(condition=models.Q(models.Q(('customer__isnull', True), ('supplier__isnull', False), ('type', 'purchase')), models.Q(('customer__isnull', False), ('supplier__isnull', True), ('type', 'sale')), _connector='OR'), name='invoice_party_matches_type'),
         ),
+        migrations.AddField(
+            model_name='assembly',
+            name='sale_line',
+            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='sold_assemblies', to='inventory.invoiceline'),
+        ),
+        migrations.AddField(
+            model_name='historicalassembly',
+            name='sale_line',
+            field=models.ForeignKey(blank=True, db_constraint=False, null=True, on_delete=django.db.models.deletion.DO_NOTHING, related_name='+', to='inventory.invoiceline'),
+        ),
+        migrations.AddField(
+            model_name='historicalinvoice',
+            name='assigned_location',
+            field=models.ForeignKey(blank=True, db_constraint=False, null=True, on_delete=django.db.models.deletion.DO_NOTHING, related_name='+', to='inventory.location', verbose_name='assigned location'),
+        ),
+        migrations.AddField(
+            model_name='historicalinvoice',
+            name='assigned_user',
+            field=models.ForeignKey(blank=True, db_constraint=False, null=True, on_delete=django.db.models.deletion.DO_NOTHING, related_name='+', to=settings.AUTH_USER_MODEL, verbose_name='assigned user'),
+        ),
+        migrations.AddField(
+            model_name='historicalinvoiceline',
+            name='assembly_blueprint',
+            field=models.ForeignKey(blank=True, db_constraint=False, null=True, on_delete=django.db.models.deletion.DO_NOTHING, related_name='+', to='inventory.assemblyblueprint'),
+        ),
+        migrations.AddField(
+            model_name='historicalitem',
+            name='sale_line',
+            field=models.ForeignKey(blank=True, db_constraint=False, null=True, on_delete=django.db.models.deletion.DO_NOTHING, related_name='+', to='inventory.invoiceline'),
+        ),
+        migrations.AddField(
+            model_name='invoice',
+            name='assigned_location',
+            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='+', to='inventory.location', verbose_name='assigned location'),
+        ),
+        migrations.AddField(
+            model_name='invoice',
+            name='assigned_user',
+            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='+', to=settings.AUTH_USER_MODEL, verbose_name='assigned user'),
+        ),
+        migrations.AddField(
+            model_name='invoiceline',
+            name='assembly_blueprint',
+            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, related_name='invoice_lines', to='inventory.assemblyblueprint'),
+        ),
+        migrations.AddField(
+            model_name='item',
+            name='sale_line',
+            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='sold_items', to='inventory.invoiceline'),
+        ),
         migrations.RunPython(merge_received, migrations.RunPython.noop),
         migrations.AlterField(
             model_name='assembly',

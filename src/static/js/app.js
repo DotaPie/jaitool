@@ -1443,8 +1443,8 @@ function formPopup(extra) {
   };
 }
 
-function invoiceForm(type) {
-  return { type: type || "purchase" };
+function invoiceForm(type, assign) {
+  return { type: type || "purchase", assign: assign || "location" };
 }
 
 function invoiceAdd(kind) {

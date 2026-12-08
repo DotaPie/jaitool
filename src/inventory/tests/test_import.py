@@ -349,13 +349,31 @@ class PartImportTests(ImportTestCase):
         line = self._lines(lot_item=self.screw_lot).get()
         self.assertEqual((line.qty, line.unit_price), (30, Decimal("0.1")))
 
-    def test_a_sale_takes_no_stock_lines(self):
-        Invoice.objects.create(name="SALE-1", type=Invoice.Type.SALE, customer=self.customer)
-        rows = [["invoice_name", "item_name", "unit_price"], ["SALE-1", "Sensor A", "4"]]
-        self.assertRefused(self._import("invoice", rows, what="existing"),
-                           (2, "invoice_name", "SALE-1 is a sale, which has only non-stock, shipping and VAT lines."))
-        rows = [["invoice_name", "description", "quantity", "unit_price"], ["SALE-1", "Repair", "1", "40"]]
-        self.assertImported(self._import("invoice", rows, what="nonstock"), 1)
+    def test_a_sale_links_stock_that_exists_and_sends_it_to_its_place(self):
+        sale = Invoice.objects.create(name="SALE-1", type=Invoice.Type.SALE, customer=self.customer,
+                                      assigned_location=self.site)
+        rows = [["invoice_name", "item_blueprint_name", "quantity", "unit_price"], ["SALE-1", "Sensor", "1", "4"]]
+        self.assertRefused(self._import("invoice", rows, what="new"),
+                           (2, "invoice_name", "SALE-1: A sale only links stock that exists."))
+
+        rows = [["invoice_name", "item_name", "unit_price"], ["SALE-1", "Sensor A", "40"]]
+        self.assertImported(self._import("invoice", rows, what="existing"), 1)
+        self.sensor_a.refresh_from_db()
+        self.assertEqual((self.sensor_a.sale_line.invoice, self.sensor_a.assigned_location,
+                          self.sensor_a.customer), (sale, self.site, self.customer))
+
+        rows = [["invoice_name", "assembly_name", "unit_price"], ["SALE-1", "Kit 1", "900"]]
+        self.assertRefused(self._import("invoice", rows, what="assembly"),
+                           (2, "assembly_name", "Kit 1 is not completed."))
+        Assembly.objects.filter(pk=self.kit_1.pk).update(status=Assembly.Status.COMPLETED)
+        self.assertImported(self._import("invoice", rows, what="assembly"), 1)
+        line = InvoiceLine.objects.get(invoice=sale, assembly_blueprint=self.kit)
+        self.assertEqual((line.qty, line.unit_price, line.label), (1, 900, "Kit"))
+
+    def test_an_assembly_is_refused_on_a_purchase(self):
+        rows = [["invoice_name", "assembly_name", "unit_price"], ["INV-1", "Kit 1", "900"]]
+        self.assertRefused(self._import("invoice", rows, what="assembly"),
+                           (2, "invoice_name", "INV-1: Only a sale links assemblies."))
 
     def test_an_individual_item_is_refused_by_the_lot_template(self):
         rows = [["invoice_name", "item_name", "quantity", "unit_price"], ["INV-1", "Sensor A", "1", "4"]]
