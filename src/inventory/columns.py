@@ -258,7 +258,7 @@ def invoice(currency=""):
 def invoice_line(currency=""):
     return [
         col("id", pgettext_lazy("sequence", "Order"), sort="id", css="col-id"), _thumb(),
-        col("item", _("Item"), sort="item"),
+        col("item_blueprint", _("Item blueprint"), sort="item_blueprint"),
         col("stock", _("Stock"), sort="stock", css="col-status"),
         col("quantity", _("Quantity"), sort="quantity"),
         col("unit_price", _money(_("Unit price"), currency), sort="unit_price"),
@@ -268,7 +268,7 @@ def invoice_line(currency=""):
 
 def invoice_blueprint(currency=""):
     return [
-        _id(), _thumb(), col("blueprint", _("Blueprint"), sort="name"),
+        _id(), _thumb(), col("item_blueprint", _("Item blueprint"), sort="name"),
         col("category", _("Category"), sort="category__name"),
         col("unit_price", _money(_("Unit price"), currency), sort="base_price"),
         col("total", _("Total"), sort="total"),
@@ -279,7 +279,7 @@ def invoice_blueprint(currency=""):
 def invoice_stock(currency=""):
     return [
         _id(), _thumb(), col("name", _("Name"), sort="name"),
-        col("blueprint", _("Blueprint"), sort="blueprint__name"),
+        col("item_blueprint", _("Item blueprint"), sort="blueprint__name"),
         col("category", _("Category"), sort="blueprint__category__name"),
         col("unit_price", _money(_("Unit price"), currency), sort="base_price"),
         col("assembly", _("In assembly"), sort="assembly__name"),
@@ -290,7 +290,7 @@ def invoice_stock(currency=""):
 def invoice_lot(currency=""):
     return [
         _id(), _thumb(), col("name", _("Name"), sort="name"),
-        col("blueprint", _("Blueprint"), sort="blueprint__name"),
+        col("item_blueprint", _("Item blueprint"), sort="blueprint__name"),
         col("category", _("Category"), sort="blueprint__category__name"),
         col("unit_price", _money(_("Unit price"), currency), sort="base_price"),
         col("total", _("Total"), sort="total"),

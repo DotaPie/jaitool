@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: JAI Tool\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 15:38+0000\n"
+"POT-Creation-Date: 2026-12-08 15:42+0000\n"
 "Language-Team: Slovak\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
@@ -2370,8 +2370,8 @@ msgid "Order"
 msgstr "Poradie"
 
 #: inventory/columns.py inventory/views.py
-msgid "Item"
-msgstr "Položka"
+msgid "Item blueprint"
+msgstr "Šablóna položky"
 
 #: inventory/columns.py inventory/views.py templates/inventory/_row_actions.html
 msgid "Stock"
@@ -3390,8 +3390,8 @@ msgid "%(new)s is out. This server runs %(mine)s."
 msgstr "Vyšla verzia %(new)s. Tento server beží na %(mine)s."
 
 #: inventory/views.py
-msgid "Item blueprint"
-msgstr "Šablóna položky"
+msgid "Item"
+msgstr "Položka"
 
 #: inventory/views.py
 msgid "Assembly blueprint"

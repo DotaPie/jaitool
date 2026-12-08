@@ -8831,7 +8831,7 @@ def _lines_context(request, invoice):
     line_extra_qs = "frag=lines" + ("&lstates=%s" % lstates if narrowed else "")
     rows = _sorted(request, rows, line_cols, param="lsort", python_keys={
         "id": lambda r: r["line"].pk,
-        "item": lambda r: text(r["line"].label),
+        "item_blueprint": lambda r: text(r["line"].label),
         "stock": lambda r: stock_keys.index(r["stock"]),
         "quantity": lambda r: r["line"].qty,
         "unit_price": lambda r: r["line"].unit_price,
