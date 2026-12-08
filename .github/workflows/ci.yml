@@ -1,6 +1,6 @@
 # Every PR: no unused import or undefined name, the image builds, check --deploy has no warning,
 # no model change lacks its migration, every language has each string translated, none fuzzy,
-# and compiles (or the container would not start), and the tests pass.
+# and compiles (or the container would not start), and the tests pass, the S3 and Azure ones included.
 name: CI
 
 on:
@@ -29,6 +29,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Stand-ins for the S3 and Azure tests, started first so both are up by the tests. Steps, not services:
+      # Azurite needs --skipApiVersionCheck, or it refuses an SDK newer than itself.
+      - name: S3 and Azure stand-ins
+        run: |
+          docker run -d -p 5000:5000 motoserver/moto:5.2.7
+          docker run -d -p 10000:10000 mcr.microsoft.com/azure-storage/azurite:3.38.0 \
+            azurite-blob --blobHost 0.0.0.0 --skipApiVersionCheck
+
       # Pyflakes' rules only (F): definite mistakes, never style.
       - name: Unused imports and undefined names
         run: pipx run ruff==0.17.6 check --no-cache --select F --extend-exclude "*/migrations/*" src gunicorn.conf.py healthcheck.py
@@ -37,7 +45,8 @@ jobs:
         run: docker build -t jaitool-ci .
 
       # Throwaway values, since the settings refuse to load without them. The database is the postgres service,
-      # which the containers reach through the host network.
+      # which the containers reach through the host network, as they reach the stand-ins.
+      # The Azure key is Azurite's fixed development key, published by Microsoft.
       - name: Settings for the checks
         run: |
           {
@@ -45,6 +54,8 @@ jobs:
             echo "BACKUP_KEY=$(docker run --rm --entrypoint python jaitool-ci -c 'import pyrage; print(pyrage.x25519.Identity.generate())')"
             echo "PUBLIC_URL=https://ci.example.com"
             echo "DATABASE_URL=postgres://postgres:ci@localhost:5432/jaitool"
+            echo "STORAGE_TEST_S3_ENDPOINT_URL=http://localhost:5000"
+            echo "STORAGE_TEST_AZURE_CONNECTION_STRING=DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://localhost:10000/devstoreaccount1;"
           } > ci.env
 
       - name: check --deploy

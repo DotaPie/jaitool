@@ -1,8 +1,9 @@
 # ---------------------------------------------------------------------------
 # Backup and restore, run for real: pg_dump and pg_restore against the test database, both stores in a temporary folder.
+# test_buckets runs the same tests again with both stores in S3 and in Azure.
 # TransactionTestCase: pg_dump sees committed rows only, and pg_restore cannot drop a table an open transaction holds.
 # Security: a restore replaces the database and deletes every media file the backup lacks.
-# So setUp first proves it points at the test database and at the temporary folder, and stops otherwise.
+# So setUp first proves it points at the test database and at stores made for the test, and stops otherwise.
 # ---------------------------------------------------------------------------
 import dataclasses
 import io
@@ -35,24 +36,29 @@ def _toasts(resp):
 
 class BackupTests(TransactionTestCase):
     def setUp(self):
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        root = Path(tmp.name)
-        stores = {**settings.STORAGES,
-                  "default": {"BACKEND": LOCAL, "OPTIONS": {"location": root / "media"}},
-                  "backups": {"BACKEND": LOCAL, "OPTIONS": {"location": root / "backups"}}}
-        overridden = override_settings(STORAGES=stores)
+        overridden = override_settings(**self._settings())
         overridden.enable()
         self.addCleanup(overridden.disable)
         if not settings.DATABASES["default"]["NAME"].startswith("test_"):
             self.fail("Not the test database: %s" % settings.DATABASES["default"]["NAME"])
-        for alias in ("default", "backups"):
-            if not Path(storages[alias].location).is_relative_to(root):
-                self.fail("The %s store is not the temporary folder: %s" % (alias, storages[alias].location))
+        self._check_stores()
 
         # Cards are cached by name, and a name is a timestamp another test may repeat.
         cache.clear()
         self.admin = User.objects.create_superuser(email="admin@example.com", password="Admin-test-12345")
+
+    def _settings(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        return {"STORAGES": {**settings.STORAGES,
+                             "default": {"BACKEND": LOCAL, "OPTIONS": {"location": self.root / "media"}},
+                             "backups": {"BACKEND": LOCAL, "OPTIONS": {"location": self.root / "backups"}}}}
+
+    def _check_stores(self):
+        for alias in ("default", "backups"):
+            if not Path(storages[alias].location).is_relative_to(self.root):
+                self.fail("The %s store is not the temporary folder: %s" % (alias, storages[alias].location))
 
     def _put(self, name, data):
         self.assertEqual(default_storage.save(name, ContentFile(data)), name)
@@ -197,10 +203,10 @@ class BackupTests(TransactionTestCase):
             backups.restore(backups.find(made.name))
         self.assertEqual(store.save(pool[0], ContentFile(kept)), pool[0])
 
-        path = Path(store.path(made.name))
-        raw = bytearray(path.read_bytes())
+        raw = bytearray(self._stored()[made.name])
         raw[len(raw) // 2] ^= 1
-        path.write_bytes(bytes(raw))
+        store.delete(made.name)
+        self.assertEqual(store.save(made.name, ContentFile(bytes(raw))), made.name)
         with self.assertRaisesMessage(backups.BackupError, "damaged or incomplete file"):
             backups.restore(backups.find(made.name))
 

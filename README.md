@@ -110,6 +110,7 @@ On Ubuntu or Debian (WSL2 supported):
    ```bash
    docker compose exec -T -w /app/src web python manage.py test
    ```
+   The S3 and Azure tests are skipped here. CI runs them on every pull request, against moto and Azurite.
 
 ## Conventions
 
