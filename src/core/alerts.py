@@ -59,8 +59,8 @@ GROUPS = [
         ("maintenance_planned", _("Planned"), NONE),
     ]),
     (_("System"), True, [
-        ("backups", _("Backups"), HIGH),
-        ("scheduler", _("Scheduler"), HIGH),
+        ("backups", _("No recent backup"), HIGH),
+        ("scheduler", _("Scheduler not running"), HIGH),
         ("update", _("Update available"), LOW),
     ]),
 ]

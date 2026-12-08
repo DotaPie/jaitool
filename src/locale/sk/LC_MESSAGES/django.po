@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: JAI Tool\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 15:34+0000\n"
+"POT-Creation-Date: 2026-12-08 15:38+0000\n"
 "Language-Team: Slovak\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
@@ -1011,13 +1011,13 @@ msgstr "Naplánovaná"
 msgid "System"
 msgstr "Systém"
 
-#: core/alerts.py core/setup_views.py templates/system_settings.html
-msgid "Backups"
-msgstr "Zálohy"
+#: core/alerts.py
+msgid "No recent backup"
+msgstr "Žiadna nedávna záloha"
 
 #: core/alerts.py
-msgid "Scheduler"
-msgstr "Plánovač"
+msgid "Scheduler not running"
+msgstr "Plánovač nebeží"
 
 #: core/alerts.py templates/_overview_version.html
 msgid "Update available"
@@ -1934,6 +1934,10 @@ msgstr "Všeobecné"
 #: core/setup_views.py templates/_settings_email.html templates/accounts/profile.html templates/system_settings.html
 msgid "Security"
 msgstr "Zabezpečenie"
+
+#: core/setup_views.py templates/system_settings.html
+msgid "Backups"
+msgstr "Zálohy"
 
 #: core/setup_views.py templates/system_settings.html
 msgid "Automatic cleanup"
