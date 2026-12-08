@@ -245,7 +245,9 @@ def invoice(currency=""):
     return [
         _id(), _thumb(),
         col("name", _("Name"), sort="name", blank=True),
+        col("type", _("Type"), sort="type"),
         col("supplier", _("Supplier"), sort="supplier__name"),
+        col("customer", _("Customer"), sort="customer__name"),
         col("lines", _("Items"), sort="line_count", css="col-num"),
         col("total", _money(_("Total"), currency), sort="sort_total", css="col-num"),
         col("date", _("Invoice date"), sort="date", css="col-date"),

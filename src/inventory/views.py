@@ -1248,8 +1248,8 @@ def _ov_invoices(key, value, title, tone):
 def _overview_makers(builds, backup, stock):
     P, D = Invoice.Payment, Invoice.Delivery
 
-    def supplier(inv):
-        return inv.supplier.name
+    def party(inv):
+        return inv.party.name
 
     return {
         "faulty": ("items", _ov_items, (False, _FAULTY_IN_SERVICE)),
@@ -1278,8 +1278,8 @@ def _overview_makers(builds, backup, stock):
         "out_of_stock_build": ("assembly_blueprints", _ov_low_build, (stock, "out_of_stock")),
         "below_min_build": ("assembly_blueprints", _ov_low_build, (stock, "below_min")),
         "unpaid": ("invoices", _ov_invoices, (P.UNPAID, lambda inv: price(inv.sort_total))),
-        "received_missing": ("invoices", _ov_invoices, (D.RECEIVED_MISSING, supplier)),
-        "in_transit": ("invoices", _ov_invoices, (D.TRANSIT, supplier)),
+        "delivered_no_invoice": ("invoices", _ov_invoices, (D.DELIVERED_NO_INVOICE, party)),
+        "in_transit": ("invoices", _ov_invoices, (D.TRANSIT, party)),
         "ready_to_close": ("maintenance", _ov_maintenance, (_READY_TO_CLOSE, True)),
         "closed_open_tasks": ("maintenance", _ov_maintenance, (_CLOSED_OPEN_TASKS, True)),
         "maintenance_in_progress": ("maintenance", _ov_maintenance, (("in_progress",), False)),
@@ -2711,8 +2711,9 @@ def _rec_field(bf, inst):
     return _rec_text(bf.label, raw)
 
 
-def _rec_form_rows(form):
-    return [_rec_field(bf, form.instance) for bf in form if bf.name != "image" and not bf.is_hidden]
+def _rec_form_rows(form, skip=()):
+    return [_rec_field(bf, form.instance) for bf in form
+            if bf.name != "image" and bf.name not in skip and not bf.is_hidden]
 
 
 def _rec_due(owner, **extra):
@@ -2800,6 +2801,8 @@ def _rec_rows(obj):
         rows = _rec_maintenance(obj)
     elif model == "itemblueprint":
         rows = _rec_form_rows(ItemBlueprintForm(instance=obj, tracking=obj.tracking))
+    elif model == "invoice":
+        rows = _rec_form_rows(InvoiceForm(instance=obj), skip={"supplier" if obj.is_sale else "customer"})
     else:
         rows = _rec_form_rows(_REC_FORMS[model](instance=obj))
     at = next((i for i, r in enumerate(rows) if r.get("note")), len(rows))
@@ -3174,6 +3177,7 @@ _REFERENCE_USES = {
     "Customer": [
         lambda ref: Item.objects.filter(customer=ref),
         lambda ref: Assembly.objects.filter(customer=ref),
+        lambda ref: Invoice.objects.filter(customer=ref),
     ],
 }
 
@@ -3584,6 +3588,9 @@ def _import_rules(kind, what="", variant=""):
         return rules
     if kind == "maintenance":
         rules["completed_on"] = [_("Required with status done, and only then")]
+    if kind == "invoice":
+        rules["supplier_name"] = [_("Required with type purchase, and only then")]
+        rules["customer_name"] = [_("Required with type sale, and only then")]
     if kind in ("individual", "assembly"):
         rules["due_date"] = [_("Only with a user or a non-warehouse location in assigned_to")]
     if kind == "lot":
@@ -3646,6 +3653,14 @@ def _import_modes(kind, cells):
     # MaintenanceForm.clean drops the date of a record that is not done, which a file must not do quietly.
     if kind == "maintenance" and cells.get("completed_on") and cells.get("status") != Maintenance.Status.DONE:
         return None, _("Fill completed_on only on a row whose status is done.")
+
+    # InvoiceForm.clean drops the other type's partner, for the same reason.
+    if kind == "invoice" and (cells.get("type") or Invoice.Type.PURCHASE) in Invoice.Type.values:
+        sale = cells.get("type") == Invoice.Type.SALE
+        if sale and cells.get("supplier_name"):
+            return None, _("Fill supplier_name only on a row whose type is purchase.")
+        if not sale and cells.get("customer_name"):
+            return None, _("Fill customer_name only on a row whose type is sale.")
 
     # The forms drop a due date in a warehouse, for the same reason; an unknown location is reported later.
     held = cells.get("assigned_to") or ""
@@ -4043,6 +4058,9 @@ def _line_row(kind, template, number, cells, columns, state):
     invoice, name, text, bp, n, paid, location = (form.cleaned_data[k] for k in (
         "invoice", "item_name", "description", "blueprint", "quantity", "unit_price", "warehouse_location"))
     _label, tab, reads = _LINE_TEMPLATES[template]
+    if invoice.is_sale and tab in _ADD_TABS:
+        return [("invoice_name", _("%(invoice)s is a sale, which has only non-stock, shipping and VAT lines.")
+                 % {"invoice": invoice.display_name})], None
     needed = {"item_name": _("Enter the name of the item to link."),
               "description": _("Describe what was bought."),
               "item_blueprint_name": _("Choose the blueprint to create stock from."),
@@ -8218,11 +8236,13 @@ def assembly_blueprint_orders_zip(request, pk):
 # Invoices and purchasing
 # ---------------------------------------------------------------------------
 
-# The two groups' keys never overlap, as they share one states CSV.
+# The groups' keys never overlap, as they share one states CSV.
 def _invoice_status_options():
-    payment, delivery = _("Payment"), _("Delivery")
-    return ([{"key": k, "label": label, "group": payment, "q": Q(payment=k)}
-             for k, label in Invoice.Payment.choices]
+    kind, payment, delivery = _("Type"), _("Payment"), _("Delivery")
+    return ([{"key": k, "label": label, "group": kind, "q": Q(type=k)}
+             for k, label in Invoice.Type.choices]
+            + [{"key": k, "label": label, "group": payment, "q": Q(payment=k)}
+               for k, label in Invoice.Payment.choices]
             + [{"key": k, "label": label, "group": delivery, "q": Q(delivery=k)}
                for k, label in Invoice.Delivery.choices])
 
@@ -8245,7 +8265,7 @@ _LINE_TOTAL = Coalesce(F("qty") * F("unit_price"), Value(Decimal("0")),
 
 def _invoice_base_qs():
     return (
-        Invoice.objects.select_related("supplier", "created_by", "updated_by")
+        Invoice.objects.select_related("supplier", "customer", "created_by", "updated_by")
         .annotate(
             line_count=Count("lines", filter=Q(lines__deleted_at__isnull=True), distinct=True),
             has_file=_invoice_has_file_q(),
@@ -8273,15 +8293,13 @@ def _invoice_bar(rows):
     return _keyed_bar(rows, _("Invoices"), options, [((o["key"],), o["label"]) for o in options])
 
 
-# Stock and non-stock lines together as the item value.
 def _invoice_totals(rows):
-    K = InvoiceLine.Kind
+    T = Invoice.Type
     n = InvoiceLine.objects.filter(invoice__in=rows.values("pk")).aggregate(
-        total=Sum(_LINE_TOTAL), shipping=Sum(_LINE_TOTAL, filter=Q(kind=K.SHIPPING)),
-        vat=Sum(_LINE_TOTAL, filter=Q(kind=K.VAT)))
-    total, shipping, vat = (n[k] or Decimal("0") for k in ("total", "shipping", "vat"))
-    return [_fact(_("Item value"), price(total - shipping - vat)), _fact(_("Shipping"), price(shipping)),
-            _fact(_("VAT"), price(vat)), _fact(_("Total spent (filtered)"), price(total), total=True)]
+        bought=Sum(_LINE_TOTAL, filter=Q(invoice__type=T.PURCHASE)),
+        sold=Sum(_LINE_TOTAL, filter=Q(invoice__type=T.SALE)))
+    return [_fact(_("Total bought (filtered)"), price(n["bought"] or Decimal("0")), total=True),
+            _fact(_("Total sold (filtered)"), price(n["sold"] or Decimal("0")), total=True)]
 
 
 # A kind with no line is missing, not 0, and an unpriced line counts as nothing.
@@ -8312,15 +8330,16 @@ def _invoice_lines_bar(invoice):
     other = [(_("Non-stock item value"), sums.get(K.NONSTOCK, Decimal("0"))),
              (_("Shipping"), sums.get(K.SHIPPING, Decimal("0"))),
              (_("VAT"), sums.get(K.VAT, Decimal("0")))]
-    stock = total - sum((amount for _label, amount in other), Decimal("0"))
+    if not invoice.is_sale:
+        other.insert(0, (_("Stock item value"), total - sum((amount for _label, amount in other), Decimal("0"))))
     return {"buttons": [],
-            "facts": [_fact(label, price(amount)) for label, amount in [(_("Stock item value"), stock), *other]]
+            "facts": [_fact(label, price(amount)) for label, amount in other]
             + [_fact(_("Total"), price(total), total=True)]}
 
 
 def _invoice_search_q(q):
     # Lines through Exists, never a join: one invoice per matching line would break line_count and the pager.
-    return _text_search_q(q, ["name", "note", "search_text", "supplier__name"]) | Exists(
+    return _text_search_q(q, ["name", "note", "search_text", "supplier__name", "customer__name"]) | Exists(
         InvoiceLine.objects.filter(invoice=OuterRef("pk")).filter(
             _text_search_q(q, ["text", "blueprint__name"])))
 
@@ -8400,7 +8419,7 @@ def invoice_preview(request, pk):
 @login_required
 def invoice_create(request):
     form = InvoiceForm(request.POST or None, request.FILES or None,
-                       initial=_duplicate_initial(request, Invoice, ["supplier", "note"]))
+                       initial=_duplicate_initial(request, Invoice, ["type", "supplier", "customer", "note"]))
     if request.method == "POST" and form.is_valid():
         obj = form.save()
         log_activity(obj, Verb.CREATED, "created")
@@ -8491,6 +8510,7 @@ def invoice_bulk_edit_form(request):
         "single": len(invoices) == 1,
         **_bulk_images(invoices),
         "suppliers": choices.ordered(Partner.objects.filter(role__in=Partner.SUPPLIERS)),
+        "customers": choices.ordered(Customer.objects.all()),
         "payments": Invoice.Payment.choices,
         "deliveries": Invoice.Delivery.choices,
         "cf_fields": cf_fields,
@@ -8507,7 +8527,7 @@ def invoice_bulk_edit(request):
         fail(request, _("Nothing selected"))
         return _back(request)
     cf_fields = FieldSchema.fields_for(Invoice)
-    picked = _bulk_picked(request, ["image", "supplier", "date", "payment", "delivery", "note"]
+    picked = _bulk_picked(request, ["image", "supplier", "customer", "date", "payment", "delivery", "note"]
                           + (["name"] if len(invoices) == 1 else []), cf_fields)
     if not picked:
         fail(request, _("No field ticked"))
@@ -8521,11 +8541,24 @@ def invoice_bulk_edit(request):
 
     supplier = None
     if "supplier" in picked:
+        if any(inv.is_sale for inv in invoices):
+            _bulk_refuse(request, _("A sale has no supplier. Select purchases only."))
+            return _back(request)
         sid = request.POST.get("supplier") or ""
         supplier = (Partner.objects.filter(pk=sid, role__in=Partner.SUPPLIERS).first()
                     if sid.isdigit() else None)
         if supplier is None:
             _bulk_refuse(request, _("Choose a supplier."))
+            return _back(request)
+    customer = None
+    if "customer" in picked:
+        if not all(inv.is_sale for inv in invoices):
+            _bulk_refuse(request, _("A purchase has no customer. Select sales only."))
+            return _back(request)
+        cid = request.POST.get("customer") or ""
+        customer = Customer.objects.filter(pk=cid).first() if cid.isdigit() else None
+        if customer is None:
+            _bulk_refuse(request, _("Choose a customer."))
             return _back(request)
     date = None
     if "date" in picked:
@@ -8555,7 +8588,8 @@ def invoice_bulk_edit(request):
             return _back(request)
 
     changed = 0
-    field_labels = {"supplier": gettext_noop("Supplier"), "date": gettext_noop("Date"),
+    field_labels = {"supplier": gettext_noop("Supplier"), "customer": gettext_noop("Customer"),
+                    "date": gettext_noop("Date"),
                     "payment": gettext_noop("Payment"), "delivery": gettext_noop("Delivery"),
                     "note": gettext_noop("Note")}
     for inv in invoices:
@@ -8569,6 +8603,9 @@ def invoice_bulk_edit(request):
         if "supplier" in picked and inv.supplier_id != supplier.pk:
             inv.supplier = supplier
             moved.append(field_labels["supplier"])
+        if "customer" in picked and inv.customer_id != customer.pk:
+            inv.customer = customer
+            moved.append(field_labels["customer"])
         if "date" in picked and inv.date != date:
             inv.date = date
             moved.append(field_labels["date"])
@@ -8939,6 +8976,9 @@ def _add_line(request, invoice, kind, text="", bp=None, amount=None, picked=(), 
               calculated=False, vat_rate=None, lot=None, location=None):
     rate = None
     pile = None
+    if invoice.is_sale and kind in _ADD_TABS:
+        fail(request, _("A sale has only non-stock, shipping and VAT lines"))
+        return
     if kind == InvoiceLine.Kind.NONSTOCK:
         if not text:
             fail(request, _("Describe the item"))
@@ -9972,7 +10012,7 @@ _RESTORE_ORDER = ("category", "partner", "location", "customer", "itemblueprint"
 _TRASH_PARENTS = {
     "item": ("blueprint", "assembly"),
     "assembly": ("blueprint",),
-    "invoice": ("supplier",),
+    "invoice": ("supplier", "customer"),
     "maintenance": ("serviced_assembly", "serviced_item", "maintainer_partner"),
 }
 
@@ -10806,11 +10846,16 @@ def phone_assign_find(request, pk):
                         _("No item you can add matches."))
 
 
+# Purchases only: these pages link existing stock, and a sale has none.
+def _phone_invoices():
+    return Invoice.objects.filter(type=Invoice.Type.PURCHASE).select_related("supplier")
+
+
 @_phone_login_required
 @perms.require("invoices")
 def phone_invoice_list(request):
     q = (request.GET.get("q") or "").strip()
-    qs = Invoice.objects.select_related("supplier")
+    qs = _phone_invoices()
     rows = []
     for inv in (_id_found(qs, q) if q else qs.none()):
         rows.append({"url": reverse("phone_invoice", args=[inv.pk]), "name": inv.display_name,
@@ -10848,7 +10893,7 @@ def _phone_invoice_ctx(request, invoice, ask=None):
 @_phone_login_required
 @perms.require("invoices")
 def phone_invoice(request, pk):
-    invoice = get_object_or_404(Invoice.objects.select_related("supplier"), pk=pk)
+    invoice = get_object_or_404(_phone_invoices(), pk=pk)
     return render(request, "phone/_invoice_region.html" if request.htmx else "phone/invoice.html",
                   _phone_invoice_ctx(request, invoice))
 
@@ -10857,7 +10902,7 @@ def phone_invoice(request, pk):
 @perms.require("invoices", perms.Level.EDIT)
 @require_POST
 def phone_invoice_scan(request, pk):
-    invoice = get_object_or_404(Invoice.objects.select_related("supplier"), pk=pk)
+    invoice = get_object_or_404(_phone_invoices(), pk=pk)
     ask = None
     if "amount" in request.POST:
         lot = request.POST.get("item") or ""
@@ -10893,7 +10938,7 @@ def phone_invoice_scan(request, pk):
 @perms.require("invoices", perms.Level.EDIT)
 @require_POST
 def phone_invoice_price(request, pk):
-    invoice = get_object_or_404(Invoice.objects.select_related("supplier"), pk=pk)
+    invoice = get_object_or_404(_phone_invoices(), pk=pk)
     _update_line(request, invoice)
     return render(request, "phone/_invoice_region.html", _phone_invoice_ctx(request, invoice))
 
@@ -10902,7 +10947,7 @@ def phone_invoice_price(request, pk):
 @perms.require("invoices", perms.Level.EDIT)
 @require_POST
 def phone_invoice_add(request, pk):
-    invoice = get_object_or_404(Invoice, pk=pk)
+    invoice = get_object_or_404(_phone_invoices(), pk=pk)
     kind = request.POST.get("kind")
     if kind in (InvoiceLine.Kind.SHIPPING, InvoiceLine.Kind.VAT):
         _add_line(request, invoice, kind, paid=round_price(_decimal_or_none(request.POST.get("unit_price"))),
@@ -10915,7 +10960,7 @@ def phone_invoice_add(request, pk):
 @perms.require("invoices", perms.Level.EDIT)
 @require_POST
 def phone_invoice_remove(request, pk, line):
-    invoice = get_object_or_404(Invoice, pk=pk)
+    invoice = get_object_or_404(_phone_invoices(), pk=pk)
     _remove_lines(request, invoice, [line])
     return redirect("phone_invoice", pk=invoice.pk)
 
@@ -10924,7 +10969,7 @@ def phone_invoice_remove(request, pk, line):
 @_phone_login_required
 @perms.require("invoices", perms.Level.EDIT)
 def phone_invoice_find(request, pk):
-    invoice = get_object_or_404(Invoice, pk=pk)
+    invoice = get_object_or_404(_phone_invoices(), pk=pk)
     q = (request.GET.get("q") or "").strip()
     items = Item.objects.none()
     if q:

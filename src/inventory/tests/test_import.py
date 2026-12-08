@@ -193,11 +193,17 @@ class RecordImportTests(ImportTestCase):
 
     def test_invoices(self):
         rows = [["name", "supplier_name", "date", "payment", "delivery"],
-                ["INV-2", "Acme", "2026-11-30", "paid", "received_included"]]
+                ["INV-2", "Acme", "2026-11-30", "paid", "delivered"]]
         self.assertImported(self._import("invoice", rows), 1)
         inv = Invoice.objects.get(name="INV-2")
-        self.assertEqual((inv.supplier, inv.date.isoformat(), inv.payment, inv.delivery),
-                         (self.acme, "2026-11-30", "paid", "received_included"))
+        self.assertEqual((inv.type, inv.supplier, inv.date.isoformat(), inv.payment, inv.delivery),
+                         ("purchase", self.acme, "2026-11-30", "paid", "delivered"))
+
+    def test_a_sale_names_its_customer(self):
+        rows = [["name", "type", "customer_name"], ["SALE-1", "sale", "Customer"]]
+        self.assertImported(self._import("invoice", rows), 1)
+        inv = Invoice.objects.get(name="SALE-1")
+        self.assertEqual((inv.type, inv.customer, inv.supplier), ("sale", self.customer, None))
 
     def test_maintenance(self):
         rows = [["name", "serviced", "status", "completed_on", "maintainer"],
@@ -342,6 +348,14 @@ class PartImportTests(ImportTestCase):
         self.assertImported(self._import("invoice", rows, what="lot"), 1)
         line = self._lines(lot_item=self.screw_lot).get()
         self.assertEqual((line.qty, line.unit_price), (30, Decimal("0.1")))
+
+    def test_a_sale_takes_no_stock_lines(self):
+        Invoice.objects.create(name="SALE-1", type=Invoice.Type.SALE, customer=self.customer)
+        rows = [["invoice_name", "item_name", "unit_price"], ["SALE-1", "Sensor A", "4"]]
+        self.assertRefused(self._import("invoice", rows, what="existing"),
+                           (2, "invoice_name", "SALE-1 is a sale, which has only non-stock, shipping and VAT lines."))
+        rows = [["invoice_name", "description", "quantity", "unit_price"], ["SALE-1", "Repair", "1", "40"]]
+        self.assertImported(self._import("invoice", rows, what="nonstock"), 1)
 
     def test_an_individual_item_is_refused_by_the_lot_template(self):
         rows = [["invoice_name", "item_name", "quantity", "unit_price"], ["INV-1", "Sensor A", "1", "4"]]
@@ -492,6 +506,17 @@ class ImportRuleTests(ImportTestCase):
         rows = [["serviced", "maintainer", "status", "completed_on"], ["Kit 1", "Acme", "planned", "2026-11-01"]]
         self.assertRefused(self._import("maintenance", rows),
                            (2, None, "Fill completed_on only on a row whose status is done."))
+
+    def test_an_invoice_names_the_partner_of_its_type_only(self):
+        header = ["name", "type", "supplier_name", "customer_name"]
+        for row, error in ((["INV-2", "sale", "Acme", "Customer"],
+                            (2, None, "Fill supplier_name only on a row whose type is purchase.")),
+                           (["INV-2", "", "Acme", "Customer"],
+                            (2, None, "Fill customer_name only on a row whose type is sale.")),
+                           (["INV-2", "sale", "", ""], (2, "customer_name", "Choose a customer.")),
+                           (["INV-2", "purchase", "", ""], (2, "supplier_name", "Choose a supplier."))):
+            with self.subTest(row=row):
+                self.assertRefused(self._import("invoice", [header, row]), error)
 
     def test_a_reference_must_exist(self):
         rows = [["item_blueprint_name", "assigned_to"], ["Sensor", "Nowhere"]]

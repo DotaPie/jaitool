@@ -7,6 +7,7 @@
 {% include "inventory/_subpage_head.html" %}
 
 <div x-data="invoiceAdd('{{ line_kind }}')">
+{% if not obj.is_sale %}
 <div>
   <div class="toolbar is-start">
     <h2>{% trans "Add menu" %}</h2>
@@ -35,8 +36,9 @@
     {% include "inventory/_invoice_lot_picker.html" %}
   </div>
 </div>
+{% endif %}
 
-<div class="toolbar is-next">
+<div class="toolbar{% if not obj.is_sale %} is-next{% endif %}">
   <h2>{% trans "Items on this invoice" %}</h2>
 </div>
 <div id="lines-region">{% include "inventory/_invoice_lines_table.html" %}</div>

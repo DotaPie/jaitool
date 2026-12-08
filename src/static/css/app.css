@@ -1394,8 +1394,8 @@ label.bulk-pick input[type="checkbox"]:disabled + span { color: var(--muted); }
 .state-paid { --state-ink: var(--st-green); }
 .state-ordered { --state-ink: var(--st-grey); }
 .state-transit { --state-ink: var(--st-amber); }
-.state-received_missing { --state-ink: var(--st-blue); }
-.state-received_included { --state-ink: var(--st-green); }
+.state-delivered { --state-ink: var(--st-green); }
+.state-delivered_no_invoice { --state-ink: var(--st-blue); }
 
 .state-planned { --state-ink: var(--st-blue); }
 .state-done { --state-ink: var(--st-green); }

@@ -49,7 +49,7 @@ GROUPS = [
     ]),
     (_("Invoices"), False, [
         ("unpaid", _("Unpaid"), LOW),
-        ("received_missing", _("Received (invoice missing)"), LOW),
+        ("delivered_no_invoice", _("Delivered (no invoice)"), LOW),
         ("in_transit", _("In transit"), INFO),
     ]),
     (_("Maintenance"), False, [

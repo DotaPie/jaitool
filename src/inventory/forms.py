@@ -19,7 +19,7 @@ from core.forms import ChoiceSlider, LocationSelect, SwitchSelect
 from core.images import ImageUploadMixin
 from core.models import DefaultThumbnail, FieldSchema, SystemSettings, round_price
 
-from .models import AssemblyBlueprint, DECIMAL_UNITS, GENERATED_TAIL, Assembly, Category, Customer, GeneratedNameMixin, Invoice, Item, ItemBlueprint, Location, Maintenance, Partner, name_owner, sentence
+from .models import AssemblyBlueprint, DECIMAL_UNITS, GENERATED_TAIL, Assembly, Category, Customer, GeneratedNameMixin, Invoice, InvoiceLine, Item, ItemBlueprint, Location, Maintenance, Partner, name_owner, sentence
 
 
 # ---------------------------------------------------------------------------
@@ -321,11 +321,15 @@ class CustomerForm(_DefaultThumbnailMixin, _TypeSchemaFieldsMixin, _UniqueActive
 
 
 class InvoiceForm(_DefaultThumbnailMixin, _TypeSchemaFieldsMixin, _UniqueActiveNameMixin, forms.ModelForm):
+    PARTY = {Invoice.Type.PURCHASE: "supplier", Invoice.Type.SALE: "customer"}
+
     class Meta:
         model = Invoice
-        fields = ["name", "image", "supplier", "date", "payment", "delivery", "note"]
+        fields = ["name", "image", "type", "supplier", "customer", "date", "payment", "delivery", "note"]
         field_classes = {"date": IsoDateField}
-        widgets = {"supplier": GreyPromptSelect(attrs=SEARCHABLE),
+        widgets = {"type": SwitchSelect(attrs={"x-on:change": "type = $event.target.value"}),
+                   "supplier": GreyPromptSelect(attrs=SEARCHABLE),
+                   "customer": GreyPromptSelect(attrs=SEARCHABLE),
                    "payment": ChoiceSlider(Invoice.Payment.UNPAID, Invoice.Payment.PAID)}
 
     def __init__(self, *args, **kwargs):
@@ -336,7 +340,39 @@ class InvoiceForm(_DefaultThumbnailMixin, _TypeSchemaFieldsMixin, _UniqueActiveN
         self.fields["payment"].label = _("Paid")
         self.fields["supplier"].queryset = Partner.objects.filter(role__in=Partner.SUPPLIERS)
         self.fields["supplier"].empty_label = _("- Choose a supplier -")
+        self.fields["customer"].empty_label = _("- Choose a customer -")
+
+        # Required for its own type only, so clean checks it: a required field would make a CSV carry both columns.
+        for kind, name in self.PARTY.items():
+            self.fields[name].required = False
+            self.fields[name].marked_required = True
+            self.fields[name].show_when = "type === '%s'" % kind
         choices.order_fields(self)
+
+    # Whitelisted: the value goes into Alpine state.
+    @property
+    def alpine(self):
+        return "invoiceForm('%s')" % (Invoice.Type.SALE if self["type"].value() == Invoice.Type.SALE
+                                      else Invoice.Type.PURCHASE)
+
+    def clean(self):
+        cleaned = super().clean()
+        kind = cleaned.get("type")
+        if kind not in self.PARTY:
+            return cleaned
+        party = self.PARTY[kind]
+        if not cleaned.get(party):
+            self.add_error(party, _("Choose a customer.") if party == "customer" else _("Choose a supplier."))
+
+        # The switch only hides the other type's field, which still posts what was picked in it before.
+        for other in self.PARTY.values():
+            if other != party:
+                cleaned[other] = None
+        if (kind == Invoice.Type.SALE and self.instance.pk and self.instance.lines.filter(
+                kind__in=(InvoiceLine.Kind.NEW, InvoiceLine.Kind.EXISTING)).exists()):
+            self.add_error("type", _("A sale has only non-stock, shipping and VAT lines. Remove the stock lines "
+                                     "on its Add items tab first."))
+        return cleaned
 
 
 class MaintenanceForm(_DefaultThumbnailMixin, _TypeSchemaFieldsMixin, _UniqueActiveNameMixin, forms.ModelForm):

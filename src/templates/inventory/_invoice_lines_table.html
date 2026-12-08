@@ -5,6 +5,7 @@
 <div class="table-tools">
   {% include "inventory/_table_controls.html" %}
   <div class="toolbar-actions">
+    {% if not obj.is_sale %}
     {% if has_labels %}<button type="button" class="btn" hx-get="{{ labels_url }}" hx-target="#tree-modal" hx-swap="innerHTML">{% include "icons/lucide/qr.html" %}{% trans "Generate labels" %}<span class="btn-short">{% trans "Labels" %}</span></button>
     {% else %}{% include "inventory/_off_btn.html" with why=_("No items to label") cls="btn" icon="icons/lucide/qr.html" label=_("Generate labels") short=_("Labels") %}{% endif %}
 
@@ -29,6 +30,7 @@
         </div>
       </div>
     </form>
+    {% endif %}
     {% endif %}
 
     {% if not can.edit %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn" icon="icons/lucide/plus.html" label=_("Add non-stock item") short=_("Non-stock") %}

@@ -1443,6 +1443,10 @@ function formPopup(extra) {
   };
 }
 
+function invoiceForm(type) {
+  return { type: type || "purchase" };
+}
+
 function invoiceAdd(kind) {
   return {
     kind: kind || "new",
@@ -3369,7 +3373,7 @@ function tableTools(labelUrl, csrf, moveUrl, defaultLocationId, deleteUrl) {
 // Every name an x-data calls: the CSP build finds a factory only here, never on window.
 var FACTORIES = [
   assemblyForm, assemblyItems, bulkEdit, cfFields, checklistBuilder, columnPicker, copyLink, csvDrop,
-  defaultThumbnail, emailSend, fileDrop, formPopup, galleryPage, imageField, invoiceAdd, itemForm,
+  defaultThumbnail, emailSend, fileDrop, formPopup, galleryPage, imageField, invoiceAdd, invoiceForm, itemForm,
   locationMap, maintenanceBulkEdit, maintenanceForm, phoneQr, pickAll, qrScan, scheduleField,
   schemaForm, specForm, statusFilter, supplierBuilder, tabbed, tableTools, userAccess,
 ];

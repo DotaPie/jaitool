@@ -631,10 +631,18 @@ class BlueprintMaterial(BaseModel):
 # ---------------------------------------------------------------------------
 
 # Not an accounting system: its total is always its lines' sum, shipping and VAT included.
+# A sale has only non-stock, shipping and VAT lines: stock leaves through Move and Customer, never an invoice.
 class Invoice(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixin):
+    class Type(models.TextChoices):
+        PURCHASE = "purchase", _("Purchase")
+        SALE = "sale", _("Sale")
+
     name = models.CharField(_("name"), max_length=200, blank=True, default="")
-    supplier = models.ForeignKey(Partner, on_delete=models.PROTECT, related_name="invoices",
+    type = models.CharField(_("type"), max_length=8, choices=Type.choices, default=Type.PURCHASE)
+    supplier = models.ForeignKey(Partner, null=True, blank=True, on_delete=models.PROTECT, related_name="invoices",
                                  verbose_name=_("supplier"))
+    customer = models.ForeignKey(Customer, null=True, blank=True, on_delete=models.PROTECT,
+                                 related_name="invoices", verbose_name=_("customer"))
 
     # Never created_at: spend per window is about when something was bought.
     date = models.DateField(_("date"), default=timezone.localdate)
@@ -643,12 +651,12 @@ class Invoice(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixin):
         UNPAID = "unpaid", _("Unpaid")
         PAID = "paid", _("Paid")
 
-    # Received is picked by hand, never derived from attachments: a file is not proof it is the invoice.
+    # Delivered is picked by hand, never derived from attachments: a file is not proof it is the invoice.
     class Delivery(models.TextChoices):
         ORDERED = "ordered", _("Ordered")
         TRANSIT = "transit", _("In transit")
-        RECEIVED_MISSING = "received_missing", _("Received (invoice missing)")
-        RECEIVED_INCLUDED = "received_included", _("Received (invoice included)")
+        DELIVERED = "delivered", _("Delivered")
+        DELIVERED_NO_INVOICE = "delivered_no_invoice", _("Delivered (no invoice)")
 
     payment = models.CharField(
         _("payment"), max_length=8, choices=Payment.choices, default=Payment.UNPAID)
@@ -668,6 +676,11 @@ class Invoice(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixin):
                 name="unique_active_invoice_name",
                 violation_error_message=_("An invoice with this name already exists."),
             ),
+            models.CheckConstraint(
+                condition=(models.Q(type="purchase", supplier__isnull=False, customer__isnull=True)
+                           | models.Q(type="sale", customer__isnull=False, supplier__isnull=True)),
+                name="invoice_party_matches_type",
+            ),
         ]
 
     def __str__(self):
@@ -676,6 +689,14 @@ class Invoice(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixin):
     @property
     def display_name(self):
         return self.name or _("Invoice #%(id)s") % {"id": self.pk}
+
+    @property
+    def is_sale(self):
+        return self.type == self.Type.SALE
+
+    @property
+    def party(self):
+        return self.customer if self.is_sale else self.supplier
 
 
 # ---------------------------------------------------------------------------
