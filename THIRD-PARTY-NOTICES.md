@@ -1,7 +1,7 @@
 # Third-party notices
 
-This repository includes the third-party code listed below. Each part stays under its own license,
-quoted in full. Everything else is covered by [LICENSE](LICENSE).
+This repository, and the site built from `docs/` (jaitool.com), include the third-party code listed below.
+Each part stays under its own license, quoted in full. Everything else is covered by [LICENSE](LICENSE).
 
 ## htmx 2.0.11
 
@@ -301,15 +301,48 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    limitations under the License.
 ```
 
+## Zensical 0.1.5
+
+- Files: the theme's scripts and stylesheets in the built docs (`docs/site/assets/`), which `docs/build.sh`
+  generates; they are not stored in this repository
+- Source: https://github.com/zensical/zensical
+- License: MIT
+
+Its stylesheet embeds a Font Awesome Free icon (CC BY 4.0), whose attribution stays inside the file.
+
+```text
+Copyright (c) 2025-2026 Zensical and contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to
+deal in the Software without restriction, including without limitation the
+rights to use, copy, modify, merge, publish, distribute, sublicense, and/or
+sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+IN THE SOFTWARE.
+```
+
 ## Icons
 
-- Files: `src/templates/icons/`
+- Files: `src/templates/icons/`, and a few written straight into the home page (`docs/home/`)
 
-Each icon set has its own folder: `lucide/`, `octicons/` and `flags/`.
+Each icon set has its own folder: `lucide/`, `octicons/` and `flags/`. The docs show these same files, which
+`docs/build.sh` copies in at build time.
 
 ### Lucide 1.84.0
 
-- Files: `src/templates/icons/lucide/`
+- Files: `src/templates/icons/lucide/`; in `docs/home/index.html` and `docs/home/demo/index.html`, the book,
+  log-in, heart, copy and check icons
 - Source: https://github.com/lucide-icons/lucide
 - License: ISC, with MIT for the icons derived from Feather
 
@@ -361,7 +394,7 @@ SOFTWARE.
 
 ### Octicons 19.43.0
 
-- Files: `src/templates/icons/octicons/` (`github.html` is `mark-github-16`)
+- Files: `src/templates/icons/octicons/` (`github.html` is `mark-github-16`); `mark-github-16` in `docs/home/index.html`
 - Source: https://github.com/primer/octicons
 - License: MIT
 

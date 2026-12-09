@@ -1,0 +1,43 @@
+@media screen and (min-width: 76.25em) {
+  .md-header__topic:first-child .md-ellipsis {
+    visibility: hidden;
+  }
+}
+
+.md-typeset a:has(> img:only-child) {
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+svg[fill="none"][stroke="currentColor"] {
+  fill: none !important;
+}
+
+.md-nav__link:has(.md-status--admin) .md-ellipsis {
+  flex-grow: 0;
+}
+
+.md-nav__link .md-status--admin {
+  margin-left: -0.5rem;
+  align-self: flex-start;
+}
+
+.md-status--admin::after {
+  content: "A";
+  width: auto;
+  height: auto;
+  background: none !important;
+  -webkit-mask-image: none;
+  mask-image: none;
+  color: #448aff;
+  font-size: 0.5rem;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: top;
+}
+
+.admin-mark {
+  color: #448aff;
+  font-weight: 700;
+}

@@ -1,0 +1,107 @@
+# jaitool.com/documentation. Run Zensical through build.sh, which copies the app's icons into generated/ first.
+[project]
+site_name = "JAI Tool"
+site_description = "Documentation for JAI Tool, a simple, self-hosted inventory app for small teams."
+site_url = "https://jaitool.com/documentation/"
+repo_url = "https://github.com/DotaPie/jaitool"
+repo_name = "DotaPie/jaitool"
+docs_dir = "pages"
+site_dir = "site"
+extra_css = ["assets/theme.css"]
+copyright = '<a href="https://github.com/DotaPie/jaitool/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener">Third-party notices</a>'
+# A page's path follows the app's address with the record id dropped, so the app can link to its own docs page;
+# a record tab or a table is a heading on that page, its id the tab's last path segment (a record's Overview: overview).
+# Edit, History, Gallery and Files, which every record has, are headings on basics/records.md instead.
+# App follows the app's sidebar, top to bottom.
+nav = [
+  { "Home" = "index.md" },
+  { "Getting started" = [
+    "getting-started/index.md",
+    { "Install with Docker" = "getting-started/install.md" },
+    { "First-run setup" = "setup.md" },
+    { "Signing in" = "login.md" },
+  ] },
+  { "Basics" = [
+    { "Tables" = "basics/tables.md" },
+    { "Records" = "basics/records.md" },
+    { "Import from CSV" = "basics/import.md" },
+    { "Custom fields" = "inventory/custom-fields.md" },
+    { "QR labels" = "labels.md" },
+  ] },
+  { "App" = [
+    { "Overview" = "overview.md" },
+    { "Items" = [
+      "inventory/items/index.md",
+      { "Item blueprints" = "inventory/item-blueprints/index.md" },
+      { "Individual items" = "inventory/items/individual.md" },
+      { "Individual blueprints" = "inventory/item-blueprints/individual.md" },
+      { "Lot items" = "inventory/items/lots.md" },
+      { "Lot blueprints" = "inventory/item-blueprints/lots.md" },
+      { "Order list" = "inventory/order-list.md" },
+    ] },
+    { "Assemblies" = [
+      { "Assemblies" = "inventory/assemblies.md" },
+      { "Assembly blueprints" = "inventory/assembly-blueprints.md" },
+    ] },
+    { "Invoices" = "inventory/invoices.md" },
+    { "Maintenance" = "inventory/maintenance.md" },
+    { "Categories" = "inventory/categories.md" },
+    { "Partners" = "inventory/partners.md" },
+    { "Locations" = "inventory/locations.md" },
+    { "User management" = "inventory/users.md" },
+    { "Restore deleted" = "inventory/trash.md" },
+    { "Label design" = "label-design.md" },
+    { "System settings" = "system-settings.md" },
+    { "Backup & Restore" = "system-settings/backups.md" },
+    { "User settings" = "profile.md" },
+    { "Phone app" = "phone.md" },
+  ] },
+]
+
+# A page's "status: admin" puts a small blue A after its name in the menu (drawn in assets/theme.css), with this as its tooltip.
+[project.extra.status]
+admin = "Admin only"
+
+[project.theme]
+custom_dir = "generated"
+language = "en"
+favicon = "assets/favicon.svg"
+# System fonts: the default loads Inter from Google, and the site makes no third-party requests.
+font = false
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.tabs",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+]
+
+[project.theme.icon]
+logo = "brand/logo"
+repo = "app/octicons/github"
+
+# Dark only, in Zensical's own colours.
+[[project.theme.palette]]
+scheme = "slate"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+def_list = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.emoji.options.custom_icons = ["generated/.icons"]
+pymdownx.highlight = {}
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+pymdownx.superfences = {}
+pymdownx.tabbed.alternate_style = true

@@ -9,6 +9,15 @@ updates:
       pip:
         update-types: [minor, patch]
 
+  # Zensical, which builds the docs.
+  - package-ecosystem: pip
+    directory: /docs
+    schedule:
+      interval: weekly
+    groups:
+      docs:
+        update-types: [minor, patch]
+
   - package-ecosystem: docker
     directory: /
     schedule:

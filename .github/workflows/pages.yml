@@ -1,0 +1,65 @@
+# Builds jaitool.com from docs/ and publishes it to GitHub Pages: docs/home/ as the main page, the docs under /documentation/.
+# Runs once Build has published a version's image, from that tag's commit, so the docs go live with the release.
+# A manual run publishes the branch or tag it is started from: main and the version tags hold released docs, dev does not.
+# Only runs from main, the default branch, as GitHub starts workflow_run from there. docs/ never goes into the image.
+name: Pages
+
+on:
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One publish at a time. A running publish is never cut off halfway; the newer run waits for it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Build runs for version tags and for pushes to dev: only a successful tag build publishes.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch != 'dev')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - run: pip install -r docs/requirements.txt
+
+      - run: sh docs/build.sh build --clean
+
+      # GitHub Pages shows only the root's 404.html, for every missing address on the site.
+      - run: |
+          cp -r docs/home docs/_site
+          cp logo/jai-tool-logo-on-dark.svg docs/_site/logo.svg
+          cp logo/jai-tool-icon.svg docs/_site/favicon.svg
+          cp -r docs/site docs/_site/documentation
+          cp docs/site/404.html docs/_site/404.html
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
