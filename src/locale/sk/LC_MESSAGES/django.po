@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: JAI Tool\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 09:08+0000\n"
+"POT-Creation-Date: 2026-12-09 15:13+0000\n"
 "Language-Team: Slovak\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
@@ -1341,12 +1341,12 @@ msgstr "%(fields)s sa už používa"
 msgid "%(field)s must be unique"
 msgstr "%(field)s musí byť jedinečné"
 
-#: core/custom_fields.py inventory/views.py templates/inventory/_assembly_members_table.html
+#: core/custom_fields.py core/templatetags/fields.py inventory/views.py templates/inventory/_assembly_members_table.html
 #: templates/inventory/_location_table.html templates/inventory/_user_table.html
 msgid "Yes"
 msgstr "Áno"
 
-#: core/custom_fields.py inventory/views.py templates/inventory/_assembly_members_table.html
+#: core/custom_fields.py core/templatetags/fields.py inventory/views.py templates/inventory/_assembly_members_table.html
 #: templates/inventory/_location_table.html templates/inventory/_user_table.html
 msgid "No"
 msgstr "Nie"
@@ -5600,7 +5600,8 @@ msgstr "Tabuľky"
 msgid "Email summary"
 msgstr "E-mailový súhrn"
 
-#: templates/accounts/profile.html templates/inventory/assembly_form.html templates/inventory/item_form.html
+#: templates/accounts/profile.html templates/inventory/assembly_form.html templates/inventory/entity_form.html
+#: templates/inventory/item_form.html
 msgid "Locked"
 msgstr "Uzamknuté"
 
@@ -6735,8 +6736,8 @@ msgid "Try again"
 msgstr "Skúsiť znova"
 
 #: templates/inventory/location_map.html
-msgid "This address was not found on the map."
-msgstr "Táto adresa sa na mape nenašla."
+msgid "Address not found"
+msgstr "Adresa sa nenašla"
 
 #: templates/inventory/location_map.html
 msgid "The address lookup failed. Try again later."

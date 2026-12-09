@@ -4791,22 +4791,16 @@ def _mappable(loc):
 
 # Coordinates win when both are filled. Nothing the geocoder returns is saved.
 def _map_point(loc):
-    latitude, longitude = loc.latitude, loc.longitude
+    if loc.latitude is not None and loc.longitude is not None:
+        return {"latitude": float(loc.latitude), "longitude": float(loc.longitude)}
+
     address = (loc.address or "").strip()
-
-    if latitude is not None and longitude is not None:
-        if not address:
-            # Cosmetic only: the pin is already placed, so a failure here costs one line of text.
-            address = geocoding.reverse(latitude, longitude) or ""
-        return {"latitude": float(latitude), "longitude": float(longitude), "address": address,
-                "source": "point"}
-
     status, found = geocoding.forward(address)
     if status is None:
         return None
     if status != geocoding.FOUND:
-        return {"address": address, "problem": status}
-    return {"latitude": found[0], "longitude": found[1], "address": address, "source": "address"}
+        return {"problem": status}
+    return {"latitude": found[0], "longitude": found[1], "address": address}
 
 
 # Each key is a row's kind, as _stock_rows sets it.

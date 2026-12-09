@@ -1097,18 +1097,14 @@ label.bulk-pick input[type="checkbox"]:disabled + span { color: var(--muted); }
 }
 .map-readout {
   max-width: min(520px, 100%);
-  background: var(--surface); color: var(--text);
+  background: var(--surface); color: var(--muted);
   border: 1px solid var(--border); border-radius: var(--radius);
   padding: 6px 10px; font-size: 13px; line-height: 1.35;
   box-shadow: var(--shadow);
 }
 .map-readout > * { pointer-events: auto; user-select: text; }
 
-.map-coords { font-variant-numeric: tabular-nums; color: var(--muted); }
-.map-address { color: var(--muted); }
-
-.map-readout .is-source { font-weight: 600; color: var(--text); }
-.map-note { color: var(--muted); }
+.map-coords { font-variant-numeric: tabular-nums; }
 
 .map-pin {
   display: block; width: 100%; height: 100%;

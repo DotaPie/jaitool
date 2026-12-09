@@ -37,7 +37,7 @@ class PageTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.user = User.objects.create_superuser(email="admin@example.com", password="Admin-test-12345")
-        # Coordinates and an address: the Map tab is a 404 without a place, and either alone asks the geocoder.
+        # Coordinates: the Map tab is a 404 without a place, and an address alone asks the geocoder.
         location = Location.objects.create(name="Shelf", address="Main street 1", latitude=Decimal("48.1"),
                                            longitude=Decimal("17.1"))
         partner = Partner.objects.create(name="Acme", is_manufacturer=True, is_customer=True)
