@@ -15,6 +15,12 @@ env/
 /certs/
 db.sqlite3
 
+# Docs: Zensical's output and cache, the icons and logo docs/build.sh copies in, and the assembled site
+/docs/site/
+/docs/.cache/
+/docs/generated/
+/docs/_site/
+
 # Environment / secrets
 .env
 .env.*

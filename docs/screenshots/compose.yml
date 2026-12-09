@@ -1,0 +1,45 @@
+# A throwaway JAI Tool for shoot.sh: Postgres in memory, no published port, gone again after every run.
+name: jaitool-screenshots
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: jaitool
+      POSTGRES_USER: jaitool
+      POSTGRES_PASSWORD: jaitool
+    tmpfs:
+      - /var/lib/postgresql
+
+  web:
+    image: ghcr.io/dotapie/jaitool:${JAITOOL_TAG:-latest}
+    depends_on: [db]
+    environment:
+      PUBLIC_URL: http://web:8000
+      DATABASE_URL: postgres://jaitool:jaitool@db:5432/jaitool
+      SETUP_TOKEN: ${SETUP_TOKEN}
+      SECRET_KEY: ${SECRET_KEY}
+      # The demo backup's own key, so the restore asks for none.
+      BACKUP_KEY: ${BACKUP_KEY}
+      LOG_LEVEL: WARNING
+    # The image's own check, run more often, so --wait returns as soon as the app answers.
+    healthcheck:
+      interval: 3s
+
+  shooter:
+    image: mcr.microsoft.com/playwright/python:v1.65.3-noble
+    profiles: [shoot]
+    depends_on: [web]
+    user: ${HOST_UID}:${HOST_GID}
+    working_dir: /shots
+    environment:
+      HOME: /tmp
+      SETUP_TOKEN: ${SETUP_TOKEN:-}
+      SHOT_THEME: ${SHOT_THEME:-}
+      SHOT_EMAIL: ${SHOT_EMAIL:-}
+      SHOT_PASSWORD: ${SHOT_PASSWORD:-}
+    volumes:
+      - .:/shots:ro
+      - ../pages/assets/screenshots:/out
+    # The image holds the browsers but not the Python package: installed at every run, the image's own version.
+    entrypoint: ["sh", "-c", "pip install -q --user --break-system-packages --no-warn-script-location playwright==1.65.3 && exec python shots.py \"$$@\"", "shots"]

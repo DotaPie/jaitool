@@ -1,0 +1,2 @@
+# Pinned exactly while Zensical is before 1.0; Dependabot proposes each new version.
+zensical==0.1.5

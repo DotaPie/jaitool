@@ -21,7 +21,6 @@
 
 <p align="center">
   <a href="https://github.com/DotaPie/jaitool">App repo</a> ·
-  <a href="https://github.com/DotaPie/jaitool-web">Web repo</a> ·
   <a href="https://github.com/DotaPie/jaitool-demo">Demo repo</a>
 </p>
 
