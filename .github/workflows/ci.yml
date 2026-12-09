@@ -74,5 +74,8 @@ jobs:
             done
             python manage.py compilemessages > /dev/null'
 
+      # Compiled first, as the entrypoint does: the .mo files are not in git, and without them every string is English.
       - name: Tests
-        run: docker run --rm --network host --env-file ci.env -w /app/src --entrypoint python jaitool-ci manage.py test --noinput
+        run: |
+          docker run --rm --network host --env-file ci.env -w /app/src --entrypoint sh jaitool-ci -c '
+            python manage.py compilemessages > /dev/null && python manage.py test --noinput'
