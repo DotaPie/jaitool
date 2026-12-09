@@ -28,7 +28,7 @@
       {% if 'id' in shown %}<td class="col-id muted">#{{ p.id }}</td>{% endif %}
       {% if 'thumb' in shown %}<td class="col-thumb">{% include "inventory/_thumb.html" with image=p.image %}</td>{% endif %}
       {% if 'name' in shown %}<td>{{ p.name }}</td>{% endif %}
-      {% if 'role' in shown %}<td class="col-status" data-csv="{{ p.role }}"><span class="state-pill state-{{ p.role }}">{{ p.get_role_display }}</span></td>{% endif %}
+      {% if 'role' in shown %}<td class="col-status" data-csv="{{ p.role|join:'|' }}">{% for key, label in p.role_pills %}<span class="state-pill state-{{ key }}">{{ label }}</span>{% endfor %}</td>{% endif %}
       {% include "inventory/_created_cells.html" with row=p %}
       {% include "inventory/_cf_cells.html" with cells=p.cf_cells %}
       {% if p.in_use %}

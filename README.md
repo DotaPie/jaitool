@@ -25,7 +25,7 @@
   <a href="https://github.com/DotaPie/jaitool-demo">Demo repo</a>
 </p>
 
-JustAnotherInventoryTool (JAI Tool) is a simple, self-hosted inventory app for small teams.
+Just Another Inventory Tool (JAI Tool) is a simple, self-hosted inventory app for small teams.
 Plenty of features without the complexity of ERP software.
 
 **Why does it exist?**
@@ -33,7 +33,7 @@ I used [Snipe-IT](https://github.com/grokability/snipe-it), [InvenTree](https://
 and a bit of [ERPNext](https://github.com/frappe/erpnext) before.
 ERPNext was too complicated for everyday use, and Snipe-IT and InvenTree were easier but missed features I needed.
 So I started tinkering: the plan was to build it in a week, then use it in my day-to-day work, at least as a pilot.
-It took four months instead, and I learned a TON of new stuff along the way.
+It took four months of my free time instead, and I learned a TON of new stuff along the way.
 The focus stays on simplicity, without giving up the features a small team needs.
 
 JAI Tool is still in beta while I pilot it in my own day-to-day work; 1.0.0 will be the first stable release.
@@ -110,6 +110,7 @@ On Ubuntu or Debian (WSL2 supported):
    ```bash
    docker compose exec -T -w /app/src web python manage.py test
    ```
+   The S3 and Azure tests are skipped here. CI runs them on every pull request, against moto and Azurite.
 
 ## Conventions
 

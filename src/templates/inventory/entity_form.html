@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n fields %}
 
 {% block content_class %}wide{% endblock %}
 
@@ -21,11 +21,16 @@
       {% for field in form %}
         {% if field.name != "image" %}
           {% if field.field.show_when %}<div class="contents" x-show="{{ field.field.show_when }}" x-cloak>{% endif %}
-          <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required and field.field.widget.input_type != "radio" %}<span class="req">*</span>{% endif %}{% if field.field.is_unique %}<span class="label-ico" role="img" aria-label="{% trans 'Unique' %}">{% include "icons/lucide/unique.html" %}</span>{% endif %}</label>
+          {% if field.field.disabled %}
+          <label>{{ field.label }}<span class="label-ico" role="img" aria-label="{% trans 'Locked' %}">{% include "icons/lucide/lock.html" %}</span></label>
+          <div class="field"><div class="field-text">{{ field|locked_text }}</div></div>
+          {% else %}
+          <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.marked_required or field.field.required and field.field.widget.input_type != "radio" %}<span class="req">*</span>{% endif %}{% if field.field.is_unique %}<span class="label-ico" role="img" aria-label="{% trans 'Unique' %}">{% include "icons/lucide/unique.html" %}</span>{% endif %}</label>
           <div class="field">
             {{ field }}
             {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
           </div>
+          {% endif %}
           {% if field.field.show_when %}</div>{% endif %}
           {% if form.image and field.name == form.image_after|default:"name" %}{% include "inventory/_image_field.html" with image=form.image.value %}{% endif %}
         {% endif %}

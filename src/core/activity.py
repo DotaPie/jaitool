@@ -166,6 +166,8 @@ MESSAGES = {
                             "%(total)s %(unit)s.") % _amount(p, "qty", "total"),
     "linked_qty": lambda p: _("Linked %(qty)s %(unit)s to invoice %(inv)s.") % _amount(p, "qty"),
     "linked": lambda p: _("Linked to invoice %(inv)s.") % p,
+    "sold": lambda p: _("Sold on invoice %(inv)s.") % p,
+    "sold_qty": lambda p: _("Sold %(qty)s %(unit)s on invoice %(inv)s.") % _amount(p, "qty"),
     "line_added": lambda p: _("Added the item %(what)s.") % p,
     "line_topped": lambda p: _("Added %(qty)s more of %(what)s, which now reads %(total)s.")
     % _amount(p, "qty", "total"),

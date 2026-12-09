@@ -41,7 +41,10 @@
 
       {% if lot %}
       <label for="{{ form.unit.id_for_label }}">{% trans "Unit" %}</label>
-      <div class="field">{{ form.unit }}</div>
+      <div class="field">
+        {{ form.unit }}
+        {% for e in form.unit.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+      </div>
       {% endif %}
 
       <label for="id_alarm">{% trans "Low stock alarm" %}</label>

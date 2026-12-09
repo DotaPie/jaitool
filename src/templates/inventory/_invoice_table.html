@@ -42,7 +42,8 @@
         {% if not i.has_file %}<span class="assign-ico" role="img" aria-label="{% trans 'No file or image' %}">{% include "icons/lucide/nofile.html" %}</span>{% endif %}
         {{ i.display_name }}
       </td>{% endif %}
-      {% if 'supplier' in shown %}<td class="muted"><a class="ref-link" href="{% url 'inventory:partner_preview' i.supplier.id %}" data-no-row>{{ i.supplier.name }}</a></td>{% endif %}
+      {% if 'type' in shown %}<td class="col-status"><span class="state-pill state-{{ i.type }}">{{ i.get_type_display }}</span></td>{% endif %}
+      {% if 'partner' in shown %}<td class="muted"><a class="ref-link" href="{% url 'inventory:partner_preview' i.partner.id %}" data-no-row>{{ i.partner.name }}</a></td>{% endif %}
       {% if 'lines' in shown %}<td class="col-num muted">{{ i.line_count }}</td>{% endif %}
       {% if 'total' in shown %}<td class="col-num muted">{{ i.sort_total|money }}</td>{% endif %}
       {% if 'date' in shown %}<td class="col-date muted">{{ i.date|day }}</td>{% endif %}

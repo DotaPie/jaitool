@@ -73,7 +73,7 @@ def category():
 def partner():
     return [
         _id(), _thumb(), col("name", _("Name"), sort="name"),
-        col("role", _("Role"), sort="role"),
+        col("role", _("Role"), sort="sort_role"),
         *_created(),
     ]
 
@@ -87,10 +87,6 @@ def location():
         col("longitude", _("Longitude"), sort="longitude", css="col-num"),
         *_created(),
     ]
-
-
-def customer():
-    return [_id(), _thumb(), col("name", _("Name"), sort="name"), *_created()]
 
 
 def item(lot=False):
@@ -146,7 +142,7 @@ def item_blueprint(unit=False):
 
 
 def blueprint_material(amount=False):
-    cols = [_id(), _thumb(), col("name", _("Name"), sort="name")]
+    cols = [_id(), _thumb(), col("item_blueprint", _("Item blueprint"), sort="name")]
     if amount:
         cols.append(col("amount", _("Amount"), sort="amount", css="col-amount"))
     return cols + [col("category", _("Category"), sort="category__name"),
@@ -155,7 +151,8 @@ def blueprint_material(amount=False):
 
 def costing(currency=""):
     return [
-        _id(), _thumb(), col("name", _("Name"), sort="name"),
+        # Still keyed name: the table's column choice is saved, and a new key would hide this column.
+        _id(), _thumb(), col("name", _("Item blueprint"), sort="name"),
         col("unit", _("Unit"), sort="unit"),
         col("needed", _("Needed"), sort="needed", css="col-num"),
         col("stock", _("In stock"), sort="stock", css="col-num"),
@@ -185,7 +182,7 @@ def order_list(currency=""):
 
 def checklist():
     return [
-        _id(), _thumb(), col("name", _("Name"), sort="name"),
+        _id(), _thumb(), col("item_blueprint", _("Item blueprint"), sort="item_blueprint"),
         col("needed", _("Needed"), sort="needed", css="col-num"),
         col("remaining", _("Remaining"), sort="remaining", css="col-num"),
         col("available", _("Available"), sort="available", css="col-num"),
@@ -193,8 +190,8 @@ def checklist():
 
 
 def stock_pick():
-    return [_id(), _thumb(), col("name", _("Name"), sort="name"),
-            col("blueprint", _("Blueprint"), sort="blueprint__name"),
+    return [_id(), _thumb(), col("item", _("Item"), sort="name"),
+            col("item_blueprint", _("Item blueprint"), sort="blueprint__name"),
             col("quantity", _("Quantity"), sort="quantity", css="col-num"),
             col("category", _("Category"), sort="blueprint__category__name"),
             col("customer", _("Customer"), sort="customer__name"),
@@ -203,9 +200,9 @@ def stock_pick():
 
 def members():
     return [
-        _id(), _thumb(), col("name", _("Name"), sort="name"),
+        _id(), _thumb(), col("item", _("Item"), sort="item"),
         col("quantity", _("Quantity"), sort="quantity", css="col-num"),
-        col("blueprint", _("Blueprint"), sort="blueprint"),
+        col("item_blueprint", _("Item blueprint"), sort="item_blueprint"),
         col("category", _("Category"), sort="category"),
         col("customer", _("Customer"), sort="customer"),
         col("assigned", _("Assigned to"), sort="assigned"),
@@ -245,7 +242,8 @@ def invoice(currency=""):
     return [
         _id(), _thumb(),
         col("name", _("Name"), sort="name", blank=True),
-        col("supplier", _("Supplier"), sort="supplier__name"),
+        col("type", _("Type"), sort="type", css="col-status"),
+        col("partner", _("Partner"), sort="partner__name"),
         col("lines", _("Items"), sort="line_count", css="col-num"),
         col("total", _money(_("Total"), currency), sort="sort_total", css="col-num"),
         col("date", _("Invoice date"), sort="date", css="col-date"),
@@ -258,7 +256,7 @@ def invoice(currency=""):
 def invoice_line(currency=""):
     return [
         col("id", pgettext_lazy("sequence", "Order"), sort="id", css="col-id"), _thumb(),
-        col("item", _("Item"), sort="item"),
+        col("item_blueprint", _("Item blueprint"), sort="item_blueprint"),
         col("stock", _("Stock"), sort="stock", css="col-status"),
         col("quantity", _("Quantity"), sort="quantity"),
         col("unit_price", _money(_("Unit price"), currency), sort="unit_price"),
@@ -268,7 +266,7 @@ def invoice_line(currency=""):
 
 def invoice_blueprint(currency=""):
     return [
-        _id(), _thumb(), col("blueprint", _("Blueprint"), sort="name"),
+        _id(), _thumb(), col("item_blueprint", _("Item blueprint"), sort="name"),
         col("category", _("Category"), sort="category__name"),
         col("unit_price", _money(_("Unit price"), currency), sort="base_price"),
         col("total", _("Total"), sort="total"),
@@ -279,7 +277,7 @@ def invoice_blueprint(currency=""):
 def invoice_stock(currency=""):
     return [
         _id(), _thumb(), col("name", _("Name"), sort="name"),
-        col("blueprint", _("Blueprint"), sort="blueprint__name"),
+        col("item_blueprint", _("Item blueprint"), sort="blueprint__name"),
         col("category", _("Category"), sort="blueprint__category__name"),
         col("unit_price", _money(_("Unit price"), currency), sort="base_price"),
         col("assembly", _("In assembly"), sort="assembly__name"),
@@ -287,10 +285,38 @@ def invoice_stock(currency=""):
     ]
 
 
+# A sale's pickers: no catalog price, which is what suppliers charge, and no members, which leave with their assembly.
+def invoice_sale_stock():
+    return [
+        _id(), _thumb(), col("name", _("Name"), sort="name"),
+        col("item_blueprint", _("Item blueprint"), sort="blueprint__name"),
+        col("category", _("Category"), sort="blueprint__category__name"),
+        col("assigned", _("Assigned to"), sort="sort_assigned"),
+    ]
+
+
+def invoice_sale_lot():
+    return [
+        _id(), _thumb(), col("name", _("Name"), sort="name"),
+        col("item_blueprint", _("Item blueprint"), sort="blueprint__name"),
+        col("category", _("Category"), sort="blueprint__category__name"),
+        col("stock", _("In stock"), sort="stock"),
+    ]
+
+
+def invoice_assembly():
+    return [
+        _id(), _thumb(), col("name", _("Name"), sort="name"),
+        col("assembly_blueprint", _("Assembly blueprint"), sort="blueprint__name"),
+        col("customer", _("Customer"), sort="customer__name"),
+        col("assigned", _("Assigned to"), sort="sort_assigned"),
+    ]
+
+
 def invoice_lot(currency=""):
     return [
         _id(), _thumb(), col("name", _("Name"), sort="name"),
-        col("blueprint", _("Blueprint"), sort="blueprint__name"),
+        col("item_blueprint", _("Item blueprint"), sort="blueprint__name"),
         col("category", _("Category"), sort="blueprint__category__name"),
         col("unit_price", _money(_("Unit price"), currency), sort="base_price"),
         col("total", _("Total"), sort="total"),

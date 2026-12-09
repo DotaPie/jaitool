@@ -24,11 +24,12 @@
 
   <div class="map-corner">
   <div class="map-readout">
-    <div class="map-coords{% if point.source == 'point' %} is-source{% endif %}">{{ point.latitude|floatformat:6 }} | {{ point.longitude|floatformat:6 }}</div>
     {% if point.address %}
-    <div class="map-address{% if point.source == 'address' %} is-source{% endif %}">{{ point.address }}</div>
+    <div>{{ point.address }}</div>
+    {% else %}
+    <div class="map-coords">{{ point.latitude|floatformat:6 }} | {{ point.longitude|floatformat:6 }}</div>
     {% endif %}
-    <div class="map-note" x-show="tileError" x-cloak>{% trans "The map images could not be loaded. Nothing stored on this location is affected." %}</div>
+    <div x-show="tileError" x-cloak>{% trans "The map images could not be loaded. Nothing stored on this location is affected." %}</div>
   </div>
   </div>
 </div>
@@ -37,8 +38,7 @@
   <a class="btn map-retry" href="?retry=1">{% include "icons/lucide/restore.html" %}{% trans "Try again" %}</a>
   <div class="map-corner">
   <div class="map-readout">
-    <div class="map-address is-source">{{ no_pin.address }}</div>
-    <div class="map-note">{% if no_pin.problem == "missing" %}{% trans "This address was not found on the map." %}{% else %}{% trans "The address lookup failed. Try again later." %}{% endif %}</div>
+    <div>{% if no_pin.problem == "missing" %}{% trans "Address not found" %}{% else %}{% trans "The address lookup failed. Try again later." %}{% endif %}</div>
   </div>
   </div>
 </div>

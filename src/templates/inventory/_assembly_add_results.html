@@ -8,12 +8,12 @@
   {% include "inventory/_table_controls.html" %}
   <div class="toolbar-actions">
     {% trans "Add items on phone" as phone_label %}{% include "inventory/_phone_qr.html" with label=phone_label %}
-    {% if not can.edit or not pick_addable %}{% include "inventory/_off_btn.html" with why=can.edit_why|default:_("Nothing missing") cls="btn" icon="icons/lucide/item_plus.html" label=_("Add selected items") %}
-    {% else %}<button type="submit" form="add-items-form" class="btn">{% include "icons/lucide/item_plus.html" %}{% trans "Add selected items" %}</button>{% endif %}
-    {% if not can.edit or not assign_plan %}{% include "inventory/_off_btn.html" with why=can.edit_why|default:_("Nothing in stock to add") cls="btn" icon="icons/lucide/item_plus.html" label=assign_label %}
-    {% else %}<button type="button" class="btn" @click="assignOpen = true">{% include "icons/lucide/item_plus.html" %}{{ assign_label }}</button>{% endif %}
-    {% if not can.edit or items_off or not create_plan %}{% include "inventory/_off_btn.html" with why=can.edit_why|default:items_off|default:_("Nothing missing") cls="btn primary" icon="icons/lucide/plus.html" label=create_label %}
-    {% else %}<button type="button" class="btn primary" @click="createOpen = true">{% include "icons/lucide/plus.html" %}{{ create_label }}</button>{% endif %}
+    {% if not can.edit or not pick_addable %}{% include "inventory/_off_btn.html" with why=can.edit_why|default:_("Nothing missing") cls="btn" icon="icons/lucide/item_plus.html" label=_("Add selected items") short=_("Selected") %}
+    {% else %}<button type="submit" form="add-items-form" class="btn">{% include "icons/lucide/item_plus.html" %}{% trans "Add selected items" %}<span class="btn-short">{% trans "Selected" %}</span></button>{% endif %}
+    {% if not can.edit or not assign_plan %}{% include "inventory/_off_btn.html" with why=can.edit_why|default:_("Nothing in stock to add") cls="btn" icon="icons/lucide/item_plus.html" label=assign_label short=_("From stock") %}
+    {% else %}<button type="button" class="btn" @click="assignOpen = true">{% include "icons/lucide/item_plus.html" %}{{ assign_label }}<span class="btn-short">{% trans "From stock" %}</span></button>{% endif %}
+    {% if not can.edit or items_off or not create_plan %}{% include "inventory/_off_btn.html" with why=can.edit_why|default:items_off|default:_("Nothing missing") cls="btn primary" icon="icons/lucide/plus.html" label=create_label short=_("Create") %}
+    {% else %}<button type="button" class="btn primary" @click="createOpen = true">{% include "icons/lucide/plus.html" %}{{ create_label }}<span class="btn-short">{% trans "Create" %}</span></button>{% endif %}
   </div>
 </div>
 <form method="post" action="{% url 'inventory:assembly_add_item' assembly.id %}" id="add-items-form" class="pick-form" novalidate x-data="pickAll()">

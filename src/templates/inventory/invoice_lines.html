@@ -11,21 +11,30 @@
   <div class="toolbar is-start">
     <h2>{% trans "Add menu" %}</h2>
     <div class="mode-switch">
+      {% if not obj.is_sale %}
       <button type="button" class="icon-btn wide{% if line_kind == 'new' %} active{% endif %}"
               :class="{ active: kind === 'new' }" :aria-pressed="kind === 'new'"
               @click="kind = 'new'">{% trans "Create" %}</button>
+      {% endif %}
       <button type="button" class="icon-btn wide{% if line_kind == 'existing' %} active{% endif %}"
               :class="{ active: kind === 'existing' }" :aria-pressed="kind === 'existing'"
               @click="kind = 'existing'">{% trans "Link existing individual items" %}</button>
       <button type="button" class="icon-btn wide{% if line_kind == 'lot' %} active{% endif %}"
               :class="{ active: kind === 'lot' }" :aria-pressed="kind === 'lot'"
               @click="kind = 'lot'">{% trans "Link existing lot items" %}</button>
+      {% if obj.is_sale %}
+      <button type="button" class="icon-btn wide{% if line_kind == 'assembly' %} active{% endif %}"
+              :class="{ active: kind === 'assembly' }" :aria-pressed="kind === 'assembly'"
+              @click="kind = 'assembly'">{% trans "Link existing assemblies" %}</button>
+      {% endif %}
     </div>
   </div>
 
+  {% if not obj.is_sale %}
   <div id="bp-region" x-show="kind === 'new'"{% if line_kind != 'new' %} x-cloak{% endif %}>
     {% include "inventory/_invoice_blueprint_picker.html" %}
   </div>
+  {% endif %}
 
   <div id="pick-region" x-show="kind === 'existing'"{% if line_kind != 'existing' %} x-cloak{% endif %}>
     {% include "inventory/_invoice_line_picker.html" %}
@@ -34,6 +43,12 @@
   <div id="lot-region" x-show="kind === 'lot'"{% if line_kind != 'lot' %} x-cloak{% endif %}>
     {% include "inventory/_invoice_lot_picker.html" %}
   </div>
+
+  {% if obj.is_sale %}
+  <div id="assembly-region" x-show="kind === 'assembly'"{% if line_kind != 'assembly' %} x-cloak{% endif %}>
+    {% include "inventory/_invoice_assembly_picker.html" %}
+  </div>
+  {% endif %}
 </div>
 
 <div class="toolbar is-next">

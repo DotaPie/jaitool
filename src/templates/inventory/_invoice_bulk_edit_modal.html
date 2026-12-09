@@ -34,6 +34,18 @@
           </div>
 
           <label class="bulk-pick">
+            <input type="checkbox" name="apply_customer" @change="pick.customer = $event.target.checked" aria-label="{{ pick_hint }}">
+            <span>{% trans "Customer" %}<span class="req">*</span></span>
+          </label>
+          <div class="field">
+            <select name="customer" data-search :disabled="!pick.customer" :class="{ 'is-unset': !cfValue.customer }"
+                    @change="cfValue.customer = $event.target.value">
+              <option value="" disabled selected>{% trans "- Choose a customer -" %}</option>
+              {% for c in customers %}<option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}
+            </select>
+          </div>
+
+          <label class="bulk-pick">
             <input type="checkbox" name="apply_date" @change="pick.date = $event.target.checked" aria-label="{{ pick_hint }}">
             <span>{% trans "Date" %}<span class="req">*</span></span>
           </label>

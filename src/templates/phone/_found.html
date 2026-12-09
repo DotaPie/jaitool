@@ -5,7 +5,7 @@
   {% if r.url %}
   <a class="entity-row{% if r.state %} state-{{ r.state }}{% endif %}" href="{{ r.url }}">
   {% else %}
-  <button type="button" class="entity-row{% if r.state %} state-{{ r.state }}{% endif %}" hx-post="{{ scan_url }}" hx-vals='{"code": "{{ r.pk }}"}'
+  <button type="button" class="entity-row{% if r.state %} state-{{ r.state }}{% endif %}" hx-post="{{ scan_url }}" hx-vals='{"code": "{{ r.code|default:r.pk }}"}'
           hx-target="#phone-region" hx-swap="innerHTML">
   {% endif %}
     <span class="entity-ico">{% include r.icon %}</span>

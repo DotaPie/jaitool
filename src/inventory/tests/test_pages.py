@@ -11,8 +11,8 @@ from django.urls import reverse
 from accounts.models import User
 from inventory import views
 from inventory.models import (Assembly, AssemblyBlueprint, BlueprintMaterial, BlueprintSupplier, Category,
-                              Customer, Invoice, InvoiceLine, Item, ItemBlueprint, Location, Maintenance,
-                              Partner, PriceTier)
+                              Invoice, InvoiceLine, Item, ItemBlueprint, Location, Maintenance, Partner,
+                              PriceTier)
 
 PAGES = [
     "home", "profile", "system_settings", "backups", "label_design", "label_print_form",
@@ -21,7 +21,6 @@ PAGES = [
     "inventory:category_list", "inventory:category_create",
     "inventory:partner_list", "inventory:partner_create",
     "inventory:location_list", "inventory:location_create",
-    "inventory:customer_list", "inventory:customer_create",
     "inventory:individual_item_list", "inventory:individual_item_create",
     "inventory:lot_item_list", "inventory:lot_item_create",
     "inventory:individual_blueprint_list", "inventory:lot_blueprint_list", "inventory:item_blueprint_create",
@@ -38,12 +37,11 @@ class PageTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.user = User.objects.create_superuser(email="admin@example.com", password="Admin-test-12345")
-        # Coordinates and an address: the Map tab is a 404 without a place, and either alone asks the geocoder.
+        # Coordinates: the Map tab is a 404 without a place, and an address alone asks the geocoder.
         location = Location.objects.create(name="Shelf", address="Main street 1", latitude=Decimal("48.1"),
                                            longitude=Decimal("17.1"))
-        partner = Partner.objects.create(name="Acme", role=Partner.Role.BOTH)
+        partner = Partner.objects.create(name="Acme", is_manufacturer=True, is_customer=True)
         category = Category.objects.create(name="Parts")
-        customer = Customer.objects.create(name="Customer")
         unit_blueprint = ItemBlueprint.objects.create(name="Sensor", category=category, manufacturer=partner)
         lot_blueprint = ItemBlueprint.objects.create(name="Screw", tracking=ItemBlueprint.Tracking.LOT)
         sourcing = BlueprintSupplier.objects.create(blueprint=unit_blueprint, supplier=partner)
@@ -53,13 +51,13 @@ class PageTests(TestCase):
         assembly_blueprint = AssemblyBlueprint.objects.create(name="Kit")
         BlueprintMaterial.objects.create(assembly_blueprint=assembly_blueprint, item_blueprint=unit_blueprint)
         assembly = Assembly.objects.create(blueprint=assembly_blueprint, assigned_location=location,
-                                           customer=customer)
-        invoice = Invoice.objects.create(supplier=partner)
+                                           customer=partner)
+        invoice = Invoice.objects.create(partner=partner)
         InvoiceLine.objects.create(invoice=invoice, kind=InvoiceLine.Kind.EXISTING, blueprint=lot_blueprint,
                                    lot_item=lot, qty=Decimal("10"), unit_price=Decimal("0.1"))
         maintenance = Maintenance.objects.create(serviced_assembly=assembly)
         cls.rows = {
-            "category": category, "partner": partner, "location": location, "customer": customer,
+            "category": category, "partner": partner, "location": location,
             "item": item, "itemblueprint": unit_blueprint, "assembly": assembly,
             "assemblyblueprint": assembly_blueprint, "invoice": invoice, "maintenance": maintenance,
             "user": cls.user,
