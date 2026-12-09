@@ -5,6 +5,7 @@
 <div class="table-tools">
   {% include "inventory/_table_controls.html" %}
   <div class="toolbar-actions">
+    {% if not obj.is_sale %}
     {% if has_labels %}<button type="button" class="btn" hx-get="{{ labels_url }}" hx-target="#tree-modal" hx-swap="innerHTML">{% include "icons/lucide/qr.html" %}{% trans "Generate labels" %}<span class="btn-short">{% trans "Labels" %}</span></button>
     {% else %}{% include "inventory/_off_btn.html" with why=_("No items to label") cls="btn" icon="icons/lucide/qr.html" label=_("Generate labels") short=_("Labels") %}{% endif %}
 
@@ -29,6 +30,7 @@
         </div>
       </div>
     </form>
+    {% endif %}
     {% endif %}
 
     {% if not can.edit %}{% include "inventory/_off_btn.html" with why=can.edit_why cls="btn" icon="icons/lucide/plus.html" label=_("Add non-stock item") short=_("Non-stock") %}
@@ -156,8 +158,8 @@
         <td class="col-sel"><input type="checkbox" class="sel-box" name="sel" value="{{ r.line.id }}"
                                    data-name="{{ r.line.label }}" @change="syncHead()"></td>
         <td class="col-id muted">{{ r.n }}</td>
-        <td class="col-thumb">{% if r.line.blueprint %}{% include "inventory/_thumb.html" with image=r.line.blueprint.image %}{% endif %}</td>
-        <td class="col-name">{% if r.line.blueprint %}<a class="ref-link" href="{% url 'inventory:item_blueprint_preview' r.line.blueprint.id %}"><span class="assign-ico" role="img" aria-label="{{ r.icon_tip }}">{% include r.icon %}</span>{{ r.line.blueprint.name }}</a>{% else %}<span class="assign-ico" role="img" aria-label="{{ r.icon_tip }}">{% include r.icon %}</span>{{ r.line.label }}{% endif %}</td>
+        <td class="col-thumb">{% if r.line.blueprint %}{% include "inventory/_thumb.html" with image=r.line.blueprint.image %}{% elif r.line.assembly_blueprint %}{% include "inventory/_thumb.html" with image=r.line.assembly_blueprint.image %}{% endif %}</td>
+        <td class="col-name">{% if r.line.blueprint %}<a class="ref-link" href="{% url 'inventory:item_blueprint_preview' r.line.blueprint.id %}"><span class="assign-ico" role="img" aria-label="{{ r.icon_tip }}">{% include r.icon %}</span>{{ r.line.blueprint.name }}</a>{% elif r.line.assembly_blueprint %}<a class="ref-link" href="{% url 'inventory:assembly_blueprint_preview' r.line.assembly_blueprint.id %}"><span class="assign-ico" role="img" aria-label="{{ r.icon_tip }}">{% include r.icon %}</span>{{ r.line.assembly_blueprint.name }}</a>{% else %}<span class="assign-ico" role="img" aria-label="{{ r.icon_tip }}">{% include r.icon %}</span>{{ r.line.label }}{% endif %}</td>
         <td class="col-status"><span class="state-pill state-{{ r.stock }}">{{ r.stock_label }}</span></td>
         <td class="col-num">
           {% if r.qty_fixed %}

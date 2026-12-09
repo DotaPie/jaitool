@@ -34,9 +34,6 @@
     {% trans "Locations" as lbl_loc %}{% url 'inventory:location_list' as u_loc %}
     {% if 'location' in url %}{% with cls_l="active" %}{% include "_nav_tab.html" with allowed=user.access.locations.view why=user.access.locations.view_why href=u_loc icon="icons/lucide/location.html" label=lbl_loc cls=cls_l %}{% endwith %}
     {% else %}{% include "_nav_tab.html" with allowed=user.access.locations.view why=user.access.locations.view_why href=u_loc icon="icons/lucide/location.html" label=lbl_loc %}{% endif %}
-    {% trans "Customers" as lbl_cus %}{% url 'inventory:customer_list' as u_cus %}
-    {% if 'customer' in url %}{% with cls_cus="active" %}{% include "_nav_tab.html" with allowed=user.access.customers.view why=user.access.customers.view_why href=u_cus icon="icons/lucide/customer.html" label=lbl_cus cls=cls_cus %}{% endwith %}
-    {% else %}{% include "_nav_tab.html" with allowed=user.access.customers.view why=user.access.customers.view_why href=u_cus icon="icons/lucide/customer.html" label=lbl_cus %}{% endif %}
 
     {% if user.is_superuser %}
     <hr class="nav-rule">

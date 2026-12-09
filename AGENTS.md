@@ -29,6 +29,7 @@ vendored into `src/static/` by `dev-tools/vendor.sh`: no CDN, no npm, no build s
 - **At most one new migration per app per release.** If the app already has one that the latest release tag lacks
   (`git ls-tree --name-only <tag> src/<app>/migrations/`), add the change to it, a data change as `RunPython`, rather
   than making another file. A dev database that already ran it needs `migrate <app> <previous>`, then `migrate`.
+- **Any earlier release's backup must restore** (it loads as it was, then migrates): test it after a schema change.
 - **Name code after the screen word:** a field, choice value or route uses the word its column heading and
   form label show.
 - **Import names:** a CSV column `name` is only ever the row's own record; one naming another record is
@@ -51,6 +52,10 @@ vendored into `src/static/` by `dev-tools/vendor.sh`: no CDN, no npm, no build s
   "Part of an assembly" or `can.edit_why` ("Needs Create/Edit permission on Items"). `data-tip` is a hint.
   An icon that marks a kind or a state (a status, an entity type, Locked, Unique), text beside it or not, is a
   `<span role="img" aria-label="...">`, which names it the same way. An icon on a button or a heading is not.
+- **Keep a field editable** unless a change would leave data inconsistent; then refuse only that case, with a
+  field error. **A field that must stay locked is text, never a greyed-out control:** the lock icon in its label
+  (`<span class="label-ico" role="img" aria-label="Locked">` around `icons/lucide/lock.html`) and the value as
+  `.field-text`, a link when it names a record. On `entity_form.html` a field the form disables gets this by itself.
 - **No helper text unless asked:** no hints, subtitles, counts or notes beside a label, except a
   popup's sentence.
 - **Every user-facing string ships in all supported languages (`settings.LANGUAGES`) in the same

@@ -45,16 +45,6 @@ urlpatterns = [
     path("locations/<int:pk>/stock/", views.location_stock, name="location_stock"),
     path("locations/<int:pk>/map/", views.location_map, name="location_map"),
 
-    # Customers
-    path("customers/", views.customer_list, name="customer_list"),
-    path("customers/new/", views.customer_create, name="customer_create"),
-    path("customers/import/", views.import_csv, {"kind": "customer"}, name="customer_import"),
-    path("customers/default-thumbnail/", views.default_thumbnail, {"kind": "customer"},
-         name="customer_thumbnail"),
-    path("customers/<int:pk>/", views.customer_preview, name="customer_preview"),
-    path("customers/<int:pk>/edit/", views.customer_edit, name="customer_edit"),
-    path("customers/<int:pk>/delete/", views.customer_delete, name="customer_delete"),
-
     # Assemblies
     path("assemblies/", views.assembly_list, name="assembly_list"),
     path("assemblies/move/", views.assembly_move, name="assembly_move"),

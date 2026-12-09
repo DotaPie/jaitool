@@ -37,7 +37,7 @@ GROUPS = [
     (_("Assemblies"), False, [
         ("halted", _("Halted"), HIGH),
         ("pending_complete", _("Pending complete"), LOW),
-        ("awaiting_test", _("Completed"), INFO),
+        ("completed", _("Completed"), INFO),
         ("in_progress", _("In progress"), INFO),
         ("not_started", _("Not started"), NONE),
         ("assembly_held_by_users", _("Assigned to user"), NONE),
@@ -49,7 +49,7 @@ GROUPS = [
     ]),
     (_("Invoices"), False, [
         ("unpaid", _("Unpaid"), LOW),
-        ("received_missing", _("Received (invoice missing)"), LOW),
+        ("no_file", _("No file or image"), LOW),
         ("in_transit", _("In transit"), INFO),
     ]),
     (_("Maintenance"), False, [
@@ -59,8 +59,8 @@ GROUPS = [
         ("maintenance_planned", _("Planned"), NONE),
     ]),
     (_("System"), True, [
-        ("backups", _("Backups"), HIGH),
-        ("scheduler", _("Scheduler"), HIGH),
+        ("backups", _("No recent backup"), HIGH),
+        ("scheduler", _("Scheduler not running"), HIGH),
         ("update", _("Update available"), LOW),
     ]),
 ]

@@ -63,6 +63,17 @@ class SystemSettings(models.Model):
         default=DecimalSeparator.DOT,
     )
 
+    class UnitSystem(models.TextChoices):
+        METRIC = "metric", _("Metric")
+        IMPERIAL = "imperial", _("Imperial")
+
+    unit_system = models.CharField(
+        _("unit system"),
+        max_length=12,
+        choices=UnitSystem.choices,
+        default=UnitSystem.METRIC,
+    )
+
     # Capped at 4: the money columns store four decimals.
     price_decimals = models.PositiveSmallIntegerField(
         _("price decimals"),
@@ -464,7 +475,6 @@ DEFAULT_THUMBNAIL_LISTS = {
     "category": ("inventory.Category", {}),
     "partner": ("inventory.Partner", {}),
     "location": ("inventory.Location", {}),
-    "customer": ("inventory.Customer", {}),
     "invoice": ("inventory.Invoice", {}),
     "maintenance": ("inventory.Maintenance", {}),
     "user": ("accounts.User", {}),
@@ -728,7 +738,6 @@ class FieldSchema(models.Model):
         CATEGORY = "category", _("Category")
         PARTNER = "partner", _("Partner")
         LOCATION = "location", _("Location")
-        CUSTOMER = "customer", _("Customer")
         INVOICE = "invoice", _("Invoice")
         MAINTENANCE = "maintenance", _("Maintenance")
         USER = "user", _("User")

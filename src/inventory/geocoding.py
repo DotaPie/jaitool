@@ -1,5 +1,5 @@
 # ---------------------------------------------------------------------------
-# Address to coordinates and back, for the location map.
+# Address to coordinates, for the location map.
 # The only server-side call to the internet, so every failure becomes a status and a lookup never raises.
 # Nothing is written back to the row: a looked-up coordinate is a third party's opinion.
 # Answers live in the "geocode" database cache, shared by every worker and kept across restarts.
@@ -77,23 +77,3 @@ def forward(address):
 
 def forget(address):
     caches["geocode"].delete(_cache_key("fwd", (address or "").strip()))
-
-
-def reverse(latitude, longitude):
-    if latitude is None or longitude is None or not enabled():
-        return None
-
-    # 5 decimals is ~1 m: precise enough to be the same place, coarse enough to share a cache entry.
-    query = f"{float(latitude):.5f},{float(longitude):.5f}"
-    key = _cache_key("rev", query)
-    hit = caches["geocode"].get(key)
-    if hit is not None:
-        return hit[1]
-    data = _get("reverse", {"lat": f"{float(latitude):.6f}", "lon": f"{float(longitude):.6f}",
-                            "format": "json", "zoom": "18"})
-    if not isinstance(data, dict):
-        return _remember(key, FAILED)[1]
-    name = data.get("display_name")
-    if isinstance(name, str) and name.strip():
-        return _remember(key, FOUND, name.strip())[1]
-    return _remember(key, MISSING)[1]

@@ -110,11 +110,16 @@ class SwitchSelect(forms.RadioSelect):
         # Only the widget's own attrs and disabled: the bound field's id would repeat on every radio.
         extra = flatatt({**self.attrs, **({"disabled": True} if (attrs or {}).get("disabled") else {})})
         return format_html('<div class="mode-switch">{}</div>', format_html_join(
-            "", '<label class="icon-btn wide"><input type="radio" class="visually-hidden" name="{}" '
+            "", '<label class="icon-btn wide"><input type="{}" class="visually-hidden" name="{}" '
                 'value="{}"{}{}>{}</label>',
-            ((name, v, mark_safe(" checked") if str(v) in chosen else "", extra,
+            ((self.input_type, name, v, mark_safe(" checked") if str(v) in chosen else "", extra,
               format_html('<span class="cf-blank">{}</span>', label) if v == "" else label)
              for v, label in self.choices)))
+
+
+# The same switch, each button ticked on its own.
+class SwitchSelectMultiple(forms.CheckboxSelectMultiple):
+    render = SwitchSelect.render
 
 
 # A two-choice field as one slider, on the second; a choice value posted as itself, as a CSV cell is, passes.
@@ -157,6 +162,7 @@ class SystemSettingsForm(forms.ModelForm):
             "date_format",
             "time_format",
             "decimal_separator",
+            "unit_system",
             "price_decimals",
             "currency_symbol",
             "default_vat_rate",
@@ -187,6 +193,7 @@ class SystemSettingsForm(forms.ModelForm):
             "default_item_location": LocationSelect,
             "time_format": SwitchSelect,
             "decimal_separator": SwitchSelect,
+            "unit_system": SwitchSelect,
             "price_decimals": SwitchSelect,
             "two_factor": SwitchSelect,
             "qr_sign_in_limited": forms.CheckboxInput(attrs={"x-model": "qr"}),
@@ -312,7 +319,7 @@ class SetupForm(SystemSettingsForm):
 
 
 class SetupGeneralForm(SetupForm):
-    ASKED = ("time_zone", "date_format", "time_format", "decimal_separator", "price_decimals",
+    ASKED = ("time_zone", "date_format", "time_format", "decimal_separator", "unit_system", "price_decimals",
              "currency_symbol", "default_vat_rate", "location_name", "location_maps_enabled",
              "update_check_enabled")
 

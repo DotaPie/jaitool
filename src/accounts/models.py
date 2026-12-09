@@ -144,8 +144,6 @@ class User(DefaultThumbnailMixin, CustomFieldsMixin, ImageDerivativesMixin, Abst
         _("partners"), choices=perms.Level.choices, default=perms.Level.NONE)
     perm_locations = models.IntegerField(
         _("locations"), choices=perms.Level.choices, default=perms.Level.NONE)
-    perm_customers = models.IntegerField(
-        _("customers"), choices=perms.Level.choices, default=perms.Level.NONE)
 
     # Empty until enrolled. The step is the last accepted code's time step: a code works once.
     two_factor_secret = crypto.SealedField(blank=True, editable=False)

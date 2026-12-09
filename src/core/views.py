@@ -262,7 +262,7 @@ def _backup_bar(rows):
     facts = [(_("Backups on disk"), filesizeformat(use["on_disk"]))]
     if use["free"] is not None:
         facts.append((_("Free space"), filesizeformat(use["free"])))
-    facts.append((_("File pooling saved"), filesizeformat(use["saved"])))
+    facts.append((_("File pooling saving"), filesizeformat(use["saved"])))
     return {"buttons": [], "facts": [{"label": label, "value": value} for label, value in facts]}
 
 

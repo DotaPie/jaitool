@@ -61,7 +61,6 @@ AREA_BY_PATH = [
     ("/inventory/categories/", "categories"),
     ("/inventory/partners/", "partners"),
     ("/inventory/locations/", "locations"),
-    ("/inventory/customers/", "customers"),
     ("/m/items/", "items"),
     ("/m/assemblies/", "assemblies"),
     ("/m/invoices/", "invoices"),

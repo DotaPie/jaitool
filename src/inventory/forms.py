@@ -15,11 +15,11 @@ from django.utils.translation import gettext_lazy as _
 
 from accounts import perms
 from core import choices, csv_import, custom_fields
-from core.forms import ChoiceSlider, LocationSelect, SwitchSelect
+from core.forms import ChoiceSlider, LocationSelect, SwitchSelect, SwitchSelectMultiple
 from core.images import ImageUploadMixin
 from core.models import DefaultThumbnail, FieldSchema, SystemSettings, round_price
 
-from .models import AssemblyBlueprint, DECIMAL_UNITS, GENERATED_TAIL, Assembly, Category, Customer, GeneratedNameMixin, Invoice, Item, ItemBlueprint, Location, Maintenance, Partner, name_owner, sentence
+from .models import AssemblyBlueprint, DECIMAL_UNITS, GENERATED_TAIL, SYSTEM_UNITS, Assembly, Category, GeneratedNameMixin, Invoice, Item, ItemBlueprint, Location, Maintenance, Partner, name_owner, sentence
 
 
 # ---------------------------------------------------------------------------
@@ -278,26 +278,44 @@ class AssemblyBlueprintForm(ImageUploadMixin, _AlarmMixin, _UniqueActiveNameMixi
         return self._clean_alarm(self.cleaned_data.get("min_buildable"))
 
 
+# One Role field over the three is_<role> fields; required, as the partner_has_a_role constraint is.
 class PartnerForm(_DefaultThumbnailMixin, _TypeSchemaFieldsMixin, _UniqueActiveNameMixin, forms.ModelForm):
+    role = forms.MultipleChoiceField(label=_("Role"), choices=Partner.ROLES, initial=["supplier"],
+                                     widget=SwitchSelectMultiple)
+    field_order = ["name", "image", "role", "note"]
+
     class Meta:
         model = Partner
-        fields = ["name", "image", "role", "note"]
-        widgets = {"role": SwitchSelect}
+        fields = ["name", "image", "note"]
 
-    # Before _post_clean, so the instance still holds the role it has now.
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            self.initial["role"] = self.instance.role
+
+            # Under the form name too, or the history diff cannot name an edited role.
+            self._db_snapshot["role"] = self.instance.role
+
     def clean(self):
         cleaned = super().clean()
-        role, inst = cleaned.get("role"), self.instance
-        if not inst.pk or not role:
+        picked, inst = cleaned.get("role"), self.instance
+        if not picked:
             return cleaned
-        if (inst.role in Partner.SUPPLIERS and role not in Partner.SUPPLIERS
-                and inst.supplier_in_use()):
-            self.add_error("role", _("Item blueprints or invoices still use it as a supplier. "
-                                     "Remove it there first."))
-        elif (inst.role in Partner.MANUFACTURERS and role not in Partner.MANUFACTURERS
-              and inst.manufacturer_in_use()):
-            self.add_error("role", _("Item blueprints or assemblies still use it as a "
-                                     "manufacturer. Remove it there first."))
+        uses = {"supplier": (inst.supplier_in_use, _("Item blueprints or invoices still use it as a supplier. "
+                                                     "Remove it there first.")),
+                "manufacturer": (inst.manufacturer_in_use, _("Item blueprints or assemblies still use it as a "
+                                                             "manufacturer. Remove it there first.")),
+                "customer": (inst.customer_in_use, _("Items, assemblies or sale invoices still use it as a "
+                                                     "customer. Remove it there first."))}
+        dropped = [key for key in inst.role if key not in picked] if inst.pk else []
+        why = next((uses[key][1] for key in dropped if uses[key][0]()), None)
+        if why:
+            self.add_error("role", why)
+            return cleaned
+
+        # Set here, before _post_clean, which validates the instance against partner_has_a_role.
+        for key, _label in Partner.ROLES:
+            setattr(inst, "is_" + key, key in picked)
         return cleaned
 
 
@@ -314,18 +332,35 @@ class LocationForm(_DefaultThumbnailMixin, _TypeSchemaFieldsMixin, _UniqueActive
             self.fields["warehouse"].disabled = True
 
 
-class CustomerForm(_DefaultThumbnailMixin, _TypeSchemaFieldsMixin, _UniqueActiveNameMixin, forms.ModelForm):
-    class Meta:
-        model = Customer
-        fields = ["name", "image", "note"]
-
-
+# Two pickers, Supplier and Customer, shown by Type, and whichever the type uses saves as the partner.
 class InvoiceForm(_DefaultThumbnailMixin, _TypeSchemaFieldsMixin, _UniqueActiveNameMixin, forms.ModelForm):
+    PARTY = {Invoice.Type.PURCHASE: "supplier", Invoice.Type.SALE: "customer"}
+    ASSIGN_CHOICES = [
+        ("location", _("Location")),
+        ("user", _("User")),
+    ]
+    assign_mode = forms.ChoiceField(
+        label=_("Assign to"), choices=ASSIGN_CHOICES, required=False,
+        widget=SwitchSelect(attrs={"x-on:change": "assign = $event.target.value"}))
+
+    # Required for its own type only, so clean checks it: a required field would make a CSV carry both columns.
+    supplier = forms.ModelChoiceField(label=_("Supplier"), queryset=Partner.objects.filter(is_supplier=True),
+                                      required=False, empty_label=_("- Choose a supplier -"),
+                                      widget=GreyPromptSelect(attrs=SEARCHABLE))
+    customer = forms.ModelChoiceField(label=_("Customer"), queryset=Partner.objects.filter(is_customer=True),
+                                      required=False, empty_label=_("- Choose a customer -"),
+                                      widget=GreyPromptSelect(attrs=SEARCHABLE))
+    field_order = ["name", "image", "type", "supplier", "customer", "assign_mode", "assigned_location",
+                   "assigned_user", "date", "payment", "delivery", "note"]
+
     class Meta:
         model = Invoice
-        fields = ["name", "image", "supplier", "date", "payment", "delivery", "note"]
+        fields = ["name", "image", "type", "assigned_location", "assigned_user", "date", "payment", "delivery",
+                  "note"]
         field_classes = {"date": IsoDateField}
-        widgets = {"supplier": GreyPromptSelect(attrs=SEARCHABLE),
+        widgets = {"type": SwitchSelect(attrs={"x-on:change": "type = $event.target.value"}),
+                   "assigned_location": LocationSelect(attrs=SEARCHABLE),
+                   "assigned_user": forms.Select(attrs=SEARCHABLE),
                    "payment": ChoiceSlider(Invoice.Payment.UNPAID, Invoice.Payment.PAID)}
 
     def __init__(self, *args, **kwargs):
@@ -334,9 +369,65 @@ class InvoiceForm(_DefaultThumbnailMixin, _TypeSchemaFieldsMixin, _UniqueActiveN
         # The slider always posts one of the two, so it never needs the required mark a checkbox would get.
         self.fields["payment"].required = False
         self.fields["payment"].label = _("Paid")
-        self.fields["supplier"].queryset = Partner.objects.filter(role__in=Partner.SUPPLIERS)
-        self.fields["supplier"].empty_label = _("- Choose a supplier -")
+
+        # A copy's partner arrives as "partner" and goes to the picker its type shows.
+        if not self.instance.pk and self.initial.get("partner"):
+            self.initial[self.PARTY[self.initial.get("type") or Invoice.Type.PURCHASE]] = self.initial["partner"]
+
+        # Fixed after creation: a purchase's lines bring stock in and a sale's send it out.
+        if self.instance.pk:
+            self.fields["type"].disabled = True
+            party = self.PARTY[self.instance.type]
+            self.initial[party] = self.instance.partner_id
+
+            # Under the form name too, or the history diff cannot name a changed partner.
+            for name in self.PARTY.values():
+                self._db_snapshot[name] = self.instance.partner_id if name == party else None
+
+        for kind, name in self.PARTY.items():
+            self.fields[name].marked_required = True
+            self.fields[name].show_when = "type === '%s'" % kind
+
+        # A sale's only, and optional: unset, a sale links lots, which leave stock, and nothing that moves.
+        user = self.instance.assigned_user_id or self.initial.get("assigned_user")
+        self.fields["assign_mode"].initial = "user" if user else "location"
+        self.fields["assign_mode"].show_when = "type === 'sale'"
+        self.fields["assigned_location"].queryset = Location.objects.filter(warehouse=False)
+        self.fields["assigned_user"].queryset = get_user_model().objects.filter(is_active=True)
+        for name, mode, label in (("assigned_location", "location", _("Location")),
+                                  ("assigned_user", "user", _("User"))):
+            self.fields[name].label = label
+            self.fields[name].empty_label = "-"
+            self.fields[name].show_when = "type === 'sale' && assign === '%s'" % mode
         choices.order_fields(self)
+
+    # Whitelisted: both values go into Alpine state.
+    @property
+    def alpine(self):
+        kind = Invoice.Type.SALE if self["type"].value() == Invoice.Type.SALE else Invoice.Type.PURCHASE
+        return "invoiceForm('%s', '%s')" % (kind, "user" if self["assign_mode"].value() == "user" else "location")
+
+    def clean(self):
+        cleaned = super().clean()
+        kind = cleaned.get("type")
+        if kind not in self.PARTY:
+            return cleaned
+        party = self.PARTY[kind]
+        if not cleaned.get(party):
+            self.add_error(party, _("Choose a customer.") if party == "customer" else _("Choose a supplier."))
+        else:
+            self.instance.partner = cleaned[party]
+
+        # The switches only hide what the type or the mode does not use, which still posts what was picked in it.
+        for other in self.PARTY.values():
+            if other != party:
+                cleaned[other] = None
+        user = kind == Invoice.Type.SALE and cleaned.get("assign_mode") == "user"
+        if not user:
+            cleaned["assigned_user"] = None
+        if user or kind != Invoice.Type.SALE:
+            cleaned["assigned_location"] = None
+        return cleaned
 
 
 class MaintenanceForm(_DefaultThumbnailMixin, _TypeSchemaFieldsMixin, _UniqueActiveNameMixin, forms.ModelForm):
@@ -529,21 +620,33 @@ class ItemBlueprintForm(ImageUploadMixin, _AlarmMixin, _UniqueActiveNameMixin, f
         super().__init__(*args, **kwargs)
         self.fields["category"].empty_label = "-"
         self.fields["category"].widget.attrs.update(SEARCHABLE)
-        self.fields["manufacturer"].queryset = Partner.objects.filter(role__in=Partner.MANUFACTURERS)
+        self.fields["manufacturer"].queryset = Partner.objects.filter(is_manufacturer=True)
         self.fields["manufacturer"].empty_label = "-"
         self.fields["manufacturer"].widget.attrs.update(SEARCHABLE)
         if not self.lot:
             del self.fields["unit"]
+        else:
+            other = DECIMAL_UNITS - SYSTEM_UNITS[SystemSettings.load().unit_system]
 
-        # Locked, never converted: a lot of 6.5 m would become 6.5 pcs.
-        elif self.instance.pk and self.instance.unit_in_use():
-            self.fields["unit"].disabled = True
+            # The blueprint's own unit stays offered, or saving it would change the unit.
+            self.fields["unit"].choices = [(v, label) for v, label in self.fields["unit"].choices
+                                           if v not in other or v == self.instance.unit]
         self._arm_alarm("any" if self.lot else "1")
         q = self.instance.min_stock if self.instance.pk else None
         if q is not None:
             self.initial["min_stock"] = (q.quantize(Decimal(1)) if q == q.to_integral_value()
                                          else q.normalize())
         choices.order_fields(self)
+
+    # Amounts are never converted, so 6.5 m would become 6.5 pcs.
+    def clean_unit(self):
+        unit = self.cleaned_data["unit"]
+        if (unit not in DECIMAL_UNITS and self.instance.pk and unit != self.instance.unit
+                and self.instance.has_decimal_amounts()):
+            raise forms.ValidationError(
+                _('"%(unit)s" is counted in whole numbers, but this blueprint has amounts with decimals.')
+                % {"unit": unit})
+        return unit
 
     def clean_min_stock(self):
         value = self._clean_alarm(self.cleaned_data.get("min_stock"))
@@ -559,7 +662,7 @@ class ItemBlueprintForm(ImageUploadMixin, _AlarmMixin, _UniqueActiveNameMixin, f
 
 
 class SourcingForm(forms.Form):
-    supplier = forms.ModelChoiceField(queryset=Partner.objects.filter(role__in=Partner.SUPPLIERS))
+    supplier = forms.ModelChoiceField(queryset=Partner.objects.filter(is_supplier=True))
     lead_time_days = forms.IntegerField(required=False, min_value=0)
     supplier_code = forms.CharField(required=False, max_length=100)
 
@@ -589,7 +692,7 @@ class PriceTierForm(forms.Form):
 
 class SupplierPriceForm(forms.Form):
     blueprint = forms.ModelChoiceField(queryset=ItemBlueprint.objects.none())
-    supplier = forms.ModelChoiceField(queryset=Partner.objects.filter(role__in=Partner.SUPPLIERS))
+    supplier = forms.ModelChoiceField(queryset=Partner.objects.filter(is_supplier=True))
     lead_time_days = forms.IntegerField(required=False, min_value=0)
     supplier_code = forms.CharField(required=False, max_length=100)
     min_qty = forms.DecimalField(required=False, min_value=1, initial=1)
@@ -683,6 +786,9 @@ class InvoiceItemForm(forms.Form):
 
     # Text, not a pick: the item is looked up by views._line_row, a lot or an individual one.
     item_name = forms.CharField(required=False, max_length=300)
+
+    # Text too, looked up by views._line_row among the assemblies a sale can take.
+    assembly_name = forms.CharField(required=False, max_length=300)
     blueprint = forms.ModelChoiceField(queryset=ItemBlueprint.objects.all(), required=False)
     description = forms.CharField(required=False, max_length=300)
     quantity = forms.DecimalField(required=False, max_digits=12, decimal_places=3)
@@ -796,6 +902,7 @@ class ItemForm(ImageUploadMixin, _UniqueActiveNameMixin, forms.ModelForm):
         # Disabled for a lot, whose warehouse-only select is in the template, so exactly one value posts.
         self.fields["assigned_location"].widget.attrs.update(
             {":disabled": "!isIndividual", "x-ref": "location", "@change": "pickLocation($el)"})
+        self.fields["customer"].queryset = Partner.objects.filter(is_customer=True)
         self.fields["customer"].label = _("Customer")
         self.fields["customer"].empty_label = "-"
 
@@ -897,7 +1004,7 @@ class AssemblyForm(ImageUploadMixin, _UniqueActiveNameMixin, forms.ModelForm):
         self.fields["blueprint"].widget.attrs["x-model"] = "blueprintId"
         self.fields["blueprint"].widget.attrs[":class"] = "{ 'is-unset': !blueprintId }"
         self.fields["blueprint"].label = _("Blueprint")
-        self.fields["manufacturer"].queryset = Partner.objects.filter(role__in=Partner.MANUFACTURERS)
+        self.fields["manufacturer"].queryset = Partner.objects.filter(is_manufacturer=True)
         self.fields["manufacturer"].label = _("Manufacturer")
         self.fields["manufacturer"].empty_label = "-"
         self.fields["name"].widget.attrs.update({":disabled": "multiple", "x-ref": "name"})
@@ -910,7 +1017,7 @@ class AssemblyForm(ImageUploadMixin, _UniqueActiveNameMixin, forms.ModelForm):
         # A new assembly holds nothing yet, so it starts as Not started.
         if self.instance.pk:
             if not self.build_met:
-                self.fields["status"].widget.off = {s for s in Assembly.DONE if s != self.instance.status}
+                self.fields["status"].widget.off = {Assembly.Status.COMPLETED} - {self.instance.status}
         else:
             del self.fields["status"]
         self.fields["assigned_user"].queryset = get_user_model().objects.filter(is_active=True)
@@ -920,6 +1027,7 @@ class AssemblyForm(ImageUploadMixin, _UniqueActiveNameMixin, forms.ModelForm):
         self.fields["assigned_location"].empty_label = None
         self.fields["assigned_location"].widget.attrs.update(
             {"x-ref": "location", "@change": "pickLocation($el)"})
+        self.fields["customer"].queryset = Partner.objects.filter(is_customer=True)
         self.fields["customer"].label = _("Customer")
         self.fields["customer"].empty_label = "-"
 

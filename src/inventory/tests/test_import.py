@@ -19,9 +19,8 @@ from core import csv_import, export
 from core.models import FieldSchema, SystemSettings
 from inventory import views
 from inventory.forms import InvoiceItemForm
-from inventory.models import (Assembly, AssemblyBlueprint, BlueprintMaterial, BlueprintSupplier, Category, Customer,
-                              Invoice, InvoiceLine, Item, ItemBlueprint, ItemPlacement, Location, Maintenance, Partner,
-                              PriceTier)
+from inventory.models import (Assembly, AssemblyBlueprint, BlueprintMaterial, BlueprintSupplier, Category, Invoice,
+                              InvoiceLine, Item, ItemBlueprint, ItemPlacement, Location, Maintenance, Partner, PriceTier)
 
 SERIAL = {"key": "serial", "label": "Serial", "type": "text", "options": [], "unique": True}
 
@@ -57,9 +56,9 @@ class ImportTestCase(TestCase):
         cls.warehouse = Location.objects.create(name="Main Warehouse")
         cls.site = Location.objects.create(name="Site A", warehouse=False)
         SystemSettings.objects.update_or_create(pk=1, defaults={"default_item_location": cls.warehouse})
-        cls.acme = Partner.objects.create(name="Acme", role=Partner.Role.BOTH)
+        cls.acme = Partner.objects.create(name="Acme", is_manufacturer=True)
         cls.category = Category.objects.create(name="Parts")
-        cls.customer = Customer.objects.create(name="Customer")
+        cls.customer = Partner.objects.create(name="Customer", is_supplier=False, is_customer=True)
         cls.sensor = ItemBlueprint.objects.create(name="Sensor", category=cls.category, custom_fields=[SERIAL])
         cls.screw = ItemBlueprint.objects.create(name="Screw", tracking=ItemBlueprint.Tracking.LOT)
         cls.kit = AssemblyBlueprint.objects.create(name="Kit")
@@ -69,7 +68,7 @@ class ImportTestCase(TestCase):
         cls.screw_lot = Item.objects.create(blueprint=cls.screw, name="Screw lot", quantity=Decimal("100"),
                                             assigned_location=cls.warehouse)
         cls.kit_1 = Assembly.objects.create(blueprint=cls.kit, name="Kit 1", assigned_location=cls.warehouse)
-        cls.invoice = Invoice.objects.create(name="INV-1", supplier=cls.acme)
+        cls.invoice = Invoice.objects.create(name="INV-1", partner=cls.acme)
         cls.service = Maintenance.objects.create(name="Service 1", serviced_assembly=cls.kit_1)
 
     def setUp(self):
@@ -130,9 +129,16 @@ class RecordImportTests(ImportTestCase):
         self.assertTrue(Category.objects.filter(name="Nuts").exists())
 
     def test_partners(self):
-        self.assertImported(self._import("partner", [["name", "role"], ["Bolt Co", "manufacturer"], ["Shop", ""]]), 2)
-        self.assertEqual(Partner.objects.get(name="Bolt Co").role, Partner.Role.MANUFACTURER)
-        self.assertEqual(Partner.objects.get(name="Shop").role, Partner.Role.SUPPLIER)
+        rows = [["name", "role"], ["Bolt Co", "manufacturer"], ["Shop", ""], ["Globex", "supplier|customer"]]
+        self.assertImported(self._import("partner", rows), 3)
+        self.assertEqual([Partner.objects.get(name=n).role for n in ("Bolt Co", "Shop", "Globex")],
+                         [["manufacturer"], ["supplier"], ["supplier", "customer"]])
+
+    def test_a_partner_needs_a_role_it_has(self):
+        self.assertRefused(self._import("partner", [["name", "role"], ["Bolt Co", "seller"]]),
+                           (2, "role", "Select a valid choice. seller is not one of the available choices."))
+        rows = [["name", "supplier_name"], ["INV-2", "Customer"]]
+        self.assertRefused(self._import("invoice", rows), (2, "supplier_name", "This partner is not a supplier."))
 
     def test_locations(self):
         rows = [["name", "warehouse", "latitude", "longitude"], ["Van", "false", "48,1486", "17,1077"],
@@ -142,10 +148,6 @@ class RecordImportTests(ImportTestCase):
         self.assertFalse(van.warehouse)
         self.assertEqual((van.latitude, van.longitude), (Decimal("48.1486"), Decimal("17.1077")))
         self.assertTrue(Location.objects.get(name="Store").warehouse)
-
-    def test_customers(self):
-        self.assertImported(self._import("customer", [["name", "note"], ["Globex", "Key account"]]), 1)
-        self.assertEqual(Customer.objects.get(name="Globex").note, "Key account")
 
     def test_item_blueprints(self):
         rows = [["name", "category_name", "manufacturer_name", "min_stock"], ["Relay", "parts", "Acme", "2"]]
@@ -193,11 +195,17 @@ class RecordImportTests(ImportTestCase):
 
     def test_invoices(self):
         rows = [["name", "supplier_name", "date", "payment", "delivery"],
-                ["INV-2", "Acme", "2026-11-30", "paid", "received_included"]]
+                ["INV-2", "Acme", "2026-11-30", "paid", "delivered"]]
         self.assertImported(self._import("invoice", rows), 1)
         inv = Invoice.objects.get(name="INV-2")
-        self.assertEqual((inv.supplier, inv.date.isoformat(), inv.payment, inv.delivery),
-                         (self.acme, "2026-11-30", "paid", "received_included"))
+        self.assertEqual((inv.type, inv.partner, inv.date.isoformat(), inv.payment, inv.delivery),
+                         ("purchase", self.acme, "2026-11-30", "paid", "delivered"))
+
+    def test_a_sale_names_its_customer(self):
+        rows = [["name", "type", "customer_name"], ["SALE-1", "sale", "Customer"]]
+        self.assertImported(self._import("invoice", rows), 1)
+        inv = Invoice.objects.get(name="SALE-1")
+        self.assertEqual((inv.type, inv.partner), ("sale", self.customer))
 
     def test_maintenance(self):
         rows = [["name", "serviced", "status", "completed_on", "maintainer"],
@@ -343,6 +351,32 @@ class PartImportTests(ImportTestCase):
         line = self._lines(lot_item=self.screw_lot).get()
         self.assertEqual((line.qty, line.unit_price), (30, Decimal("0.1")))
 
+    def test_a_sale_links_stock_that_exists_and_sends_it_to_its_place(self):
+        sale = Invoice.objects.create(name="SALE-1", type=Invoice.Type.SALE, partner=self.customer,
+                                      assigned_location=self.site)
+        rows = [["invoice_name", "item_blueprint_name", "quantity", "unit_price"], ["SALE-1", "Sensor", "1", "4"]]
+        self.assertRefused(self._import("invoice", rows, what="new"),
+                           (2, "invoice_name", "SALE-1: A sale only links stock that exists."))
+
+        rows = [["invoice_name", "item_name", "unit_price"], ["SALE-1", "Sensor A", "40"]]
+        self.assertImported(self._import("invoice", rows, what="existing"), 1)
+        self.sensor_a.refresh_from_db()
+        self.assertEqual((self.sensor_a.sale_line.invoice, self.sensor_a.assigned_location,
+                          self.sensor_a.customer), (sale, self.site, self.customer))
+
+        rows = [["invoice_name", "assembly_name", "unit_price"], ["SALE-1", "Kit 1", "900"]]
+        self.assertRefused(self._import("invoice", rows, what="assembly"),
+                           (2, "assembly_name", "Kit 1 is not completed."))
+        Assembly.objects.filter(pk=self.kit_1.pk).update(status=Assembly.Status.COMPLETED)
+        self.assertImported(self._import("invoice", rows, what="assembly"), 1)
+        line = InvoiceLine.objects.get(invoice=sale, assembly_blueprint=self.kit)
+        self.assertEqual((line.qty, line.unit_price, line.label), (1, 900, "Kit"))
+
+    def test_an_assembly_is_refused_on_a_purchase(self):
+        rows = [["invoice_name", "assembly_name", "unit_price"], ["INV-1", "Kit 1", "900"]]
+        self.assertRefused(self._import("invoice", rows, what="assembly"),
+                           (2, "invoice_name", "INV-1: Only a sale links assemblies."))
+
     def test_an_individual_item_is_refused_by_the_lot_template(self):
         rows = [["invoice_name", "item_name", "quantity", "unit_price"], ["INV-1", "Sensor A", "1", "4"]]
         resp = self._import("invoice", rows, what="lot")
@@ -415,7 +449,7 @@ class PartImportTests(ImportTestCase):
         self.assertRefused(self._vat_shipping(["INV-1", "5", "3"]),
                            (2, "shipping", "Already has shipping"), (2, "vat", "Already has VAT"))
 
-        Invoice.objects.create(name="INV-2", supplier=self.acme)
+        Invoice.objects.create(name="INV-2", partner=self.acme)
         self.assertRefused(self._vat_shipping(["INV-2", "", "10"], ["INV-2", "", "3"]),
                            (3, "shipping", "Already has shipping"))
         self.assertFalse(InvoiceLine.objects.filter(invoice__name="INV-2").exists())
@@ -492,6 +526,17 @@ class ImportRuleTests(ImportTestCase):
         rows = [["serviced", "maintainer", "status", "completed_on"], ["Kit 1", "Acme", "planned", "2026-11-01"]]
         self.assertRefused(self._import("maintenance", rows),
                            (2, None, "Fill completed_on only on a row whose status is done."))
+
+    def test_an_invoice_names_the_partner_of_its_type_only(self):
+        header = ["name", "type", "supplier_name", "customer_name"]
+        for row, error in ((["INV-2", "sale", "Acme", "Customer"],
+                            (2, None, "Fill supplier_name only on a row whose type is purchase.")),
+                           (["INV-2", "", "Acme", "Customer"],
+                            (2, None, "Fill customer_name only on a row whose type is sale.")),
+                           (["INV-2", "sale", "", ""], (2, "customer_name", "Choose a customer.")),
+                           (["INV-2", "purchase", "", ""], (2, "supplier_name", "Choose a supplier."))):
+            with self.subTest(row=row):
+                self.assertRefused(self._import("invoice", [header, row]), error)
 
     def test_a_reference_must_exist(self):
         rows = [["item_blueprint_name", "assigned_to"], ["Sensor", "Nowhere"]]

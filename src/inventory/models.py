@@ -10,15 +10,19 @@ from django.conf import settings
 from django.contrib.postgres.indexes import GinIndex
 from django.db import connection, models, transaction
 from django.db.models import F, Q, Value
-from django.db.models.functions import Cast, Concat, Upper
+from django.db.models.functions import Cast, Concat, Floor, Upper
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import pgettext_lazy
 
 from core.models import (BaseModel, CustomFieldsMixin, DefaultThumbnailMixin, ImageDerivativesMixin,
-                         ImageMixin, entity_image_upload_to)
+                         ImageMixin, SystemSettings, entity_image_upload_to)
 
-DECIMAL_UNITS = frozenset({"m", "cm", "mm", "kg", "g", "l", "ml"})
+SYSTEM_UNITS = {
+    SystemSettings.UnitSystem.METRIC: frozenset({"m", "cm", "mm", "kg", "g", "l", "ml"}),
+    SystemSettings.UnitSystem.IMPERIAL: frozenset({"ft", "in", "yd", "lb", "oz", "gal", "fl oz"}),
+}
+DECIMAL_UNITS = frozenset().union(*SYSTEM_UNITS.values())
 
 # A typed name may not end in it (unless it is its own), or it could take a later row's generated name.
 GENERATED_TAIL = re.compile(r" #\d+$")
@@ -113,16 +117,13 @@ class Category(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixin):
 
 
 class Partner(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixin):
-    class Role(models.TextChoices):
-        SUPPLIER = "supplier", _("Supplier")
-        MANUFACTURER = "manufacturer", _("Manufacturer")
-        BOTH = "both", _("Supplier & Manufacturer")
-
-    SUPPLIERS = (Role.SUPPLIER, Role.BOTH)
-    MANUFACTURERS = (Role.MANUFACTURER, Role.BOTH)
+    # Each key names its is_<key> field and its Role pill's class, state-<key>; a CSV cell lists keys.
+    ROLES = (("supplier", _("Supplier")), ("manufacturer", _("Manufacturer")), ("customer", _("Customer")))
 
     name = models.CharField(_("name"), max_length=200)
-    role = models.CharField(_("role"), max_length=12, choices=Role.choices, default=Role.SUPPLIER)
+    is_supplier = models.BooleanField(_("supplier"), default=True)
+    is_manufacturer = models.BooleanField(_("manufacturer"), default=False)
+    is_customer = models.BooleanField(_("customer"), default=False)
 
     class Meta:
         ordering = ["name"]
@@ -133,20 +134,36 @@ class Partner(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixin):
                 condition=models.Q(deleted_at__isnull=True),
                 name="unique_active_partner_name",
                 violation_error_message=_("A partner with this name already exists."),
-            )
+            ),
+            models.CheckConstraint(
+                condition=models.Q(is_supplier=True) | models.Q(is_manufacturer=True) | models.Q(is_customer=True),
+                name="partner_has_a_role",
+            ),
         ]
 
     def __str__(self):
         return self.name
 
+    @property
+    def role(self):
+        return [key for key, _label in self.ROLES if getattr(self, "is_" + key)]
+
+    @property
+    def role_pills(self):
+        return [(key, label) for key, label in self.ROLES if getattr(self, "is_" + key)]
+
     # A join skips the manager, so soft-deleted sourcing rows are excluded by hand.
     def supplier_in_use(self):
         return (ItemBlueprint.objects.filter(supplier_options__supplier=self,
                                              supplier_options__deleted_at__isnull=True).exists()
-                or self.invoices.exists())
+                or self.invoices.filter(type=Invoice.Type.PURCHASE).exists())
 
     def manufacturer_in_use(self):
         return self.manufactured_assemblies.exists() or self.manufactured_blueprints.exists()
+
+    def customer_in_use(self):
+        return (self.customer_items.exists() or self.customer_assemblies.exists()
+                or self.invoices.filter(type=Invoice.Type.SALE).exists())
 
 
 class Location(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixin):
@@ -186,25 +203,6 @@ class Location(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixin):
         return " ".join(n for n, on in (("star", self.is_default), ("warehouse", self.warehouse)) if on)
 
 
-# Not a data-isolation boundary.
-class Customer(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixin):
-    name = models.CharField(_("name"), max_length=200)
-
-    class Meta:
-        ordering = ["name"]
-        constraints = [
-            models.UniqueConstraint(
-                Upper("name"),
-                condition=models.Q(deleted_at__isnull=True),
-                name="unique_active_customer_name",
-                violation_error_message=_("A customer with this name already exists."),
-            ),
-        ]
-
-    def __str__(self):
-        return self.name
-
-
 # ---------------------------------------------------------------------------
 # Item blueprints
 # ---------------------------------------------------------------------------
@@ -240,6 +238,13 @@ class ItemBlueprint(_BlueprintDefaultsMixin, ImageDerivativesMixin, BaseModel):
         GRAM = "g", _("Grams (g)")
         LITRE = "l", _("Litres (l)")
         MILLILITRE = "ml", _("Millilitres (ml)")
+        FOOT = "ft", _("Feet (ft)")
+        INCH = "in", _("Inches (in)")
+        YARD = "yd", _("Yards (yd)")
+        POUND = "lb", _("Pounds (lb)")
+        OUNCE = "oz", _("Ounces (oz)")
+        GALLON = "gal", _("Gallons (gal)")
+        FLUID_OUNCE = "fl oz", _("Fluid ounces (fl oz)")
         ROLL = "roll", _("Rolls")
         SET = "set", _("Sets")
 
@@ -284,10 +289,15 @@ class ItemBlueprint(_BlueprintDefaultsMixin, ImageDerivativesMixin, BaseModel):
         return ((self.is_individual or self.unit not in DECIMAL_UNITS)
                 and amount != amount.to_integral_value())
 
-    # Amounts already stored in this unit would change meaning: lots, list amounts, prices, invoice lines.
-    def unit_in_use(self):
-        return (self.units().exists() or self.used_in_materials.exists()
-                or self.supplier_options.exists() or self.invoice_lines.exists())
+    # Deleted rows count too: a restore would bring back their decimals.
+    def has_decimal_amounts(self):
+        stored = ((Item, "quantity", {"blueprint": self}),
+                  (ItemPlacement, "quantity", {"item__blueprint": self}),
+                  (BlueprintMaterial, "qty", {"item_blueprint": self}),
+                  (PriceTier, "min_qty", {"blueprint_supplier__blueprint": self}),
+                  (InvoiceLine, "qty", {"blueprint": self}))
+        return any(model.all_objects.filter(**{field + "__isnull": False}, **rel)
+                   .exclude(**{field: Floor(field)}).exists() for model, field, rel in stored)
 
     @property
     def kind_icon(self):
@@ -373,7 +383,7 @@ class Item(GeneratedNameMixin, CustomFieldsMixin, BaseModel, ImageMixin):
     retired = models.BooleanField(_("retired"), default=False)
 
     customer = models.ForeignKey(
-        "Customer", null=True, blank=True, on_delete=models.SET_NULL, related_name="items",
+        Partner, null=True, blank=True, on_delete=models.SET_NULL, related_name="customer_items",
         verbose_name=_("customer"),
     )
     assigned_location = models.ForeignKey(
@@ -403,6 +413,11 @@ class Item(GeneratedNameMixin, CustomFieldsMixin, BaseModel, ImageMixin):
     # Individual items only (a lot's side is InvoiceLine.lot_item). SET_NULL: stock outlives its invoice.
     invoice_line = models.ForeignKey(
         "InvoiceLine", null=True, blank=True, on_delete=models.SET_NULL, related_name="items"
+    )
+
+    # The sale it left on; invoice_line is the purchase it came in on.
+    sale_line = models.ForeignKey(
+        "InvoiceLine", null=True, blank=True, on_delete=models.SET_NULL, related_name="sold_items"
     )
 
     class Meta:
@@ -475,50 +490,17 @@ class Item(GeneratedNameMixin, CustomFieldsMixin, BaseModel, ImageMixin):
 class ItemPlacement(BaseModel):
     item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="placements")
     quantity = models.DecimalField(max_digits=12, decimal_places=3)
-    assigned_location = models.ForeignKey(
-        "Location", null=True, blank=True, on_delete=models.SET_NULL, related_name="placements"
-    )
-    assigned_user = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        null=True,
-        blank=True,
-        on_delete=models.SET_NULL,
-        related_name="+",
-    )
-    assembly = models.ForeignKey(
-        "Assembly", null=True, blank=True, on_delete=models.SET_NULL, related_name="placements"
-    )
+    assembly = models.ForeignKey("Assembly", on_delete=models.CASCADE, related_name="placements")
 
     class Meta:
         ordering = ["id"]
-        constraints = [
-            models.CheckConstraint(
-                condition=~(
-                    (models.Q(assigned_location__isnull=False)
-                     & models.Q(assigned_user__isnull=False))
-                    | (models.Q(assigned_location__isnull=False) & models.Q(assembly__isnull=False))
-                    | (models.Q(assigned_user__isnull=False) & models.Q(assembly__isnull=False))
-                ),
-                name="placement_at_most_one_target",
-            ),
-        ]
 
     def __str__(self):
-        return f"{self.quantity} @ {self.target_name or _('Unassigned')}"
-
-    @property
-    def in_assembly(self):
-        return self.assembly_id is not None
+        return f"{self.quantity} @ {self.target_name}"
 
     @property
     def target_name(self):
-        if self.assigned_location_id:
-            return self.assigned_location.name
-        if self.assigned_user_id:
-            return self.assigned_user.email
-        if self.assembly_id:
-            return self.assembly.display_name
-        return ""
+        return self.assembly.display_name
 
 
 # ---------------------------------------------------------------------------
@@ -532,7 +514,7 @@ class Assembly(GeneratedNameMixin, CustomFieldsMixin, BaseModel, ImageMixin):
         verbose_name=_("blueprint"),
     )
     customer = models.ForeignKey(
-        "Customer", null=True, blank=True, on_delete=models.SET_NULL, related_name="assemblies",
+        Partner, null=True, blank=True, on_delete=models.SET_NULL, related_name="customer_assemblies",
         verbose_name=_("customer"),
     )
     manufacturer = models.ForeignKey(
@@ -556,14 +538,17 @@ class Assembly(GeneratedNameMixin, CustomFieldsMixin, BaseModel, ImageMixin):
         NOT_STARTED = "not_started", _("Not started")
         IN_PROGRESS = "in_progress", _("In progress")
         HALTED = "halted", _("Halted")
-        COMPLETED = "completed", _("Completed")
-        COMPLETED_TESTED = "completed_tested", _("Completed & tested")
 
-    # Picked by hand; these two only once every material is in.
-    DONE = (Status.COMPLETED, Status.COMPLETED_TESTED)
+        # Picked by hand, and only once every material is in.
+        COMPLETED = "completed", _("Completed")
 
     status = models.CharField(
         _("status"), max_length=16, choices=Status.choices, default=Status.NOT_STARTED)
+
+    # The sale it left on. Its members leave with it, so none of them names the sale.
+    sale_line = models.ForeignKey(
+        "InvoiceLine", null=True, blank=True, on_delete=models.SET_NULL, related_name="sold_assemblies"
+    )
 
     # Item and pile ids it held when last deleted, so a restore can offer them back.
     contents_at_delete = models.JSONField(default=dict, blank=True, editable=False)
@@ -664,10 +649,22 @@ class BlueprintMaterial(BaseModel):
 # ---------------------------------------------------------------------------
 
 # Not an accounting system: its total is always its lines' sum, shipping and VAT included.
+# A sale never creates stock: it links stock that exists, which goes to its customer, as a purchase's links came in.
 class Invoice(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixin):
+    class Type(models.TextChoices):
+        PURCHASE = "purchase", _("Purchase")
+        SALE = "sale", _("Sale")
+
     name = models.CharField(_("name"), max_length=200, blank=True, default="")
-    supplier = models.ForeignKey(Partner, on_delete=models.PROTECT, related_name="invoices",
-                                 verbose_name=_("supplier"))
+    type = models.CharField(_("type"), max_length=8, choices=Type.choices, default=Type.PURCHASE)
+    # A purchase's supplier or a sale's customer; InvoiceForm checks the role, which a row cannot.
+    partner = models.ForeignKey(Partner, on_delete=models.PROTECT, related_name="invoices", verbose_name=_("partner"))
+
+    # A sale's only: where the stock it links goes, a non-warehouse location or a user. Unset, it links lots only.
+    assigned_location = models.ForeignKey(Location, null=True, blank=True, on_delete=models.SET_NULL,
+                                          related_name="+", verbose_name=_("assigned location"))
+    assigned_user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
+                                      related_name="+", verbose_name=_("assigned user"))
 
     # Never created_at: spend per window is about when something was bought.
     date = models.DateField(_("date"), default=timezone.localdate)
@@ -676,12 +673,10 @@ class Invoice(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixin):
         UNPAID = "unpaid", _("Unpaid")
         PAID = "paid", _("Paid")
 
-    # Received is picked by hand, never derived from attachments: a file is not proof it is the invoice.
     class Delivery(models.TextChoices):
         ORDERED = "ordered", _("Ordered")
         TRANSIT = "transit", _("In transit")
-        RECEIVED_MISSING = "received_missing", _("Received (invoice missing)")
-        RECEIVED_INCLUDED = "received_included", _("Received (invoice included)")
+        DELIVERED = "delivered", _("Delivered")
 
     payment = models.CharField(
         _("payment"), max_length=8, choices=Payment.choices, default=Payment.UNPAID)
@@ -710,6 +705,10 @@ class Invoice(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixin):
     def display_name(self):
         return self.name or _("Invoice #%(id)s") % {"id": self.pk}
 
+    @property
+    def is_sale(self):
+        return self.type == self.Type.SALE
+
 
 # ---------------------------------------------------------------------------
 # A line's kind is what the add that made it did to stock.
@@ -730,6 +729,10 @@ class InvoiceLine(BaseModel):
     blueprint = models.ForeignKey(
         ItemBlueprint, null=True, blank=True, on_delete=models.PROTECT,
         related_name="invoice_lines")
+
+    # A sale's line of assemblies, in place of blueprint: one line per assembly blueprint, as for items.
+    assembly_blueprint = models.ForeignKey(
+        AssemblyBlueprint, null=True, blank=True, on_delete=models.PROTECT, related_name="invoice_lines")
     text = models.CharField(_("description"), max_length=300, blank=True, default="")
     qty = models.DecimalField(max_digits=12, decimal_places=3, null=True, blank=True)
     unit_price = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True)
@@ -758,6 +761,8 @@ class InvoiceLine(BaseModel):
     def label(self):
         if self.blueprint_id:
             return self.blueprint.name
+        if self.assembly_blueprint_id:
+            return self.assembly_blueprint.name
         if self.kind == self.Kind.NONSTOCK:
             return self.text
         if self.vat_rate is not None:
@@ -793,7 +798,7 @@ class Maintenance(DefaultThumbnailMixin, CustomFieldsMixin, BaseModel, ImageMixi
         PLANNED = "planned", _("Planned")
         IN_PROGRESS = "in_progress", _("In progress")
 
-        # Not "completed": a status is also its row's tint class, and state-completed is the assembly blue.
+        # Not "completed": a status is also its row's tint class, and state-completed is the assembly's.
         DONE = "done", _("Completed")
 
     status = models.CharField(
@@ -902,13 +907,6 @@ _SENTENCES = {
         "missing": _('There is no location "%(value)s".'),
         "refused": _("This location cannot be chosen here."),
         "column": _("Location name"),
-    },
-    "customer": {
-        "taken": _("Another customer already uses this name."),
-        "value_taken": _("This value is already used by another customer."),
-        "missing": _('There is no customer "%(value)s".'),
-        "refused": _("This customer cannot be chosen here."),
-        "column": _("Customer name"),
     },
     "itemblueprint": {
         "taken": _("Another item blueprint already uses this name."),
