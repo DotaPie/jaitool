@@ -15,7 +15,7 @@ if app.HTTPS_ENABLED:
 # Security: the one place X-Forwarded-Proto is believed (Django has no SECURE_PROXY_SSL_HEADER), and only from these.
 forwarded_allow_ips = os.environ.get("TRUSTED_PROXY", "")
 
-# gthread, never sync: sync kills a request at its timeout, a restore halfway through pg_restore included.
+# gthread, never sync: sync kills a request at its timeout, a restore halfway through included.
 worker_class = "gthread"
 workers = 3
 threads = 8

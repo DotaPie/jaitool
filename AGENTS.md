@@ -29,6 +29,7 @@ vendored into `src/static/` by `dev-tools/vendor.sh`: no CDN, no npm, no build s
 - **At most one new migration per app per release.** If the app already has one that the latest release tag lacks
   (`git ls-tree --name-only <tag> src/<app>/migrations/`), add the change to it, a data change as `RunPython`, rather
   than making another file. A dev database that already ran it needs `migrate <app> <previous>`, then `migrate`.
+- **Any earlier release's backup must restore** (it loads as it was, then migrates): test it after a schema change.
 - **Name code after the screen word:** a field, choice value or route uses the word its column heading and
   form label show.
 - **Import names:** a CSV column `name` is only ever the row's own record; one naming another record is

@@ -1,7 +1,7 @@
 # ---------------------------------------------------------------------------
-# Backup and restore, run for real: pg_dump and pg_restore against the test database, both stores in a temporary folder.
+# Backup and restore, run for real: pg_dump, pg_restore and psql against the test database, both stores in a temp folder.
 # test_buckets runs the same tests again with both stores in S3 and in Azure.
-# TransactionTestCase: pg_dump sees committed rows only, and pg_restore cannot drop a table an open transaction holds.
+# TransactionTestCase: pg_dump sees committed rows only, and a restore cannot drop a table an open transaction holds.
 # Security: a restore replaces the database and deletes every media file the backup lacks.
 # So setUp first proves it points at the test database and at stores made for the test, and stops otherwise.
 # ---------------------------------------------------------------------------
@@ -19,6 +19,7 @@ from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage, storages
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
+from django.db import connection
 from django.test import TransactionTestCase, override_settings
 from django.urls import reverse
 
@@ -32,6 +33,11 @@ LOCAL = "django.core.files.storage.FileSystemStorage"
 
 def _toasts(resp):
     return [str(m) for m in get_messages(resp.wsgi_request)]
+
+
+def _sql(statement):
+    with connection.cursor() as cur:
+        cur.execute(statement)
 
 
 class BackupTests(TransactionTestCase):
@@ -161,6 +167,18 @@ class BackupTests(TransactionTestCase):
         self.assertEqual((uploaded.is_uploaded, uploaded.uploaded_by), (True, "admin@example.com"))
         backups.restore(backups.find(uploaded.name))
         self.assertEqual((self._names(), self._media()), (["Parts"], {"images/a.webp": b"one"}))
+
+    # As after an upgrade: a foreign key the older dump never had points at a table it brings back.
+    def test_a_backup_from_before_an_upgrade_restores(self):
+        Category.objects.create(name="Parts")
+        made = backups.create(actor=self.admin)
+        self.addCleanup(_sql, "DROP TABLE IF EXISTS later_model")
+        _sql("CREATE TABLE later_model (category_id bigint REFERENCES inventory_category (id))")
+        Category.objects.create(name="Later")
+
+        backups.restore(backups.find(made.name))
+        self.assertEqual(self._names(), ["Parts"])
+        self.assertNotIn("later_model", connection.introspection.table_names())
 
     def test_an_upload_must_be_a_whole_backup(self):
         made = backups.create(actor=self.admin)

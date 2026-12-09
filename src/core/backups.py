@@ -1115,6 +1115,19 @@ def _drop_other_connections():
         pass
 
 
+# --clean drops only the foreign keys the dump names, and a newer one keeps alive the primary key it points at.
+DROP_FOREIGN_KEYS = """
+DO $$
+DECLARE fk record;
+BEGIN
+    FOR fk IN SELECT conrelid::regclass AS tbl, conname FROM pg_constraint
+              WHERE contype = 'f' AND connamespace = current_schema()::regnamespace LOOP
+        EXECUTE format('ALTER TABLE %s DROP CONSTRAINT %I', fk.tbl, fk.conname);
+    END LOOP;
+END $$
+"""
+
+
 # The key is only for a backup made with an earlier BACKUP_KEY, and is used for this restore only, never kept.
 def restore(backup, actor=None, key=""):
     if backup.broken:
@@ -1137,9 +1150,15 @@ def restore(backup, actor=None, key=""):
                 dump = Path(tmp) / DUMP_MEMBER
                 _extract(zf, DUMP_MEMBER, dump)
                 dumped = _dumped_tables(dump)
+                script = Path(tmp) / "restore.sql"
                 _run(["pg_restore", "--clean", "--if-exists", "--no-owner", "--no-privileges",
-                      "--single-transaction", *_pg_args(), str(dump)],
-                     _pg_env({"PGOPTIONS": "-c lock_timeout=15s -c statement_timeout=0"}))
+                      "--file", str(script), str(dump)], _pg_env())
+
+                # One transaction with DROP_FOREIGN_KEYS, so a restore that fails leaves them in place.
+                _run(["psql", "--no-psqlrc", "--quiet", "--set", "ON_ERROR_STOP=1", "--single-transaction",
+                      *_pg_args(), "--command", DROP_FOREIGN_KEYS, "--file", str(script)],
+                     _pg_env({"PGOPTIONS": "-c lock_timeout=15s -c statement_timeout=0 "
+                                           "-c client_min_messages=warning"}))
             _replace_media(manifest, current, backup.fingerprint, key)
         except BackupError as exc:
             raise BackupError(_("%(why)s, previous state saved as %(name)s")
