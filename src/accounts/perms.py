@@ -33,7 +33,6 @@ AREAS = [
     ("categories", _("Categories")),
     ("partners", _("Partners")),
     ("locations", _("Locations")),
-    ("customers", _("Customers")),
 ]
 
 AREA_BY_MODEL = {
@@ -47,7 +46,6 @@ AREA_BY_MODEL = {
     "category": "categories",
     "partner": "partners",
     "location": "locations",
-    "customer": "customers",
 }
 
 # Spelled out, not built by f-string, so a grep for the column finds it.
@@ -61,7 +59,6 @@ FIELD = {
     "categories": "perm_categories",
     "partners": "perm_partners",
     "locations": "perm_locations",
-    "customers": "perm_customers",
 }
 
 
@@ -200,7 +197,6 @@ ROUTE_PREFIXES = [
     ("category_", ("categories",)),
     ("partner_", ("partners",)),
     ("location_", ("locations",)),
-    ("customer_", ("customers",)),
 ]
 
 def _selected_items(params):

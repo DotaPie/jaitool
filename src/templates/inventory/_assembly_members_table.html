@@ -49,7 +49,7 @@
         </td>
         <td class="muted"><a class="ref-link" href="{% url 'inventory:item_blueprint_preview' it.blueprint.id %}" data-no-row>{{ it.blueprint.name }}</a></td>
         <td class="muted">{% if it.blueprint.category %}<a class="ref-link" href="{% url 'inventory:category_preview' it.blueprint.category.id %}" data-no-row>{{ it.blueprint.category.name }}</a>{% endif %}</td>
-        <td class="muted">{% if m.customer %}<a class="ref-link" href="{% url 'inventory:customer_preview' m.customer.id %}" data-no-row>{{ m.customer.name }}</a>{% endif %}</td>
+        <td class="muted">{% if m.customer %}<a class="ref-link" href="{% url 'inventory:partner_preview' m.customer.id %}" data-no-row>{{ m.customer.name }}</a>{% endif %}</td>
         <td class="muted">{% include "inventory/_assigned_to.html" with location=m.location assigned_user=m.user stop=1 %}</td>
         <td class="col-status"><span class="state-pill state-{{ m.fit }}">{% if m.fit == "on_blueprint" %}{{ lbl_yes }}{% else %}{{ lbl_no }}{% endif %}</span></td>
         <td class="col-actions">

@@ -12,8 +12,7 @@ from accounts import perms
 from accounts.models import User
 from core.models import Attachment
 from inventory import views
-from inventory.models import (Assembly, AssemblyBlueprint, Customer, Invoice, InvoiceLine, Item, ItemBlueprint,
-                              Location, Partner)
+from inventory.models import Assembly, AssemblyBlueprint, Invoice, InvoiceLine, Item, ItemBlueprint, Location, Partner
 
 
 def _toasts(resp):
@@ -24,8 +23,8 @@ class InvoiceTypeTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.admin = User.objects.create_superuser(email="admin@example.com", password="Admin-test-12345")
-        cls.acme = Partner.objects.create(name="Acme", role=Partner.Role.BOTH)
-        cls.customer = Customer.objects.create(name="Customer")
+        cls.acme = Partner.objects.create(name="Acme", is_manufacturer=True)
+        cls.customer = Partner.objects.create(name="Customer", is_supplier=False, is_customer=True)
         cls.warehouse = Location.objects.create(name="Main Warehouse")
         cls.site = Location.objects.create(name="Customer site", warehouse=False)
         cls.sensor_bp = ItemBlueprint.objects.create(name="Sensor")
@@ -46,20 +45,26 @@ class InvoiceTypeTests(TestCase):
         return self.client.post(reverse("inventory:invoice_add_line", args=[invoice.pk]), data)
 
     def _sale(self, place=True):
-        return Invoice.objects.create(name="SALE-1", type=Invoice.Type.SALE, customer=self.customer,
+        return Invoice.objects.create(name="SALE-1", type=Invoice.Type.SALE, partner=self.customer,
                                       assigned_location=self.site if place else None)
 
     def _kit(self, name, status=Assembly.Status.COMPLETED):
         return Assembly.objects.create(blueprint=self.kit, name=name, assigned_location=self.warehouse,
                                        status=status)
 
-    def test_a_sale_names_its_customer_and_keeps_no_supplier(self):
+    def test_a_sale_saves_its_customer_as_the_partner(self):
         self.client.post(reverse("inventory:invoice_create"), self._form(
             name="SALE-1", type="sale", supplier=self.acme.pk, customer=self.customer.pk,
             assign_mode="location", assigned_location=self.site.pk))
         sale = Invoice.objects.get(name="SALE-1")
-        self.assertEqual((sale.type, sale.customer, sale.supplier, sale.assigned_location),
-                         ("sale", self.customer, None, self.site))
+        self.assertEqual((sale.type, sale.partner, sale.assigned_location), ("sale", self.customer, self.site))
+
+    def test_each_picker_offers_its_role_only(self):
+        for data in ({"supplier": self.customer.pk}, {"type": "sale", "customer": self.acme.pk}):
+            with self.subTest(data=data):
+                resp = self.client.post(reverse("inventory:invoice_create"), self._form(name="X", **data))
+                self.assertIn("customer" if "customer" in data else "supplier", resp.context["form"].errors)
+        self.assertFalse(Invoice.objects.exists())
 
     def test_each_type_needs_its_own_partner(self):
         for kind, field, msg in (("purchase", "supplier", "Choose a supplier."),
@@ -70,12 +75,11 @@ class InvoiceTypeTests(TestCase):
         self.assertFalse(Invoice.objects.exists())
 
     def test_the_type_is_locked_after_creation(self):
-        inv = Invoice.objects.create(name="INV-1", supplier=self.acme, assigned_location=self.site)
+        inv = Invoice.objects.create(name="INV-1", partner=self.acme, assigned_location=self.site)
         self.client.post(reverse("inventory:invoice_edit", args=[inv.pk]),
                          self._form(name="INV-1", type="sale", supplier=self.acme.pk, customer=self.customer.pk))
         inv.refresh_from_db()
-        self.assertEqual((inv.type, inv.supplier, inv.customer, inv.assigned_location),
-                         ("purchase", self.acme, None, None))
+        self.assertEqual((inv.type, inv.partner, inv.assigned_location), ("purchase", self.acme, None))
 
     def test_a_sale_sends_an_item_to_its_customer_and_place(self):
         sale = self._sale()
@@ -159,7 +163,7 @@ class InvoiceTypeTests(TestCase):
                          (self.site, self.site, 95))
 
     def test_each_type_keeps_to_its_own_add_menu(self):
-        sale, purchase = self._sale(), Invoice.objects.create(name="INV-1", supplier=self.acme)
+        sale, purchase = self._sale(), Invoice.objects.create(name="INV-1", partner=self.acme)
         resp = self._add_line(sale, kind="new", blueprint=self.sensor_bp.pk, qty="1",
                               warehouse=self.warehouse.pk)
         self.assertIn("A sale only links stock that exists", _toasts(resp))
@@ -168,8 +172,8 @@ class InvoiceTypeTests(TestCase):
         self.assertFalse(InvoiceLine.objects.exists())
 
     def test_the_list_filters_the_invoices_with_no_file(self):
-        filed = Invoice.objects.create(name="INV-1", supplier=self.acme)
-        Invoice.objects.create(name="INV-2", supplier=self.acme)
+        filed = Invoice.objects.create(name="INV-1", partner=self.acme)
+        Invoice.objects.create(name="INV-2", partner=self.acme)
         Attachment.objects.create(entity_type="invoice", entity_id=filed.pk, file="files/inv-1.pdf",
                                   original_name="inv-1.pdf")
         states = views._only(views._invoice_status_options(), "no_file")
@@ -177,14 +181,14 @@ class InvoiceTypeTests(TestCase):
         self.assertEqual([i.name for i in resp.context["page_obj"]], ["INV-2"])
 
     def test_the_list_sums_purchases_and_sales_apart(self):
-        bought = Invoice.objects.create(name="INV-1", supplier=self.acme)
+        bought = Invoice.objects.create(name="INV-1", partner=self.acme)
         sold = self._sale()
         for inv, amount in ((bought, "30"), (sold, "45")):
             InvoiceLine.objects.create(invoice=inv, kind=InvoiceLine.Kind.NONSTOCK, text="Repair", qty=1,
                                        unit_price=Decimal(amount))
         facts = views._invoice_totals(Invoice.objects.all())
         self.assertEqual([(f["label"], f["value"]) for f in facts],
-                         [("Total bought (filtered)", views.price(Decimal("30"))),
+                         [("Total purchased (filtered)", views.price(Decimal("30"))),
                           ("Total sold (filtered)", views.price(Decimal("45")))])
         self.assertEqual(views._invoice_totals(Invoice.objects.filter(type="sale"))[0]["value"],
                          views.price(Decimal("0")))

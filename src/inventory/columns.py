@@ -73,7 +73,7 @@ def category():
 def partner():
     return [
         _id(), _thumb(), col("name", _("Name"), sort="name"),
-        col("role", _("Role"), sort="role"),
+        col("role", _("Role"), sort="sort_role"),
         *_created(),
     ]
 
@@ -87,10 +87,6 @@ def location():
         col("longitude", _("Longitude"), sort="longitude", css="col-num"),
         *_created(),
     ]
-
-
-def customer():
-    return [_id(), _thumb(), col("name", _("Name"), sort="name"), *_created()]
 
 
 def item(lot=False):
@@ -247,8 +243,7 @@ def invoice(currency=""):
         _id(), _thumb(),
         col("name", _("Name"), sort="name", blank=True),
         col("type", _("Type"), sort="type", css="col-status"),
-        col("supplier", _("Supplier"), sort="supplier__name"),
-        col("customer", _("Customer"), sort="customer__name"),
+        col("partner", _("Partner"), sort="partner__name"),
         col("lines", _("Items"), sort="line_count", css="col-num"),
         col("total", _money(_("Total"), currency), sort="sort_total", css="col-num"),
         col("date", _("Invoice date"), sort="date", css="col-date"),

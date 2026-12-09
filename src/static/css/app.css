@@ -1192,6 +1192,7 @@ label.bulk-pick input[type="checkbox"]:disabled + span { color: var(--muted); }
   min-width: calc(1ch + 22px); text-align: center; font-variant-numeric: tabular-nums;
 }
 .field-text:has(> .state-pill) { display: flex; align-items: center; min-height: 1lh; }
+.state-pill + .state-pill { margin-left: 6px; }
 .table tbody .state-pill { margin-block: -2px; }
 .table tbody .state-pill a.ref-link { padding-block: 0; margin-block: 0; }
 .table tbody .state-pill .assign-ico { margin-block: 0; margin-right: 5px; color: inherit; top: 0; }
@@ -1380,7 +1381,7 @@ label.bulk-pick input[type="checkbox"]:disabled + span { color: var(--muted); }
 
 .state-supplier { --state-ink: var(--st-green); }
 .state-manufacturer { --state-ink: var(--st-blue); }
-.state-both { --state-ink: var(--st-violet); }
+.state-customer { --state-ink: var(--st-violet); }
 
 .state-pending { --state-ink: var(--st-amber); }
 .state-created { --state-ink: var(--st-green); }

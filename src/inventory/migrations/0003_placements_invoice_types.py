@@ -3,6 +3,9 @@
 import django.db.models.deletion
 from django.conf import settings
 from django.db import migrations, models
+from django.db.models import Case, Value, When
+
+from core.custom_fields import build_search_text
 
 
 # A placement with no assembly left gives its amount back to its lot, as releasing one does, then goes.
@@ -42,6 +45,117 @@ def merge_tested(apps, schema_editor):
             cfg.save(update_fields=["overview_levels"])
 
 
+# ---------------------------------------------------------------------------
+# Customers become partners with Customer ticked. Everything naming a customer by id follows it:
+# items, assemblies, files, gallery images, History events and old versions. Its own old versions go.
+# ---------------------------------------------------------------------------
+
+def _remap(field, mapping, default=None):
+    return Case(*[When(**{field: old}, then=Value(new)) for old, new in mapping.items()],
+                default=Value(default), output_field=models.BigIntegerField())
+
+
+# The new fields start as supplier only.
+def split_roles(apps):
+    for name in ("Partner", "HistoricalPartner"):
+        rows = apps.get_model("inventory", name)._base_manager
+        rows.filter(role="manufacturer").update(is_supplier=False)
+        rows.filter(role__in=("manufacturer", "both")).update(is_manufacturer=True)
+
+
+# Never two fields made one: a key the partners have gets the schema editor's suffix, and a label " 2".
+def merge_schemas(apps):
+    FieldSchema = apps.get_model("core", "FieldSchema")
+    source = FieldSchema.objects.filter(entity="customer").first()
+    if source is None:
+        return {}
+    target = FieldSchema.objects.get_or_create(entity="partner")[0]
+    fields = list(target.fields or [])
+    keys = {f.get("key") for f in fields}
+    labels = {(f.get("label") or "").lower() for f in fields}
+    renamed = {}
+    for f in source.fields or []:
+        key, label = f.get("key"), f.get("label") or ""
+        if not key:
+            continue
+        new, n = key, 2
+        while new in keys:
+            new, n = f"{key}_{n}", n + 1
+        shown, n = label, 2
+        while shown.lower() in labels:
+            shown, n = f"{label} {n}", n + 1
+        renamed[key] = new
+        keys.add(new)
+        labels.add(shown.lower())
+        fields.append({**f, "key": new, "label": shown})
+    target.fields = fields
+    target.save(update_fields=["fields"])
+    source.delete()
+    apps.get_model("core", "HistoricalFieldSchema")._base_manager.filter(entity="customer").delete()
+    return renamed
+
+
+# Returns {customer id: partner id}. Only a live customer joins a live partner of its name.
+# Never save(): a migration's models keep the picture mixins, which would derive files or adopt a default.
+def move_customers(apps, renamed):
+    Customer = apps.get_model("inventory", "Customer")
+    Partner = apps.get_model("inventory", "Partner")
+    mapping = {}
+    for c in Customer._base_manager.order_by("pk"):
+        values = {renamed[k]: v for k, v in (c.field_values or {}).items() if k in renamed}
+        p = (Partner._base_manager.filter(deleted_at__isnull=True, name__iexact=c.name).first()
+             if c.deleted_at is None else None)
+        if p is not None:
+            merged = {**values, **(p.field_values or {})}
+            Partner._base_manager.filter(pk=p.pk).update(
+                is_customer=True, image=p.image.name or c.image.name or None,
+                note="\n\n".join(n for n in (p.note, c.note) if n) if c.note != p.note else p.note,
+                field_values=merged, search_text=build_search_text(merged))
+        else:
+            p = Partner(name=c.name, is_supplier=False, is_customer=True, image=c.image.name or None, note=c.note,
+                        field_values=values, search_text=build_search_text(values), created_by_id=c.created_by_id,
+                        updated_by_id=c.updated_by_id, deleted_at=c.deleted_at, deleted_by_id=c.deleted_by_id,
+                        delete_batch=c.delete_batch)
+            Partner._base_manager.bulk_create([p])
+
+            # After the insert: auto_now_add and auto_now overwrite what an insert is given.
+            Partner._base_manager.filter(pk=p.pk).update(created_at=c.created_at, updated_at=c.updated_at)
+        mapping[c.pk] = p.pk
+    return mapping
+
+
+# One CASE per table, never one UPDATE per customer: an old customer id can equal a new partner id.
+def move_references(apps, mapping):
+    for name in ("Item", "HistoricalItem", "Assembly", "HistoricalAssembly"):
+        apps.get_model("inventory", name)._base_manager.filter(customer_id__isnull=False).update(
+            customer_id=_remap("customer_id", mapping))
+    for name in ("Attachment", "HistoricalAttachment", "GalleryImage", "HistoricalGalleryImage"):
+        apps.get_model("core", name)._base_manager.filter(
+            entity_type="customer", entity_id__in=list(mapping)).update(
+            entity_type="partner", entity_id=_remap("entity_id", mapping))
+
+    # A purged customer has no partner: 0, which no row has, keeps its events readable and unlinked.
+    log = apps.get_model("core", "ActivityLog")._base_manager
+    log.filter(entity_type="customer").update(entity_type="partner", entity_id=_remap("entity_id", mapping, 0))
+    log.filter(target_type="customer").update(target_type="partner", target_id=_remap("target_id", mapping, 0))
+    for row in log.filter(params__has_key="refs"):
+        refs = row.params.get("refs") or {}
+        hits = {k: ["partner", mapping.get(v[1], 0)] for k, v in refs.items()
+                if isinstance(v, list) and len(v) == 2 and v[0] == "customer"}
+        if hits:
+            refs.update(hits)
+            row.save(update_fields=["params"])
+    apps.get_model("core", "DefaultThumbnail").objects.filter(key="customer").delete()
+
+
+def merge_customers(apps, schema_editor):
+    split_roles(apps)
+    move_references(apps, move_customers(apps, merge_schemas(apps)))
+
+    # Checked now: a deferred check still pending makes the ALTER TABLE below fail.
+    schema_editor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -79,18 +193,8 @@ class Migration(migrations.Migration):
         ),
         migrations.AddField(
             model_name='historicalinvoice',
-            name='customer',
-            field=models.ForeignKey(blank=True, db_constraint=False, null=True, on_delete=django.db.models.deletion.DO_NOTHING, related_name='+', to='inventory.customer', verbose_name='customer'),
-        ),
-        migrations.AddField(
-            model_name='historicalinvoice',
             name='type',
             field=models.CharField(choices=[('purchase', 'Purchase'), ('sale', 'Sale')], default='purchase', max_length=8, verbose_name='type'),
-        ),
-        migrations.AddField(
-            model_name='invoice',
-            name='customer',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, related_name='invoices', to='inventory.customer', verbose_name='customer'),
         ),
         migrations.AddField(
             model_name='invoice',
@@ -107,14 +211,26 @@ class Migration(migrations.Migration):
             name='delivery',
             field=models.CharField(choices=[('ordered', 'Ordered'), ('transit', 'In transit'), ('delivered', 'Delivered')], default='ordered', max_length=20, verbose_name='delivery'),
         ),
+        # A purchase's supplier or a sale's customer; every invoice before this one was a purchase.
+        migrations.RenameField(
+            model_name='invoice',
+            old_name='supplier',
+            new_name='partner',
+        ),
+        migrations.RenameField(
+            model_name='historicalinvoice',
+            old_name='supplier',
+            new_name='partner',
+        ),
         migrations.AlterField(
             model_name='invoice',
-            name='supplier',
-            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.PROTECT, related_name='invoices', to='inventory.partner', verbose_name='supplier'),
+            name='partner',
+            field=models.ForeignKey(on_delete=django.db.models.deletion.PROTECT, related_name='invoices', to='inventory.partner', verbose_name='partner'),
         ),
-        migrations.AddConstraint(
-            model_name='invoice',
-            constraint=models.CheckConstraint(condition=models.Q(models.Q(('customer__isnull', True), ('supplier__isnull', False), ('type', 'purchase')), models.Q(('customer__isnull', False), ('supplier__isnull', True), ('type', 'sale')), _connector='OR'), name='invoice_party_matches_type'),
+        migrations.AlterField(
+            model_name='historicalinvoice',
+            name='partner',
+            field=models.ForeignKey(blank=True, db_constraint=False, null=True, on_delete=django.db.models.deletion.DO_NOTHING, related_name='+', to='inventory.partner', verbose_name='partner'),
         ),
         migrations.AddField(
             model_name='assembly',
@@ -178,4 +294,95 @@ class Migration(migrations.Migration):
             field=models.CharField(choices=[('not_started', 'Not started'), ('in_progress', 'In progress'), ('halted', 'Halted'), ('completed', 'Completed')], default='not_started', max_length=16, verbose_name='status'),
         ),
         migrations.RunPython(merge_tested, migrations.RunPython.noop),
+        migrations.AddField(
+            model_name='partner',
+            name='is_supplier',
+            field=models.BooleanField(default=True, verbose_name='supplier'),
+        ),
+        migrations.AddField(
+            model_name='partner',
+            name='is_manufacturer',
+            field=models.BooleanField(default=False, verbose_name='manufacturer'),
+        ),
+        migrations.AddField(
+            model_name='partner',
+            name='is_customer',
+            field=models.BooleanField(default=False, verbose_name='customer'),
+        ),
+        migrations.AddField(
+            model_name='historicalpartner',
+            name='is_supplier',
+            field=models.BooleanField(default=True, verbose_name='supplier'),
+        ),
+        migrations.AddField(
+            model_name='historicalpartner',
+            name='is_manufacturer',
+            field=models.BooleanField(default=False, verbose_name='manufacturer'),
+        ),
+        migrations.AddField(
+            model_name='historicalpartner',
+            name='is_customer',
+            field=models.BooleanField(default=False, verbose_name='customer'),
+        ),
+
+        # Unchecked while merge_customers rewrites customer ids into partner ids.
+        migrations.AlterField(
+            model_name='item',
+            name='customer',
+            field=models.ForeignKey(blank=True, db_constraint=False, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='items', to='inventory.customer', verbose_name='customer'),
+        ),
+        migrations.AlterField(
+            model_name='assembly',
+            name='customer',
+            field=models.ForeignKey(blank=True, db_constraint=False, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='assemblies', to='inventory.customer', verbose_name='customer'),
+        ),
+        migrations.RunPython(merge_customers, migrations.RunPython.noop),
+        migrations.AlterField(
+            model_name='item',
+            name='customer',
+            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='customer_items', to='inventory.partner', verbose_name='customer'),
+        ),
+        migrations.AlterField(
+            model_name='assembly',
+            name='customer',
+            field=models.ForeignKey(blank=True, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='customer_assemblies', to='inventory.partner', verbose_name='customer'),
+        ),
+        migrations.AlterField(
+            model_name='historicalitem',
+            name='customer',
+            field=models.ForeignKey(blank=True, db_constraint=False, null=True, on_delete=django.db.models.deletion.DO_NOTHING, related_name='+', to='inventory.partner', verbose_name='customer'),
+        ),
+        migrations.AlterField(
+            model_name='historicalassembly',
+            name='customer',
+            field=models.ForeignKey(blank=True, db_constraint=False, null=True, on_delete=django.db.models.deletion.DO_NOTHING, related_name='+', to='inventory.partner', verbose_name='customer'),
+        ),
+        migrations.RemoveField(
+            model_name='partner',
+            name='role',
+        ),
+        migrations.RemoveField(
+            model_name='historicalpartner',
+            name='role',
+        ),
+        migrations.AddConstraint(
+            model_name='partner',
+            constraint=models.CheckConstraint(condition=models.Q(is_supplier=True) | models.Q(is_manufacturer=True) | models.Q(is_customer=True), name='partner_has_a_role'),
+        ),
+        migrations.DeleteModel(
+            name='HistoricalCustomer',
+        ),
+        migrations.DeleteModel(
+            name='Customer',
+        ),
+        migrations.AlterField(
+            model_name='historicalitemblueprint',
+            name='unit',
+            field=models.CharField(choices=[('pcs', 'Pieces (pcs)'), ('m', 'Metres (m)'), ('cm', 'Centimetres (cm)'), ('mm', 'Millimetres (mm)'), ('kg', 'Kilograms (kg)'), ('g', 'Grams (g)'), ('l', 'Litres (l)'), ('ml', 'Millilitres (ml)'), ('ft', 'Feet (ft)'), ('in', 'Inches (in)'), ('yd', 'Yards (yd)'), ('lb', 'Pounds (lb)'), ('oz', 'Ounces (oz)'), ('gal', 'Gallons (gal)'), ('fl oz', 'Fluid ounces (fl oz)'), ('roll', 'Rolls'), ('set', 'Sets')], default='pcs', max_length=12, verbose_name='unit'),
+        ),
+        migrations.AlterField(
+            model_name='itemblueprint',
+            name='unit',
+            field=models.CharField(choices=[('pcs', 'Pieces (pcs)'), ('m', 'Metres (m)'), ('cm', 'Centimetres (cm)'), ('mm', 'Millimetres (mm)'), ('kg', 'Kilograms (kg)'), ('g', 'Grams (g)'), ('l', 'Litres (l)'), ('ml', 'Millilitres (ml)'), ('ft', 'Feet (ft)'), ('in', 'Inches (in)'), ('yd', 'Yards (yd)'), ('lb', 'Pounds (lb)'), ('oz', 'Ounces (oz)'), ('gal', 'Gallons (gal)'), ('fl oz', 'Fluid ounces (fl oz)'), ('roll', 'Rolls'), ('set', 'Sets')], default='pcs', max_length=12, verbose_name='unit'),
+        ),
     ]

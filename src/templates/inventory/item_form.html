@@ -88,7 +88,7 @@
         {% if instance.assembly %}
         <label>{% trans "Customer" %}<span class="label-ico" role="img" aria-label="{% trans 'Locked' %}">{% include "icons/lucide/lock.html" %}</span></label>
         <div class="field">
-          <div class="field-text">{% with cust=instance.assembly.customer %}{% if cust %}<a class="ref-link" href="{% url 'inventory:customer_preview' cust.id %}">{{ cust.name }}</a>{% else %}-{% endif %}{% endwith %} <a class="ref-link" href="{% url 'inventory:assembly_preview' instance.assembly.id %}"><span class="state-icon via-ico" role="img" aria-label="{% trans 'Inherited from an assembly' %}">{% include "icons/lucide/link.html" %}</span>{{ instance.assembly.display_name }}</a></div>
+          <div class="field-text">{% with cust=instance.assembly.customer %}{% if cust %}<a class="ref-link" href="{% url 'inventory:partner_preview' cust.id %}">{{ cust.name }}</a>{% else %}-{% endif %}{% endwith %} <a class="ref-link" href="{% url 'inventory:assembly_preview' instance.assembly.id %}"><span class="state-icon via-ico" role="img" aria-label="{% trans 'Inherited from an assembly' %}">{% include "icons/lucide/link.html" %}</span>{{ instance.assembly.display_name }}</a></div>
         </div>
         {% else %}
         <label for="{{ form.customer.id_for_label }}">{% trans "Customer" %}</label>

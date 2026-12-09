@@ -36,7 +36,6 @@ PURGE_ORDER = (
     "inventory.Category",
     "inventory.Partner",
     "inventory.Location",
-    "inventory.Customer",
 )
 
 

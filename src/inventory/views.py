@@ -40,6 +40,7 @@ from django.db.models import (
     Count,
     DecimalField,
     Exists,
+    ExpressionWrapper,
     F,
     Func,
     IntegerField,
@@ -98,7 +99,6 @@ from .forms import (
     BulkThumbnailForm,
     CategoryForm,
     ChecklistEntryForm,
-    CustomerForm,
     CustomFieldForm,
     DefaultThumbnailForm,
     InvoiceForm,
@@ -125,7 +125,6 @@ from .models import (
     AssemblyBlueprint,
     BlueprintMaterial,
     Category,
-    Customer,
     Invoice,
     InvoiceLine,
     Item,
@@ -313,7 +312,6 @@ def _table_columns():
         "category": columns.category(),
         "partner": columns.partner(),
         "location": columns.location(),
-        "customer": columns.customer(),
         "item_individual": columns.item(False),
         "item_lot": columns.item(True),
         "blueprint_individual": columns.item_blueprint(False),
@@ -1012,8 +1010,6 @@ def _overview_entities(builds, stock):
          lambda: _partner_bar(Partner.objects.all())),
         (_("Locations"), "inventory:location_list", "icons/lucide/location.html", "locations",
          lambda: _location_bar(Location.objects.all())),
-        (_("Customers"), "inventory:customer_list", "icons/lucide/customer.html", "customers",
-         lambda: _customer_bar(Customer.objects.all())),
         (_("User management"), "inventory:user_list", "icons/lucide/users.html", None,
          lambda: _user_bar(get_user_model().objects.all(), lockout.locked_out(), passwords.paused())),
         (_("Restore deleted"), "inventory:trash_list", "icons/lucide/restore.html", None,
@@ -1249,7 +1245,7 @@ def _overview_makers(builds, backup, stock):
     P, D = Invoice.Payment, Invoice.Delivery
 
     def party(inv):
-        return inv.party.name
+        return inv.partner.name
 
     return {
         "faulty": ("items", _ov_items, (False, _FAULTY_IN_SERVICE)),
@@ -1397,7 +1393,6 @@ def _entity_kinds():
         "category": {"icon": "category", "one": _("Category"), "many": _("Categories")},
         "partner": {"icon": "partner", "one": _("Partner"), "many": _("Partners")},
         "location": {"icon": "location", "one": _("Location"), "many": _("Locations")},
-        "customer": {"icon": "customer", "one": _("Customer"), "many": _("Customers")},
         "invoice": {"icon": "invoice", "one": _("Invoice"), "many": _("Invoices")},
         "maintenance": {"icon": "wrench", "one": _("Maintenance"), "many": _("Maintenance")},
         "user": {"icon": "user", "one": _("User"), "many": _("Users")},
@@ -1471,8 +1466,6 @@ def _bare_sentences():
                     _("A partner %(name)s was edited.")),
         "location": (_("A location %(name)s was created."), _("A location %(name)s was deleted."),
                      _("A location %(name)s was edited.")),
-        "customer": (_("A customer %(name)s was created."), _("A customer %(name)s was deleted."),
-                     _("A customer %(name)s was edited.")),
         "invoice": (_("An invoice %(name)s was created."), _("An invoice %(name)s was deleted."),
                     _("An invoice %(name)s was edited.")),
         "maintenance": (_("A maintenance record %(name)s was created."),
@@ -1516,7 +1509,6 @@ _PREVIEW_ROUTE = {
     "category": "inventory:category_preview",
     "partner": "inventory:partner_preview",
     "location": "inventory:location_preview",
-    "customer": "inventory:customer_preview",
     "assemblyblueprint": "inventory:assembly_blueprint_preview",
     "invoice": "inventory:invoice_preview",
     "maintenance": "inventory:maintenance_preview",
@@ -1529,7 +1521,6 @@ ENTITY_PAGES = [
     ("categories", "category", "category"),
     ("partners", "partner", "partner"),
     ("locations", "location", "location"),
-    ("customers", "customer", "customer"),
     ("items", "item", "item"),
     ("item-blueprints", "itemblueprint", "item_blueprint"),
     ("assemblies", "assembly", "assembly"),
@@ -1600,7 +1591,6 @@ _SECTIONS = {
     "category": (gettext_lazy("Categories"), "icons/lucide/category.html"),
     "partner": (gettext_lazy("Partners"), "icons/lucide/partner.html"),
     "location": (gettext_lazy("Locations"), "icons/lucide/location.html"),
-    "customer": (gettext_lazy("Customers"), "icons/lucide/customer.html"),
     "user": (gettext_lazy("User management"), "icons/lucide/users.html"),
     "trash": (gettext_lazy("Restore deleted"), "icons/lucide/restore.html"),
 }
@@ -2284,7 +2274,7 @@ def item_blueprint_suppliers(request, pk):
     return render(request, "inventory/item_blueprint_suppliers.html", {
         "obj": obj,
         "suppliers_data": suppliers_data,
-        "all_suppliers": choices.ordered(Partner.objects.filter(role__in=Partner.SUPPLIERS)),
+        "all_suppliers": choices.ordered(Partner.objects.filter(is_supplier=True)),
         "started_dirty": started_dirty,
         **page,
         **(page["head"]["nav"] or {}),
@@ -2695,7 +2685,11 @@ def _rec_field(bf, inst):
     on_model = name in {fl.name for fl in inst._meta.concrete_fields}
     raw = getattr(inst, name, None) if on_model else bf.value()
     if isinstance(f, forms.ModelChoiceField):
+        if not on_model:
+            raw = f.queryset.model.objects.filter(pk=raw).first() if raw else None
         return _rec_link(bf.label, raw)
+    if isinstance(f, forms.MultipleChoiceField):
+        return _rec_text(bf.label, "", pills=[(k, label) for k, label in f.choices if k in (raw or ())])
     if isinstance(f, forms.BooleanField):
         return _rec_text(bf.label, _("Yes") if raw else _("No"))
     if name in ("status", "type", "payment", "delivery") and on_model and raw:
@@ -2773,8 +2767,7 @@ def _rec_maintenance(m):
 
 
 _REC_FORMS = {"category": CategoryForm, "partner": PartnerForm, "location": LocationForm,
-             "customer": CustomerForm, "invoice": InvoiceForm, "user": UserAdminForm,
-             "assemblyblueprint": AssemblyBlueprintForm}
+             "invoice": InvoiceForm, "user": UserAdminForm, "assemblyblueprint": AssemblyBlueprintForm}
 
 
 def _rec_meta(obj):
@@ -2855,11 +2848,6 @@ def partner_preview(request, pk):
 @login_required
 def location_preview(request, pk):
     return _overview(request, "location", pk)
-
-
-@login_required
-def customer_preview(request, pk):
-    return _overview(request, "customer", pk)
 
 
 @login_required
@@ -3174,19 +3162,16 @@ _REFERENCE_USES = {
         # A join skips the manager, so soft-deleted sourcing rows are excluded by hand.
         lambda ref: ItemBlueprint.objects.filter(supplier_options__supplier=ref,
                                                  supplier_options__deleted_at__isnull=True),
-        lambda ref: Invoice.objects.filter(supplier=ref),
+        lambda ref: Invoice.objects.filter(partner=ref),
         lambda ref: ItemBlueprint.objects.filter(manufacturer=ref),
         lambda ref: Assembly.objects.filter(manufacturer=ref),
         lambda ref: Maintenance.objects.filter(maintainer_partner=ref),
+        lambda ref: Item.objects.filter(customer=ref),
+        lambda ref: Assembly.objects.filter(customer=ref),
     ],
     "Location": [
         lambda ref: Item.objects.filter(assigned_location=ref),
         lambda ref: Assembly.objects.filter(assigned_location=ref),
-    ],
-    "Customer": [
-        lambda ref: Item.objects.filter(customer=ref),
-        lambda ref: Assembly.objects.filter(customer=ref),
-        lambda ref: Invoice.objects.filter(customer=ref),
     ],
 }
 
@@ -3223,8 +3208,6 @@ _SCHEMA_ENTITIES = {
                 lambda n: ngettext("Apply to %(n)d partner?", "Apply to %(n)d partners?", n)),
     "location": (Location, "inventory:location_list",
                  lambda n: ngettext("Apply to %(n)d location?", "Apply to %(n)d locations?", n)),
-    "customer": (Customer, "inventory:customer_list",
-                 lambda n: ngettext("Apply to %(n)d customer?", "Apply to %(n)d customers?", n)),
     "invoice": (Invoice, "inventory:invoice_list",
                 lambda n: ngettext("Apply to %(n)d invoice?", "Apply to %(n)d invoices?", n)),
     "maintenance": (Maintenance, "inventory:maintenance_list",
@@ -3361,8 +3344,6 @@ _IMPORTS = {
                 "parts": {"rows": gettext_lazy("Partners"), "fields": gettext_lazy("Custom fields")}},
     "location": {"form": LocationForm, "area": "locations", "route": "inventory:location_list",
                  "parts": {"rows": gettext_lazy("Locations"), "fields": gettext_lazy("Custom fields")}},
-    "customer": {"form": CustomerForm, "area": "customers", "route": "inventory:customer_list",
-                 "parts": {"rows": gettext_lazy("Customers"), "fields": gettext_lazy("Custom fields")}},
 
     # No area: the list is admin-only. Admin and the rungs are the Permissions template's, as on the tabs.
     "user": {"form": UserCreateForm, "area": None, "route": "inventory:user_list", "skip": {"is_superuser"},
@@ -3494,6 +3475,7 @@ def _import_columns(kind, definitions=(), what="", variant=""):
              "maintainer": _("User emails separated by |, a partner name, or any other text"),
              "supplier_name": _("Partner name (must be supplier)"),
              "manufacturer_name": _("Partner name (must be manufacturer)"),
+             "customer_name": _("Partner name (must be customer)"),
              "unit_price": _("Price per one"),
              "shipping": _("Shipping price"),
              "vat": _("The VAT amount")}
@@ -3538,6 +3520,8 @@ def _import_default(field):
         return ""
     if value is True:
         return "true"
+    if isinstance(value, (list, tuple)):
+        return "|".join(value)
     if isinstance(value, datetime.date):
         return day(value)
     if isinstance(field, forms.ModelChoiceField):
@@ -3633,6 +3617,8 @@ def _import_hint(field, blank, rules=(), lead=""):
     elif isinstance(field, forms.ChoiceField):
         # The stored value, not the label: it is what goes in the cell.
         hint = "/".join(str(v) for v, _label in field.choices if v != "")
+        if isinstance(field, forms.MultipleChoiceField):
+            hint = _("%(what)s, one or several separated by |") % {"what": hint}
     warehouse = _WAREHOUSE_ONLY in rules
     sentences = [hint] if hint else []
     if blank:
@@ -3758,6 +3744,8 @@ def _import_cell(field, text):
         return [_import_ref(field, t) for t in csv_import.split(text)]
     if isinstance(field, forms.ModelChoiceField):
         return _import_ref(field, text)
+    if isinstance(field, forms.MultipleChoiceField):
+        return csv_import.split(text)
     if isinstance(field, forms.DecimalField):
         return csv_import.decimal(text)
     if isinstance(field, forms.DateField):
@@ -3804,6 +3792,7 @@ def _import_values(obj, cells):
 # A field limited to one role says which, as its Note does.
 _IMPORT_REFUSED = {"supplier": gettext_lazy("This partner is not a supplier."),
                    "manufacturer": gettext_lazy("This partner is not a manufacturer."),
+                   "customer": gettext_lazy("This partner is not a customer."),
                    "warehouse_location": gettext_lazy("This location is not a warehouse location.")}
 
 
@@ -4581,25 +4570,27 @@ def category_delete(request, pk):
 # Partners
 # ---------------------------------------------------------------------------
 
-# Each key is a role and also its Role pill's class, state-<key>.
+# Each key is a role and also its Role pill's class, state-<key>. A partner with several roles meets several.
 def _partner_status_options():
-    return [{"key": k, "label": label, "group": _("Role"), "q": Q(role=k)}
-            for k, label in Partner.Role.choices]
+    return [{"key": k, "label": label, "group": _("Role"), "q": Q(**{"is_" + k: True})}
+            for k, label in Partner.ROLES]
 
 
 def _partner_bar(rows):
-    R = Partner.Role
-    return _keyed_bar(rows, _("Partners"), _partner_status_options(),
-                      [((R.SUPPLIER,), _("Suppliers only")), ((R.MANUFACTURER,), _("Manufacturers only")),
-                       ((R.BOTH,), _("Suppliers & Manufacturers"))])
+    options = _partner_status_options()
+    return _keyed_bar(rows, _("Partners"), options, [((o["key"],), o["label"]) for o in options])
 
 
 @login_required
 def partner_list(request):
     _recall(request, "partner")
     q = (request.GET.get("q") or "").strip()
+    # Role sorts by the first pill a row shows, then the next: 0 is all three, 6 customer only.
     qs = Partner.objects.select_related("created_by", "updated_by").annotate(
-        in_use=_in_use_annotation(Partner))
+        in_use=_in_use_annotation(Partner),
+        sort_role=ExpressionWrapper(
+            Value(7) - Cast("is_supplier", IntegerField()) * 4 - Cast("is_manufacturer", IntegerField()) * 2
+            - Cast("is_customer", IntegerField()), output_field=IntegerField()))
     if q:
         # search_text holds the custom-field values, so every search must read it.
         qs = qs.filter(_text_search_q(q, ["name", "note", "search_text"]))
@@ -4967,93 +4958,6 @@ def location_map(request, pk):
             },
         })
     return render(request, "inventory/location_map.html", ctx)
-
-
-# ---------------------------------------------------------------------------
-# Customers
-# ---------------------------------------------------------------------------
-
-def _customer_bar(rows):
-    return [_fact(_("Customers"), rows.count())]
-
-
-@login_required
-def customer_list(request):
-    _recall(request, "customer")
-    q = (request.GET.get("q") or "").strip()
-    qs = Customer.objects.select_related("created_by", "updated_by").annotate(
-        in_use=_in_use_annotation(Customer))
-    if q:
-        # search_text holds the custom-field values, so every search must read it.
-        qs = qs.filter(_text_search_q(q, ["name", "note", "search_text"]))
-    schema = FieldSchema.fields_for(Customer)
-    cols = _column_context(request, columns.customer(), custom_fields.column_options(schema),
-                           table="customer")
-    cond, _status, filter_ctx = _schema_filters(
-        request, "customer", schema, Customer.objects.values_list("field_values", flat=True))
-    if cond is not None:
-        qs = qs.filter(cond)
-    qs = _sorted(request, qs, cols)
-    page = _paginate(request, qs, "customer")
-    _attach_cf_cells(page, cols["extra_columns"], lambda _o: schema)
-
-    ctx = {"page_obj": page, "q": q,
-           "bar": _info_bar(request, _customer_bar(qs), Customer.objects.count(),
-                            page.paginator.count),
-           **cols, **filter_ctx, **_section("customer"),
-           **_import_button(request, "customer")}
-    return render(request, "inventory/_customer_table.html" if request.htmx else "inventory/customer_list.html", ctx)
-
-
-@login_required
-def customer_create(request):
-    form = CustomerForm(request.POST or None, request.FILES or None,
-                        initial=_duplicate_initial(request, Customer, ["note"]))
-    if request.method == "POST" and form.is_valid():
-        obj = form.save()
-        log_activity(obj, Verb.CREATED, "created")
-        ok(request, _("%(name)s created") % {"name": obj.name})
-        return _hx_redirect(request, "inventory:customer_preview", pk=obj.pk)
-    if request.method == "POST":
-        fail(request, _("Check the form"))
-    return render(
-        request,
-        "inventory/entity_form.html",
-        {"form": form, "instance": None, "title": _("New customer"),
-         **_section("customer")},
-    )
-
-
-@login_required
-def customer_edit(request, pk):
-    obj = get_object_or_404(Customer, pk=pk)
-    form = CustomerForm(request.POST or None, request.FILES or None, instance=obj)
-    if request.method == "POST" and form.is_valid():
-        form.save()
-        _report_edit(request, obj, form)
-        return _hx_redirect(request, _next_url(request) or request.path)
-    if request.method == "POST":
-        fail(request, _("Check the form"))
-    return render(
-        request,
-        "inventory/entity_form.html",
-        {"form": form, "instance": obj, "title": _("Edit customer"),
-         **_entity_page(obj, "edit"), "next": _next_url(request)},
-    )
-
-
-@login_required
-@require_POST
-def customer_delete(request, pk):
-    obj = get_object_or_404(Customer, pk=pk)
-    refused = _reject_reference_delete(request, obj, "inventory:customer_list")
-    if refused:
-        return refused
-    name = obj.name  # read before the row goes
-    log_activity(obj, Verb.DELETED, "deleted")
-    obj.delete()
-    ok(request, _("%(name)s deleted") % {"name": name})
-    return _hx_redirect(request, "inventory:customer_list")
 
 
 # ---------------------------------------------------------------------------
@@ -7109,7 +7013,7 @@ def item_bulk_edit_form(request):
         "member_lock": any(i.assembly_id for i in items),
         "locations": choices.ordered(Location.objects.filter(warehouse=True) if lot else Location.objects.all()),
         "users": choices.ordered(get_user_model().objects.filter(is_active=True)),
-        "customers": choices.ordered(Customer.objects.all()),
+        "customers": choices.ordered(Partner.objects.filter(is_customer=True)),
         "default_location_id": default_loc.pk if default_loc else "",
         "cf_fields": cf_fields,
         "cf_mixed": cf_mixed,
@@ -7159,7 +7063,7 @@ def item_bulk_edit(request):
     if "customer" in picked:
         cid = request.POST.get("customer") or ""
         if cid:
-            customer = Customer.objects.filter(pk=cid).first() if cid.isdigit() else None
+            customer = Partner.objects.filter(pk=cid, is_customer=True).first() if cid.isdigit() else None
             if customer is None:
                 _bulk_refuse(request)
                 return _back(request)
@@ -7236,8 +7140,8 @@ def assembly_bulk_edit_form(request):
         "member_lock": False,
         "locations": choices.ordered(Location.objects.all()),
         "users": choices.ordered(get_user_model().objects.filter(is_active=True)),
-        "customers": choices.ordered(Customer.objects.all()),
-        "manufacturers": choices.ordered(Partner.objects.filter(role__in=Partner.MANUFACTURERS)),
+        "customers": choices.ordered(Partner.objects.filter(is_customer=True)),
+        "manufacturers": choices.ordered(Partner.objects.filter(is_manufacturer=True)),
         "default_location_id": default_loc.pk if default_loc else "",
         "cf_fields": cf_fields,
         "cf_mixed": cf_mixed,
@@ -7277,14 +7181,14 @@ def assembly_bulk_edit(request):
     if "customer" in picked:
         cid = request.POST.get("customer") or ""
         if cid:
-            customer = Customer.objects.filter(pk=cid).first() if cid.isdigit() else None
+            customer = Partner.objects.filter(pk=cid, is_customer=True).first() if cid.isdigit() else None
             if customer is None:
                 _bulk_refuse(request)
                 return _back(request)
     if "manufacturer" in picked:
         mid = request.POST.get("manufacturer") or ""
         if mid:
-            manufacturer = (Partner.objects.filter(pk=mid, role__in=Partner.MANUFACTURERS).first()
+            manufacturer = (Partner.objects.filter(pk=mid, is_manufacturer=True).first()
                             if mid.isdigit() else None)
             if manufacturer is None:
                 _bulk_refuse(request)
@@ -8349,7 +8253,7 @@ _LINE_TOTAL = Coalesce(F("qty") * F("unit_price"), Value(Decimal("0")),
 
 def _invoice_base_qs():
     return (
-        Invoice.objects.select_related("supplier", "customer", "created_by", "updated_by")
+        Invoice.objects.select_related("partner", "created_by", "updated_by")
         .annotate(
             line_count=Count("lines", filter=Q(lines__deleted_at__isnull=True), distinct=True),
             has_file=_invoice_has_file_q(),
@@ -8382,7 +8286,7 @@ def _invoice_totals(rows):
     n = InvoiceLine.objects.filter(invoice__in=rows.values("pk")).aggregate(
         bought=Sum(_LINE_TOTAL, filter=Q(invoice__type=T.PURCHASE)),
         sold=Sum(_LINE_TOTAL, filter=Q(invoice__type=T.SALE)))
-    return [_fact(_("Total bought (filtered)"), price(n["bought"] or Decimal("0")), total=True),
+    return [_fact(_("Total purchased (filtered)"), price(n["bought"] or Decimal("0")), total=True),
             _fact(_("Total sold (filtered)"), price(n["sold"] or Decimal("0")), total=True)]
 
 
@@ -8422,7 +8326,7 @@ def _invoice_lines_bar(invoice):
 
 def _invoice_search_q(q):
     # Lines through Exists, never a join: one invoice per matching line would break line_count and the pager.
-    return _text_search_q(q, ["name", "note", "search_text", "supplier__name", "customer__name"]) | Exists(
+    return _text_search_q(q, ["name", "note", "search_text", "partner__name"]) | Exists(
         InvoiceLine.objects.filter(invoice=OuterRef("pk")).filter(
             _text_search_q(q, ["text", "blueprint__name"])))
 
@@ -8502,8 +8406,8 @@ def invoice_preview(request, pk):
 @login_required
 def invoice_create(request):
     form = InvoiceForm(request.POST or None, request.FILES or None,
-                       initial=_duplicate_initial(request, Invoice, ["type", "supplier", "customer",
-                                                                     "assigned_location", "assigned_user", "note"]))
+                       initial=_duplicate_initial(request, Invoice, ["type", "partner", "assigned_location",
+                                                                     "assigned_user", "note"]))
     if request.method == "POST" and form.is_valid():
         obj = form.save()
         log_activity(obj, Verb.CREATED, "created")
@@ -8578,8 +8482,7 @@ def invoice_bulk_delete(request):
 @login_required
 @perms.require("invoices", perms.Level.EDIT)
 def invoice_bulk_edit_form(request):
-    invoices = list(Invoice.objects.select_related("supplier")
-                    .filter(pk__in=_bulk_ids(request.GET.getlist("sel"), "invoice"))
+    invoices = list(Invoice.objects.filter(pk__in=_bulk_ids(request.GET.getlist("sel"), "invoice"))
                     .order_by("-id"))
     if not invoices:
         return HttpResponse("")
@@ -8593,8 +8496,8 @@ def invoice_bulk_edit_form(request):
         % {"n": len(invoices)},
         "single": len(invoices) == 1,
         **_bulk_images(invoices),
-        "suppliers": choices.ordered(Partner.objects.filter(role__in=Partner.SUPPLIERS)),
-        "customers": choices.ordered(Customer.objects.all()),
+        "suppliers": choices.ordered(Partner.objects.filter(is_supplier=True)),
+        "customers": choices.ordered(Partner.objects.filter(is_customer=True)),
         "payments": Invoice.Payment.choices,
         "deliveries": Invoice.Delivery.choices,
         "cf_fields": cf_fields,
@@ -8605,8 +8508,7 @@ def invoice_bulk_edit_form(request):
 @perms.require("invoices", perms.Level.EDIT)
 @require_POST
 def invoice_bulk_edit(request):
-    invoices = list(Invoice.objects.select_related("supplier")
-                    .filter(pk__in=_bulk_ids(request.POST.getlist("sel"), "invoice")))
+    invoices = list(Invoice.objects.filter(pk__in=_bulk_ids(request.POST.getlist("sel"), "invoice")))
     if not invoices:
         fail(request, _("Nothing selected"))
         return _back(request)
@@ -8629,7 +8531,7 @@ def invoice_bulk_edit(request):
             _bulk_refuse(request, _("A sale has no supplier. Select purchases only."))
             return _back(request)
         sid = request.POST.get("supplier") or ""
-        supplier = (Partner.objects.filter(pk=sid, role__in=Partner.SUPPLIERS).first()
+        supplier = (Partner.objects.filter(pk=sid, is_supplier=True).first()
                     if sid.isdigit() else None)
         if supplier is None:
             _bulk_refuse(request, _("Choose a supplier."))
@@ -8640,7 +8542,7 @@ def invoice_bulk_edit(request):
             _bulk_refuse(request, _("A purchase has no customer. Select sales only."))
             return _back(request)
         cid = request.POST.get("customer") or ""
-        customer = Customer.objects.filter(pk=cid).first() if cid.isdigit() else None
+        customer = Partner.objects.filter(pk=cid, is_customer=True).first() if cid.isdigit() else None
         if customer is None:
             _bulk_refuse(request, _("Choose a customer."))
             return _back(request)
@@ -8684,11 +8586,11 @@ def invoice_bulk_edit(request):
         if image is not None and (inv.image.name or "") != image:
             inv.image = image or None
             moved.append(gettext_noop("Thumbnail"))
-        if "supplier" in picked and inv.supplier_id != supplier.pk:
-            inv.supplier = supplier
+        if "supplier" in picked and inv.partner_id != supplier.pk:
+            inv.partner = supplier
             moved.append(field_labels["supplier"])
-        if "customer" in picked and inv.customer_id != customer.pk:
-            inv.customer = customer
+        if "customer" in picked and inv.partner_id != customer.pk:
+            inv.partner = customer
             moved.append(field_labels["customer"])
         if "date" in picked and inv.date != date:
             inv.date = date
@@ -8939,7 +8841,7 @@ def _sell(line, picked, pile, amount):
     loc = place if isinstance(place, Location) else None
     for obj in (Assembly if line.assembly_blueprint_id else Item).objects.filter(pk__in=picked):
         before = _place(obj)
-        obj.sale_line, obj.customer, obj.due_date = line, invoice.customer, None
+        obj.sale_line, obj.customer, obj.due_date = line, invoice.partner, None
         obj.assigned_location, obj.assigned_user = loc, None if loc else place
         obj.save()
         log_activity(obj, Verb.EDITED, "sold", target=invoice, inv=invoice.display_name)
@@ -8957,7 +8859,7 @@ def _blueprint_search_q(q):
 # One unit's price before any quantity discount, from the same supplier _invoice_option picks.
 def _base_price(blueprint, invoice):
     option = (BlueprintSupplier.objects.filter(blueprint=OuterRef(OuterRef(blueprint)))
-              .order_by(Case(When(supplier_id=invoice.supplier_id, then=Value(0)), default=Value(1)),
+              .order_by(Case(When(supplier_id=invoice.partner_id, then=Value(0)), default=Value(1)),
                         "position", "id").values("pk")[:1])
     return Subquery(PriceTier.objects.filter(blueprint_supplier=Subquery(option))
                     .order_by("min_qty").values("unit_price")[:1])
@@ -9107,7 +9009,7 @@ def invoice_lines(request, pk):
 # The invoice's own supplier when it sells this blueprint, else the preferred one: a price to check, not a quote.
 def _invoice_option(bp, invoice):
     options = list(bp.supplier_options.all())
-    return next((o for o in options if o.supplier_id == invoice.supplier_id), options[0] if options else None)
+    return next((o for o in options if o.supplier_id == invoice.partner_id), options[0] if options else None)
 
 
 # None on a sale: the catalog holds what suppliers charge, never a selling price.
@@ -10193,19 +10095,19 @@ def maintenance_checklist(request, pk):
 
 # Only entities with pages of their own: restoring a part row alone means nothing.
 _TRASH_TYPES = ("item", "itemblueprint", "assembly", "assemblyblueprint", "invoice",
-                "maintenance", "category", "partner", "location", "customer")
+                "maintenance", "category", "partner", "location")
 
 _trash_model = entity_model
 
 # Parents before children, so one restore can bring back a row and what it belongs to.
-_RESTORE_ORDER = ("category", "partner", "location", "customer", "itemblueprint",
+_RESTORE_ORDER = ("category", "partner", "location", "itemblueprint",
                   "assemblyblueprint", "assembly", "item", "invoice", "maintenance")
 
 # Restoring a child while its parent is in the trash would put a live row behind a dead one.
 _TRASH_PARENTS = {
     "item": ("blueprint", "assembly"),
     "assembly": ("blueprint",),
-    "invoice": ("supplier", "customer"),
+    "invoice": ("partner",),
     "maintenance": ("serviced_assembly", "serviced_item", "maintainer_partner"),
 }
 
@@ -11043,11 +10945,11 @@ def phone_assign_find(request, pk):
 @perms.require("invoices")
 def phone_invoice_list(request):
     q = (request.GET.get("q") or "").strip()
-    qs = Invoice.objects.select_related("supplier", "customer")
+    qs = Invoice.objects.select_related("partner")
     rows = []
     for inv in (_id_found(qs, q) if q else qs.none()):
         rows.append({"url": reverse("phone_invoice", args=[inv.pk]), "name": inv.display_name,
-                     "id_note": _id_note(inv), "sub": "%s, %s" % (inv.party.name, day(inv.date)),
+                     "id_note": _id_note(inv), "sub": "%s, %s" % (inv.partner.name, day(inv.date)),
                      "right": inv.get_delivery_display(), "state": inv.delivery,
                      "icon": "icons/lucide/invoice.html"})
     ctx = {"rows": rows, "q": q, "title": _("Invoices - Add items"), "placeholder": _("Invoice ID")}

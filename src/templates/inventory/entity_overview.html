@@ -24,6 +24,8 @@
         <div class="field-text is-lines">{% for s in r.states %}<div><span class="state-icon" role="img" aria-label="{{ s.label }}">{% include s.icon %}</span>{{ s.label }}</div>{% endfor %}</div>
         {% elif r.pill %}
         <div class="field-text"><span class="state-pill state-{{ r.pill }}">{{ r.text }}</span></div>
+        {% elif r.pills %}
+        <div class="field-text">{% for key, label in r.pills %}<span class="state-pill state-{{ key }}">{{ label }}</span>{% endfor %}</div>
         {% elif r.lines %}
         <div class="field-text is-lines">{{ r.text|default:"-" }}</div>
         {% elif r.links %}

@@ -41,7 +41,7 @@
       {% if 'thumb' in shown %}<td class="col-thumb">{% include "inventory/_thumb.html" with image=a.image %}</td>{% endif %}
       {% if 'name' in shown %}<td class="col-name">{{ a.display_name }}</td>{% endif %}
       {% if 'blueprint' in shown %}<td class="muted"><a class="ref-link" href="{% url 'inventory:assembly_blueprint_preview' a.blueprint.id %}" data-no-row>{{ a.blueprint.name }}</a></td>{% endif %}
-      {% if 'customer' in shown %}<td class="muted">{% if a.customer %}<a class="ref-link" href="{% url 'inventory:customer_preview' a.customer.id %}" data-no-row>{{ a.customer.name }}</a>{% endif %}</td>{% endif %}
+      {% if 'customer' in shown %}<td class="muted">{% if a.customer %}<a class="ref-link" href="{% url 'inventory:partner_preview' a.customer.id %}" data-no-row>{{ a.customer.name }}</a>{% endif %}</td>{% endif %}
       {% if 'manufacturer' in shown %}<td class="muted">{% if a.manufacturer %}<a class="ref-link" href="{% url 'inventory:partner_preview' a.manufacturer.id %}" data-no-row>{{ a.manufacturer.name }}</a>{% endif %}</td>{% endif %}
       {% if 'assigned' in shown %}<td class="muted">{% include "inventory/_assigned_cell.html" with hop=a.assigned stop=1 pill=a.place_state %}</td>{% endif %}
       {% if 'progress' in shown %}<td class="col-num muted">{% if a.build_total %}{{ a.build_done }}/{{ a.build_total }}{% else %}{% trans "N/A" %}{% endif %}</td>{% endif %}

@@ -29,7 +29,7 @@
         <td class="col-thumb">{% include "inventory/_thumb.html" with image=a.image %}</td>
         <td>{{ a.display_name }}</td>
         <td class="muted"><a class="ref-link" href="{% url 'inventory:assembly_blueprint_preview' a.blueprint.id %}" data-no-row>{{ a.blueprint.name }}</a></td>
-        <td class="muted">{% if a.customer %}<a class="ref-link" href="{% url 'inventory:customer_preview' a.customer.id %}" data-no-row>{{ a.customer.name }}</a>{% endif %}</td>
+        <td class="muted">{% if a.customer %}<a class="ref-link" href="{% url 'inventory:partner_preview' a.customer.id %}" data-no-row>{{ a.customer.name }}</a>{% endif %}</td>
         <td class="muted">{% include "inventory/_assigned_to.html" with location=a.assigned_location assigned_user=a.assigned_user stop=1 only %}</td>
         <td class="col-actions">
           <div class="actions-cell">
