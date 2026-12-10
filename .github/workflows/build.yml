@@ -1,5 +1,6 @@
 # Builds the image and pushes it to GHCR under the name of the repo that runs it, so a fork publishes to its own.
 # Tag 0.9.0 (no v) on a commit in main: <repo>:0.9.0 and :latest, version 0.9.0. A tag anywhere else fails the run.
+# A tag's run then publishes that version's docs to jaitool.com (pages.yml).
 # A push to dev or a manual run: <repo>-dev:<branch>-latest and :<branch>-<sha>, version <branch>-<sha>.
 # Builds that are not releases get a package of their own, as GitHub features a package's newest upload on its page.
 # A manual run on main fails: main is built only from a version tag.
@@ -16,9 +17,10 @@ permissions:
   packages: write
 
 # A newer push cancels the older run of the same branch, so :<branch>-latest is always its newest commit.
+# A tag's run is never cut off, as it also publishes the docs.
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
 
 jobs:
   build:
@@ -79,3 +81,16 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: APP_VERSION=${{ steps.version.outputs.app }}
+
+  pages:
+    needs: build
+    if: github.ref_type == 'tag'
+    uses: ./.github/workflows/pages.yml
+    with:
+      version: ${{ github.ref_name }}
+      latest: true
+    # pages.yml can only narrow these: mike pushes to gh-pages, deploy-pages publishes.
+    permissions:
+      contents: write
+      pages: write
+      id-token: write

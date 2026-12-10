@@ -1,16 +1,20 @@
 # Builds jaitool.com from docs/ and publishes it to GitHub Pages: docs/home/ as the main page, the docs under /documentation/.
-# Runs once Build has published a version's image, from that tag's commit, so the docs go live with the release.
+# Build calls it once a version tag's image is published, from that tag's commit, so the docs go live with the release.
 # Every version's docs stay on the gh-pages branch, written there by mike: /documentation/<version>/, latest for the
 # newest release, and /documentation/ sending readers on to latest. A release adds its version and moves latest to it.
 # A manual run publishes the branch or tag it is started from as the version it is given, such as a fix to that
-# version's docs, and leaves latest where it is.
-# Only runs from main, the default branch, as GitHub starts workflow_run from there. docs/ never goes into the image.
+# version's docs, and leaves latest where it is. docs/ never goes into the image.
 name: Pages
 
 on:
-  workflow_run:
-    workflows: [Build]
-    types: [completed]
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      latest:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       version:
@@ -20,26 +24,18 @@ on:
 permissions:
   contents: read
 
-# One publish at a time. A running publish is never cut off halfway; the newer run waits for it.
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   build:
-    # Build runs for version tags and for pushes to dev: only a successful tag build publishes.
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
-      github.event.workflow_run.head_branch != 'dev')
     runs-on: ubuntu-latest
     # mike pushes each version to gh-pages.
     permissions:
       contents: write
+    # One publish at a time. A running publish is never cut off halfway; the newer one waits for it.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: actions/setup-python@v7
         with:
@@ -52,14 +48,14 @@ jobs:
 
       - name: Publish this version with mike
         env:
-          VERSION: ${{ inputs.version || github.event.workflow_run.head_branch }}
-          ALIAS: ${{ github.event_name == 'workflow_run' && 'latest' || '' }}
+          VERSION: ${{ inputs.version }}
+          ALIAS: ${{ inputs.latest && 'latest' || '' }}
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898283+github-actions[bot]@users.noreply.github.com
         run: |
           printf '%s' "$VERSION" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+' \
             || { echo "::error::$VERSION is not a version such as 0.9.4, nothing was published."; exit 1; }
-          sh docs/build.sh mike deploy --deploy-prefix documentation --update-aliases --push "$VERSION" $ALIAS
+          sh docs/build.sh mike deploy --deploy-prefix documentation --update-aliases --push "$VERSION" ${ALIAS:+"$ALIAS"}
           sh docs/build.sh mike set-default --deploy-prefix documentation --allow-undefined --push latest
 
       # GitHub Pages shows only the root's 404.html, for every missing address on the site.
