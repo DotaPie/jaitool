@@ -62,6 +62,10 @@ nav = [
 [project.extra.status]
 admin = "Admin only"
 
+# The version menu: it reads versions.json, which mike writes beside the versions' folders on gh-pages (see pages.yml).
+[project.extra.version]
+provider = "mike"
+
 [project.theme]
 custom_dir = "generated"
 language = "en"

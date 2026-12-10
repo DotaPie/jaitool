@@ -1,9 +1,13 @@
 # ---------------------------------------------------------------------------
 # What every template sees, settings only: the error pages render through this, with no database.
 # ---------------------------------------------------------------------------
+import re
+
 from django.conf import settings
 
-DOCS_URL = "https://jaitool.com/documentation/"
+# A release opens the docs of its own version, any other build those of the latest release.
+_DOCS_VERSION = settings.APP_VERSION if re.fullmatch(r"\d+\.\d+\.\d+", settings.APP_VERSION) else "latest"
+DOCS_URL = f"https://jaitool.com/documentation/{_DOCS_VERSION}/"
 
 # The pages whose address the docs do not follow.
 _DOCS_PAGES = {"home": "overview/", "field_schema": "inventory/custom-fields/#section",

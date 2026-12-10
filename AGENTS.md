@@ -123,7 +123,8 @@ src/
 storage/          media/ + backups/, bind-mounted under /app/storage
 deploy-examples/  prod/docker/postgres-bundled, prod/docker/postgres-external, dev/docker: compose + .env.example each
 dev-tools/        init-dev-linux-debian.sh (dev's compose and .env into the root, then up), vendor.sh
-docs/             jaitool.com: the docs (Zensical, pages/) and home/; pages.yml publishes them on a release, never in the image
+docs/             jaitool.com: the docs (Zensical, pages/) and home/; pages.yml publishes them on a release, never in the image,
+                  each release's docs as a version of their own (mike, on the gh-pages branch)
 ```
 
 - `core/models.py`: `BaseModel` (soft delete, history, audit columns), `SystemSettings`, `FieldSchema`,
