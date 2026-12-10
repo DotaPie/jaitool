@@ -11,7 +11,7 @@ gunicorn==27.0.1
 
 # QR codes and the bulk label PDF.
 segno==1.6.6
-reportlab==5.1.2
+reportlab==5.1.3
 
 # The s3 and azure file stores (MEDIA_STORAGE_BACKEND, BACKUP_STORAGE_BACKEND). Installed always, so
 # switching is a .env edit.
@@ -21,7 +21,7 @@ django-storages[s3,azure]==1.14.6
 django-axes==9.1.0
 
 # Two-factor sign-in codes (TOTP).
-pyotp==2.12.2
+pyotp==2.12.4
 
 # Encrypts the stored secrets: two-factor keys and the SMTP password (core.crypto).
 cryptography==50.0.2
