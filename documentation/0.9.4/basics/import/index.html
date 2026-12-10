@@ -1,0 +1,2581 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for JAI Tool, a simple, self-hosted inventory app for small teams.">
+      
+      
+      
+        <link rel="canonical" href="https://jaitool.com/documentation/0.9.4/basics/import/">
+      
+      
+      
+      
+        <link rel="prev" href="../records/">
+      
+      
+        <link rel="next" href="../../inventory/custom-fields/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.svg">
+      <meta name="generator" content="zensical-0.1.5">
+    
+    
+      
+        <title>Import from CSV - JAI Tool</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/theme.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="JAI Tool" class="md-header__button md-logo" aria-label="JAI Tool" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -4 267 61"><path d="M25 5V37A10 10 0 0 1 5 37M40 47L55 5L70 47M86 5V47M118 5H149.6M133.8 5V47M250 2V37A10 10 0 0 0 260 47" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M238.83 29.12Q239.58 32.75 238.4 36.31Q237.22 39.86 236.92 42.02Q236.61 44.18 234.75 45.63Q232.88 47.07 231.65 48.68Q230.43 50.29 227.52 51.12Q224.62 51.96 221.34 52.66Q218.06 53.37 213.69 53.58Q209.33 53.78 202.04 53.99Q194.75 54.19 187.28 54.24Q179.82 54.29 175.84 53.65Q171.85 53 168.72 52.25Q165.59 51.5 162.39 50.87Q159.18 50.23 157.43 48.83Q155.68 47.43 153.86 45.92Q152.04 44.42 151.05 42.32Q150.07 40.23 150.52 36.49Q150.97 32.75 150.77 29.05Q150.57 25.35 151.94 23.39Q153.31 21.43 154.27 19.67Q155.22 17.9 157.4 16.68Q159.57 15.46 161.91 14.3Q164.25 13.14 167.81 12.6Q171.37 12.07 175.84 11.99Q180.3 11.91 187.53 11.21Q194.75 10.51 202.11 11.02Q209.47 11.52 214.08 11.55Q218.69 11.58 221.91 12.39Q225.14 13.21 227.42 14.39Q229.7 15.57 232.04 16.72Q234.38 17.86 235.12 19.69Q235.85 21.52 236.97 23.51Q238.09 25.49 238.83 29.12Z" fill="#c48d4c"/><rect x="159.5" y="18" width="75" height="30" rx="15" fill="#17191e"/><g transform="rotate(7 182 33)"><path d="M170.3 33Q182 15 193.7 33Q182 51 170.3 33Z" fill="#ffd23f"/><ellipse cx="182" cy="33" rx="2.34" ry="7.56" fill="#17191e"/><circle cx="177.32" cy="29.94" r="1.4" fill="#fff"/></g><g transform="rotate(-7 212 33)"><path d="M200.3 33Q212 15 223.7 33Q212 51 200.3 33Z" fill="#ffd23f"/><ellipse cx="212" cy="33" rx="2.34" ry="7.56" fill="#17191e"/><circle cx="207.32" cy="29.94" r="1.4" fill="#fff"/></g></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            JAI Tool
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Import from CSV
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/DotaPie/jaitool" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.995 7.995 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    DotaPie/jaitool
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/" class="md-tabs__link">
+          
+  
+  Getting started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../tables/" class="md-tabs__link">
+          
+  
+  Basics
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../overview/" class="md-tabs__link">
+          
+  
+  App
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="JAI Tool" class="md-nav__button md-logo" aria-label="JAI Tool" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -4 267 61"><path d="M25 5V37A10 10 0 0 1 5 37M40 47L55 5L70 47M86 5V47M118 5H149.6M133.8 5V47M250 2V37A10 10 0 0 0 260 47" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M238.83 29.12Q239.58 32.75 238.4 36.31Q237.22 39.86 236.92 42.02Q236.61 44.18 234.75 45.63Q232.88 47.07 231.65 48.68Q230.43 50.29 227.52 51.12Q224.62 51.96 221.34 52.66Q218.06 53.37 213.69 53.58Q209.33 53.78 202.04 53.99Q194.75 54.19 187.28 54.24Q179.82 54.29 175.84 53.65Q171.85 53 168.72 52.25Q165.59 51.5 162.39 50.87Q159.18 50.23 157.43 48.83Q155.68 47.43 153.86 45.92Q152.04 44.42 151.05 42.32Q150.07 40.23 150.52 36.49Q150.97 32.75 150.77 29.05Q150.57 25.35 151.94 23.39Q153.31 21.43 154.27 19.67Q155.22 17.9 157.4 16.68Q159.57 15.46 161.91 14.3Q164.25 13.14 167.81 12.6Q171.37 12.07 175.84 11.99Q180.3 11.91 187.53 11.21Q194.75 10.51 202.11 11.02Q209.47 11.52 214.08 11.55Q218.69 11.58 221.91 12.39Q225.14 13.21 227.42 14.39Q229.7 15.57 232.04 16.72Q234.38 17.86 235.12 19.69Q235.85 21.52 236.97 23.51Q238.09 25.49 238.83 29.12Z" fill="#c48d4c"/><rect x="159.5" y="18" width="75" height="30" rx="15" fill="#17191e"/><g transform="rotate(7 182 33)"><path d="M170.3 33Q182 15 193.7 33Q182 51 170.3 33Z" fill="#ffd23f"/><ellipse cx="182" cy="33" rx="2.34" ry="7.56" fill="#17191e"/><circle cx="177.32" cy="29.94" r="1.4" fill="#fff"/></g><g transform="rotate(-7 212 33)"><path d="M200.3 33Q212 15 223.7 33Q212 51 200.3 33Z" fill="#ffd23f"/><ellipse cx="212" cy="33" rx="2.34" ry="7.56" fill="#17191e"/><circle cx="207.32" cy="29.94" r="1.4" fill="#fff"/></g></svg>
+
+    </a>
+    JAI Tool
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/DotaPie/jaitool" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.995 7.995 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    DotaPie/jaitool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../getting-started/" class="md-nav__link ">
+              
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting started
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Getting started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/install/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Install with Docker
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  First-run setup
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../login/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5" /><path d="M15 12H3" /><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Signing in
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Basics
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Basics
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tables/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Tables
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../records/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Records
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Import from CSV
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Import from CSV
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Importing step by step
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#template" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The template
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        File rules
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Referring to other records
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#custom-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Custom field columns
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Errors
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sections" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Sections with an import
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Columns of each import
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inventory/custom-fields/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6" /><path d="M4 2h10" /><rect x="4" y="18" width="16" height="4" rx="1" /><rect x="4" y="6" width="16" height="4" rx="1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Custom fields
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../labels/" class="md-nav__link">
+        
+  
+  
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1" /><rect width="5" height="5" x="16" y="3" rx="1" /><rect width="5" height="5" x="3" y="16" rx="1" /><path d="M21 16h-3a2 2 0 0 0-2 2v3" /><path d="M21 21v.01" /><path d="M12 7v3a2 2 0 0 1-2 2H7" /><path d="M3 12h.01" /><path d="M12 3h.01" /><path d="M12 16v.01" /><path d="M16 12h1" /><path d="M21 12v.01" /><path d="M12 21v-1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  QR labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  App
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  App
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../overview/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../inventory/items/" class="md-nav__link ">
+              
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Items
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Items
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inventory/item-blueprints/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3a2 2 0 0 0-2 2" /><path d="M19 3a2 2 0 0 1 2 2" /><path d="M21 19a2 2 0 0 1-2 2" /><path d="M5 21a2 2 0 0 1-2-2" /><path d="M9 3h1" /><path d="M9 21h1" /><path d="M14 3h1" /><path d="M14 21h1" /><path d="M3 9v1" /><path d="M21 9v1" /><path d="M3 14v1" /><path d="M21 14v1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Item blueprints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inventory/items/individual/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Individual items
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inventory/item-blueprints/individual/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3a2 2 0 0 0-2 2" /><path d="M19 3a2 2 0 0 1 2 2" /><path d="M21 19a2 2 0 0 1-2 2" /><path d="M5 21a2 2 0 0 1-2-2" /><path d="M9 3h1" /><path d="M9 21h1" /><path d="M14 3h1" /><path d="M14 21h1" /><path d="M3 9v1" /><path d="M21 9v1" /><path d="M3 14v1" /><path d="M21 14v1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Individual blueprints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inventory/items/lots/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><circle cx="12" cy="12" r="4" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Lot items
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inventory/item-blueprints/lots/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3a2 2 0 0 0-2 2" /><path d="M19 3a2 2 0 0 1 2 2" /><path d="M21 19a2 2 0 0 1-2 2" /><path d="M5 21a2 2 0 0 1-2-2" /><path d="M9 3h1" /><path d="M9 21h1" /><path d="M14 3h1" /><path d="M14 21h1" /><path d="M3 9v1" /><path d="M21 9v1" /><path d="M3 14v1" /><path d="M21 14v1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Lot blueprints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inventory/order-list/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M12 11h4" /><path d="M12 16h4" /><path d="M8 11h.01" /><path d="M8 16h.01" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Order list
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Assemblies
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Assemblies
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inventory/assemblies/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2" /><rect x="14" y="2" width="8" height="8" rx="1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Assemblies
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inventory/assembly-blueprints/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3a2 2 0 0 0-2 2" /><path d="M19 3a2 2 0 0 1 2 2" /><path d="M21 19a2 2 0 0 1-2 2" /><path d="M5 21a2 2 0 0 1-2-2" /><path d="M9 3h1" /><path d="M9 21h1" /><path d="M14 3h1" /><path d="M14 21h1" /><path d="M3 9v1" /><path d="M21 9v1" /><path d="M3 14v1" /><path d="M21 14v1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Assembly blueprints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inventory/invoices/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 16H8" /><path d="M14 8H8" /><path d="M16 12H8" /><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Invoices
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inventory/maintenance/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Maintenance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inventory/categories/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Categories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inventory/partners/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3" /><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /><path d="m21 3 1 11h-2" /><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /><path d="M3 4h8" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Partners
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inventory/locations/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Locations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inventory/users/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15H6a4 4 0 0 0-4 4v2" /><path d="m14.305 16.53.923-.382" /><path d="m15.228 13.852-.923-.383" /><path d="m16.852 12.228-.383-.923" /><path d="m16.852 17.772-.383.924" /><path d="m19.148 12.228.383-.923" /><path d="m19.53 18.696-.382-.924" /><path d="m20.772 13.852.924-.383" /><path d="m20.772 16.148.924.383" /><circle cx="18" cy="15" r="3" /><circle cx="9" cy="7" r="4" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  User management
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../inventory/trash/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Restore deleted
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../label-design/" class="md-nav__link">
+        
+  
+  
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1" /><rect width="5" height="5" x="16" y="3" rx="1" /><rect width="5" height="5" x="3" y="16" rx="1" /><path d="M21 16h-3a2 2 0 0 0-2 2v3" /><path d="M21 21v.01" /><path d="M12 7v3a2 2 0 0 1-2 2H7" /><path d="M3 12h.01" /><path d="M12 3h.01" /><path d="M12 16v.01" /><path d="M16 12h1" /><path d="M21 12v.01" /><path d="M12 21v-1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Label design
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../system-settings/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  System settings
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../system-settings/backups/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13v8" /><path d="M20 8v11a2 2 0 01-2 2h-2" /><path d="M4 8v11a2 2 0 002 2h2" /><path d="m9 16 3-3 3 3" /><rect x="2" y="3" width="20" height="5" rx="1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Backup & Restore
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../profile/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="10" r="3" /><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  User settings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../phone/" class="md-nav__link">
+        
+  
+  
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Phone app
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#steps" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Importing step by step
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#template" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The template
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        File rules
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Referring to other records
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#custom-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Custom field columns
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Errors
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sections" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Sections with an import
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#columns" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Columns of each import
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../tables/" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Basics
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="import-from-csv">Import from CSV<a class="headerlink" href="#import-from-csv" title="Permanent link">&para;</a></h1>
+<p>Most sections can add many records at once from a CSV file, a spreadsheet saved as CSV.
+Click <strong>Import</strong> (<span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg>
+</span>) in the section's table toolbar.
+You need <strong>Create/Edit</strong> in the section's area; the import of <strong>User management</strong> is for admins only.
+Without the rung the button is greyed out.</p>
+<p>This page explains what every import shares.
+Each section's page explains its own columns in detail.</p>
+<p><a href="../../assets/screenshots/table-import.png"><img alt="Import dialog on Individual items" src="../../assets/screenshots/table-import.png" /></a></p>
+<h2 id="steps">Importing step by step<a class="headerlink" href="#steps" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Open the section's table and click <strong>Import</strong>.</li>
+<li>If the dialog shows <strong>Select template</strong>, pick what the file holds: the records themselves, or what goes on one of their tabs, such as supplier prices or checklist entries.</li>
+<li>If it shows <strong>Template for</strong>, pick the blueprint, or the field type, whose columns you want to see.</li>
+<li>Click <strong>Download template</strong> (<span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+</span>) and fill the file in a spreadsheet, one record per row, under the header row.</li>
+<li>Save it as CSV.</li>
+<li>Drag the file onto the dialog's drop area, or click the area to choose it.</li>
+<li>Click <strong>Import</strong> (<span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg>
+</span>).
+   It stays greyed out until a file is chosen.</li>
+</ol>
+<p>If every row is fine, a green message says how many rows were imported, such as "12 rows imported", and the table reloads.
+If not, nothing is imported and the dialog lists the problems; see <a href="#errors">Errors</a>.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Try a file with two or three rows first.
+Once they come out right, import the rest.</p>
+</div>
+<h2 id="template">The template<a class="headerlink" href="#template" title="Permanent link">&para;</a></h2>
+<p>The dialog's guide table has two columns:</p>
+<ul>
+<li><strong>CSV column</strong>: the name to put in the header row.
+  A red <strong>*</strong> marks a required column, and <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></svg>
+</span> a column whose value no other record may share.</li>
+<li><strong>Note</strong>: what goes in the cell, what a blank cell means ("Blank means ..."), and any rules.</li>
+</ul>
+<p><strong>Download template</strong> gives a CSV file with just the header row.</p>
+<p>The header row follows these rules:</p>
+<ul>
+<li>Every required column must be there.</li>
+<li>Optional columns may be left out, and columns may come in any order.</li>
+<li>Upper and lower case in the names don't matter.</li>
+<li>A column the import does not know is refused, and so is a name used twice.</li>
+</ul>
+<p>The column names are the same in every language, such as <code>name</code>, <code>item_blueprint_name</code> or <code>assigned_to</code>.
+<code>name</code> is always the row's own name; a column naming another record is named after its kind, such as <code>category_name</code> or <code>assembly_blueprint_name</code>.</p>
+<p>A template other than the records one is named after the record tab it fills, such as <strong>Suppliers &amp; Pricing</strong> or <strong>Checklist</strong>.
+Where a tab adds several kinds of rows, each kind has its own template, such as <strong>Add items - Non-stock</strong> on <strong>Invoices</strong>.</p>
+<p><strong>Template for</strong> changes only the guide and the downloaded template:</p>
+<ul>
+<li>On <strong>Individual items</strong>, <strong>Lot items</strong> and <strong>Assemblies</strong> it picks a blueprint, and the guide adds that blueprint's custom field columns.
+  One file may still mix blueprints: each row reads the custom fields of its own blueprint.</li>
+<li>On a <strong>Custom fields</strong> template it picks a field type, and the guide then lists only the columns that type reads.
+  One file may still mix types.</li>
+</ul>
+<h2 id="rules">File rules<a class="headerlink" href="#rules" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>What JAI Tool accepts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Encoding</td>
+<td>UTF-8, with or without the byte-order mark Excel adds to "CSV UTF-8", or Windows-1250.</td>
+</tr>
+<tr>
+<td>Separator</td>
+<td>Comma, semicolon or tab. JAI Tool picks the one used most in the header row.</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>At most 5 MB and 2000 rows. Blank rows are skipped and don't count.</td>
+</tr>
+<tr>
+<td>Rows</td>
+<td>No row may have more cells than the header has columns, and no value may sit in a column without a name.</td>
+</tr>
+<tr>
+<td>Spaces</td>
+<td>Spaces at the start and end of a cell are ignored.</td>
+</tr>
+</tbody>
+</table>
+<p>Cells:</p>
+<table>
+<thead>
+<tr>
+<th>Kind of cell</th>
+<th>How to write it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Yes or no</td>
+<td><code>true</code> or <code>false</code>, in any case. A blank cell means false, unless the Note says otherwise.</td>
+</tr>
+<tr>
+<td>Number</td>
+<td>Digits, with a dot or a comma as decimal mark: <code>12.5</code> or <code>12,5</code>. Spaces are ignored, so <code>1 234,50</code> works; <code>1,234.50</code> does not.</td>
+</tr>
+<tr>
+<td>Whole number</td>
+<td>Digits only.</td>
+</tr>
+<tr>
+<td>Date</td>
+<td>The date format set in <a href="../../system-settings/#general">System settings</a>, shown in the Note, such as <code>YYYY-MM-DD</code>. Leading zeros and spaces may be left out, so <code>6. 10. 2026</code> reads in the <code>DD.MM.YYYY</code> format. Month names are the English three-letter ones.</td>
+</tr>
+<tr>
+<td>A choice</td>
+<td>One of the values the Note lists, written exactly as shown, such as <code>unpaid</code> or <code>paid</code>.</td>
+</tr>
+<tr>
+<td>Several values</td>
+<td>Separated by a vertical bar; see below.</td>
+</tr>
+<tr>
+<td>Another record</td>
+<td>Its name; see <a href="#references">Referring to other records</a>.</td>
+</tr>
+</tbody>
+</table>
+<p>A cell with several values separates them with a vertical bar, such as <code>ann@example.com|bob@example.com</code>.
+Names may contain spaces and commas, so the bar is the only separator.</p>
+<p>A cell exported by JAI Tool may start with an apostrophe before <code>=</code>, <code>+</code>, <code>-</code> or <code>@</code>; see <a href="../tables/#export">Export filtered rows</a>.
+The import removes that apostrophe, so exported values come back as they were.</p>
+<h2 id="references">Referring to other records<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<p>A cell that names another record, such as a blueprint, partner or location, takes that record's name.
+Its column is named after the kind, such as <code>item_blueprint_name</code> or <code>location_name</code>, and the Note says it too, such as "Item blueprint name" or "Location name".
+A column naming a partner is named after the role it needs, such as <code>supplier_name</code> or <code>customer_name</code>.</p>
+<ul>
+<li>Upper and lower case don't matter.</li>
+<li>Users are named by email address.</li>
+<li>A record without a name of its own is named as the app shows it, such as <code>Sensor hub board v2 #143</code>.</li>
+<li>The record must exist, or the row is refused: "There is no partner "Acme"."</li>
+<li>It must also be allowed in that place, as the Note says, such as "Partner name (must be supplier)" or "Partner name (must be customer)".
+  A partner without that role is refused, such as "This partner is not a supplier." or "This partner is not a customer."; so is a location that isn't a warehouse location where the Note asks for one.</li>
+</ul>
+<p>Some columns take more than one kind of record:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>What it takes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>assigned_to</code></td>
+<td>An email address means a user; anything else is a location name. No record name may be an email address, so the two never mix. On <strong>Lot items</strong> only a warehouse location.</td>
+</tr>
+<tr>
+<td><code>serviced</code></td>
+<td>The name of an assembly or of an individual item (<strong>Maintenance</strong>).</td>
+</tr>
+<tr>
+<td><code>maintainer</code></td>
+<td>User emails separated by a vertical bar, a partner name, or any other text, which is saved as written (<strong>Maintenance</strong>).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="custom-fields">Custom field columns<a class="headerlink" href="#custom-fields" title="Permanent link">&para;</a></h2>
+<p>Each <a href="../../inventory/custom-fields/">custom field</a> is a column named <code>cf_</code> followed by the field's key, such as <code>cf_serial_number</code> for a field labelled "Serial number".
+The key comes from the label the field had when it was created, and renaming the field keeps it, so take the names from the template.</p>
+<ul>
+<li>In <strong>Categories</strong>, <strong>Partners</strong>, <strong>Locations</strong>, <strong>Invoices</strong>, <strong>Maintenance</strong> and <strong>User management</strong>, the section's fields are in the records template.</li>
+<li>In <strong>Individual items</strong>, <strong>Lot items</strong> and <strong>Assemblies</strong>, the template lists the fields of the blueprint picked in <strong>Template for</strong>.
+  A value in a field the row's blueprint does not have is refused: "<em>blueprint</em> has no such field. Leave it blank on this row."</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Field type</th>
+<th>Cell</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Text</strong></td>
+<td>Any text. If the field is unique, no other record may use the value; for blueprint fields, no other record of the same blueprint.</td>
+</tr>
+<tr>
+<td><strong>Checkbox</strong></td>
+<td><code>true</code> or <code>false</code>.</td>
+</tr>
+<tr>
+<td><strong>Radio</strong>, <strong>Dropdown</strong></td>
+<td>Exactly one of the options the Note lists, or blank.</td>
+</tr>
+<tr>
+<td><strong>Date</strong></td>
+<td>A date in the system's date format.</td>
+</tr>
+</tbody>
+</table>
+<p>To create or change the fields themselves from a file, pick the <strong>Custom fields</strong> template; its columns are below.</p>
+<h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
+<p>An import is all or nothing.
+JAI Tool checks every row; if any row has a problem, nothing at all is imported, a red message says "Nothing imported", and the dialog lists every problem it found.</p>
+<ul>
+<li>A problem in a row reads "Row 5, customer_name: There is no partner "Acme"."
+  Row numbers are the spreadsheet's own: the header is row 1, and blank rows count.</li>
+<li>A problem with the whole file has no row, such as "The file is larger than 5 MB.", "The file is not text. Save it from Excel as CSV." or "Two columns have the same name."</li>
+<li>A problem in the header names the column, such as "Unknown column. The template lists the columns this import takes." or "This column is required."</li>
+<li>The first 100 problems are listed, then "And 12 more problems."</li>
+</ul>
+<p>Fix the file and import it again; nothing from the failed attempt was saved.</p>
+<p>Other rules:</p>
+<ul>
+<li>The records templates only create records.
+  A name another record already uses is refused, such as "Another category already uses this name."; change existing records in the app, or with <a href="../tables/#edit">Edit multiple</a>.</li>
+<li>A file may not name the same record twice, such as two rows with one name: "Row 3 already has this name."</li>
+<li>A blank cell takes the default the Note gives ("Blank means ...").</li>
+</ul>
+<p>Some other templates can also change existing data: <strong>Suppliers &amp; Pricing</strong>, <strong>Custom fields</strong>, <strong>Add blueprints</strong>, the <strong>Add items</strong> templates of invoices, <strong>Checklist</strong> and <strong>Permissions</strong>.
+In these, a blank cell usually keeps the existing value; the Note says so per column.
+When a file would change existing rows, the dialog warns first, such as "This import will also update 3 existing rows.", and shows <strong>Slide to confirm</strong>.
+Drag the slider all the way to the right to import.
+Choosing another file cancels the warning.</p>
+<p>Every record an import creates gets a <strong>Created</strong> entry in its <a href="../records/#history">History</a>, as if made by hand.
+New accounts from the <strong>User management</strong> import are emailed a link to choose a password when email is set up; otherwise each account's link is on its <strong>Actions</strong> tab, see <a href="../../inventory/users/#password">User management</a>.</p>
+<h2 id="sections">Sections with an import<a class="headerlink" href="#sections" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Section</th>
+<th>Select template</th>
+<th>Template for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Items</strong> &gt; <strong>Individual items</strong></td>
+<td></td>
+<td>The blueprint</td>
+</tr>
+<tr>
+<td><strong>Items</strong> &gt; <strong>Lot items</strong></td>
+<td></td>
+<td>The blueprint</td>
+</tr>
+<tr>
+<td><strong>Items</strong> &gt; <strong>Individual blueprints</strong></td>
+<td><strong>Blueprints</strong>, <strong>Suppliers &amp; Pricing</strong>, <strong>Custom fields</strong></td>
+<td>The field type (<strong>Custom fields</strong>)</td>
+</tr>
+<tr>
+<td><strong>Items</strong> &gt; <strong>Lot blueprints</strong></td>
+<td><strong>Blueprints</strong>, <strong>Suppliers &amp; Pricing</strong>, <strong>Custom fields</strong></td>
+<td>The field type (<strong>Custom fields</strong>)</td>
+</tr>
+<tr>
+<td><strong>Assemblies</strong> &gt; <strong>Assemblies</strong></td>
+<td><strong>Assemblies</strong>, <strong>Add items - Existing items</strong>, <strong>Add items - Create missing items</strong></td>
+<td>The blueprint (<strong>Assemblies</strong>)</td>
+</tr>
+<tr>
+<td><strong>Assemblies</strong> &gt; <strong>Blueprints</strong></td>
+<td><strong>Blueprints</strong>, <strong>Custom fields</strong>, <strong>Add blueprints</strong></td>
+<td>The field type (<strong>Custom fields</strong>)</td>
+</tr>
+<tr>
+<td><strong>Invoices</strong></td>
+<td><strong>Invoices</strong>, <strong>Add items - Create</strong>, <strong>Add items - Link existing individual items</strong>, <strong>Add items - Link existing lot items</strong>, <strong>Add items - Link existing assemblies</strong>, <strong>Add items - Non-stock</strong>, <strong>Add items - VAT/Shipping</strong>, <strong>Custom fields</strong></td>
+<td>The field type (<strong>Custom fields</strong>)</td>
+</tr>
+<tr>
+<td><strong>Maintenance</strong></td>
+<td><strong>Maintenance records</strong>, <strong>Checklist</strong>, <strong>Custom fields</strong></td>
+<td>The field type (<strong>Custom fields</strong>)</td>
+</tr>
+<tr>
+<td><strong>Categories</strong></td>
+<td><strong>Categories</strong>, <strong>Custom fields</strong></td>
+<td>The field type (<strong>Custom fields</strong>)</td>
+</tr>
+<tr>
+<td><strong>Partners</strong></td>
+<td><strong>Partners</strong>, <strong>Custom fields</strong></td>
+<td>The field type (<strong>Custom fields</strong>)</td>
+</tr>
+<tr>
+<td><strong>Locations</strong></td>
+<td><strong>Locations</strong>, <strong>Custom fields</strong></td>
+<td>The field type (<strong>Custom fields</strong>)</td>
+</tr>
+<tr>
+<td><strong>User management</strong> (admins)</td>
+<td><strong>Users</strong>, <strong>Permissions</strong>, <strong>Custom fields</strong></td>
+<td>The field type (<strong>Custom fields</strong>)</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>Order list</strong> and <strong>Restore deleted</strong> have no import.</p>
+<h2 id="columns">Columns of each import<a class="headerlink" href="#columns" title="Permanent link">&para;</a></h2>
+<p>A quick reference; <strong>*</strong> marks a required column, and <code>cf_…</code> stands for the custom field columns.
+The guide in the dialog has the full notes, and each section's page explains the columns.</p>
+<table>
+<thead>
+<tr>
+<th>Import</th>
+<th>Columns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Individual items</td>
+<td><code>item_blueprint_name</code>*, <code>name</code>, <code>faulty</code>, <code>reserved</code>, <code>retired</code>, <code>customer_name</code>, <code>assigned_to</code>, <code>due_date</code>, <code>note</code>, <code>cf_…</code></td>
+</tr>
+<tr>
+<td>Lot items</td>
+<td><code>item_blueprint_name</code>*, <code>name</code>, <code>quantity</code>*, <code>assigned_to</code>, <code>note</code>, <code>cf_…</code></td>
+</tr>
+<tr>
+<td>Individual blueprints: <strong>Blueprints</strong></td>
+<td><code>name</code>*, <code>category_name</code>, <code>manufacturer_name</code>, <code>min_stock</code>, <code>note</code></td>
+</tr>
+<tr>
+<td>Lot blueprints: <strong>Blueprints</strong></td>
+<td><code>name</code>*, <code>category_name</code>, <code>manufacturer_name</code>, <code>unit</code>, <code>min_stock</code>, <code>note</code></td>
+</tr>
+<tr>
+<td>Item blueprints: <strong>Suppliers &amp; Pricing</strong></td>
+<td><code>item_blueprint_name</code>*, <code>supplier_name</code>*, <code>lead_time_days</code>, <code>supplier_code</code>, <code>min_qty</code>, <code>unit_price</code></td>
+</tr>
+<tr>
+<td>Item blueprints: <strong>Custom fields</strong></td>
+<td><code>item_blueprint_name</code>*, <code>label</code>*, <code>type</code>, <code>options</code>, <code>unique</code></td>
+</tr>
+<tr>
+<td>Assemblies</td>
+<td><code>assembly_blueprint_name</code>*, <code>name</code>, <code>customer_name</code>, <code>manufacturer_name</code>, <code>assigned_to</code>, <code>due_date</code>, <code>note</code>, <code>cf_…</code></td>
+</tr>
+<tr>
+<td>Assemblies: <strong>Add items - Existing items</strong></td>
+<td><code>assembly_name</code>*, <code>item_name</code>*, <code>quantity</code>*</td>
+</tr>
+<tr>
+<td>Assemblies: <strong>Add items - Create missing items</strong></td>
+<td><code>assembly_name</code>*, <code>item_blueprint_name</code>*, <code>quantity</code>*, <code>warehouse_location_name</code></td>
+</tr>
+<tr>
+<td>Assembly blueprints: <strong>Blueprints</strong></td>
+<td><code>name</code>*, <code>min_buildable</code>, <code>note</code></td>
+</tr>
+<tr>
+<td>Assembly blueprints: <strong>Custom fields</strong></td>
+<td><code>assembly_blueprint_name</code>*, <code>label</code>*, <code>type</code>, <code>options</code>, <code>unique</code></td>
+</tr>
+<tr>
+<td>Assembly blueprints: <strong>Add blueprints</strong></td>
+<td><code>assembly_blueprint_name</code>*, <code>item_blueprint_name</code>*, <code>amount</code>*</td>
+</tr>
+<tr>
+<td>Invoices</td>
+<td><code>name</code>, <code>type</code>, <code>supplier_name</code> (purchases), <code>customer_name</code> (sales), <code>assigned_to</code> (sales), <code>date</code>, <code>payment</code>, <code>delivery</code>, <code>note</code>, <code>cf_…</code></td>
+</tr>
+<tr>
+<td>Invoices: <strong>Add items - Create</strong></td>
+<td><code>invoice_name</code>*, <code>item_blueprint_name</code>*, <code>quantity</code>*, <code>unit_price</code>*, <code>warehouse_location_name</code></td>
+</tr>
+<tr>
+<td>Invoices: <strong>Add items - Link existing individual items</strong></td>
+<td><code>invoice_name</code>*, <code>item_name</code>*, <code>unit_price</code>*</td>
+</tr>
+<tr>
+<td>Invoices: <strong>Add items - Link existing lot items</strong></td>
+<td><code>invoice_name</code>*, <code>item_name</code>*, <code>quantity</code>*, <code>unit_price</code>*</td>
+</tr>
+<tr>
+<td>Invoices: <strong>Add items - Link existing assemblies</strong></td>
+<td><code>invoice_name</code>*, <code>assembly_name</code>*, <code>unit_price</code>*; sales only</td>
+</tr>
+<tr>
+<td>Invoices: <strong>Add items - Non-stock</strong></td>
+<td><code>invoice_name</code>*, <code>description</code>*, <code>quantity</code>*, <code>unit_price</code>*</td>
+</tr>
+<tr>
+<td>Invoices: <strong>Add items - VAT/Shipping</strong></td>
+<td><code>invoice_name</code>*, <code>vat</code>, <code>shipping</code>; each row needs one of the two</td>
+</tr>
+<tr>
+<td>Maintenance records</td>
+<td><code>name</code>, <code>serviced</code>*, <code>status</code>, <code>completed_on</code>, <code>maintainer</code>*, <code>note</code>, <code>cf_…</code></td>
+</tr>
+<tr>
+<td>Maintenance: <strong>Checklist</strong></td>
+<td><code>maintenance_name</code>*, <code>text</code>*, <code>done</code></td>
+</tr>
+<tr>
+<td>Categories</td>
+<td><code>name</code>*, <code>note</code>, <code>cf_…</code></td>
+</tr>
+<tr>
+<td>Partners</td>
+<td><code>name</code>*, <code>role</code>, <code>note</code>, <code>cf_…</code></td>
+</tr>
+<tr>
+<td>Locations</td>
+<td><code>name</code>*, <code>warehouse</code>, <code>address</code>, <code>latitude</code>, <code>longitude</code>, <code>note</code>, <code>cf_…</code></td>
+</tr>
+<tr>
+<td>Users</td>
+<td><code>email</code>*, <code>first_name</code>*, <code>last_name</code>*, <code>cf_…</code></td>
+</tr>
+<tr>
+<td>Users: <strong>Permissions</strong></td>
+<td><code>email</code>*, <code>admin</code>, <code>items</code>, <code>item_blueprints</code>, <code>assemblies</code>, <code>assembly_blueprints</code>, <code>invoices</code>, <code>maintenance</code>, <code>categories</code>, <code>partners</code>, <code>locations</code></td>
+</tr>
+<tr>
+<td>Sections with their own fields: <strong>Custom fields</strong></td>
+<td><code>label</code>*, <code>type</code>, <code>options</code>, <code>unique</code></td>
+</tr>
+</tbody>
+</table>
+<p>In the <strong>Custom fields</strong> templates:</p>
+<ul>
+<li><code>type</code> is <code>text</code>, <code>checkbox</code>, <code>radio</code>, <code>dropdown</code> or <code>date</code>; blank means <code>text</code> for a new field.
+  With <strong>Template for</strong> on <strong>Date</strong>, its Note gives the date format the field's cells take, such as "Date in YYYY-MM-DD format".</li>
+<li><code>options</code> lists a <strong>Radio</strong> or <strong>Dropdown</strong> field's options separated by a vertical bar, such as <code>Red|Green|Blue</code>; an option cannot contain a comma.</li>
+<li><code>unique</code> is <code>true</code> or <code>false</code>, for <strong>Text</strong> fields only.</li>
+<li>A row whose label the blueprint or section already has changes that field, and a blank cell keeps what the field has; fields the file leaves out are kept.</li>
+</ul>
+<p>In the <strong>Permissions</strong> template, each area column takes <code>none</code>, <code>view</code>, <code>edit</code> or <code>delete</code>, and <code>admin</code> takes <code>true</code> or <code>false</code>; see <a href="../../inventory/users/#import">User management</a>.</p>
+<p>Each section's page gives the details: <a href="../../inventory/items/individual/#import">Individual items</a>, <a href="../../inventory/items/lots/#import">Lot items</a>, <a href="../../inventory/assemblies/#import">Assemblies</a>, <a href="../../inventory/assembly-blueprints/#import">Assembly blueprints</a>, <a href="../../inventory/invoices/#import">Invoices</a>, <a href="../../inventory/maintenance/#import">Maintenance</a>, <a href="../../inventory/categories/#import">Categories</a>, <a href="../../inventory/partners/#import">Partners</a>, <a href="../../inventory/locations/#import">Locations</a> and <a href="../../inventory/users/#import">User management</a>.</p>
+
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../records/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Records">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Records
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../inventory/custom-fields/" class="md-footer__link md-footer__link--next" aria-label="Next: Custom fields">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Custom fields
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      <a href="https://github.com/DotaPie/jaitool/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener">Third-party notices</a>
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.code.copy","navigation.footer","navigation.indexes","navigation.instant","navigation.path","navigation.sections","navigation.tabs","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
+      
+    
+  </body>
+</html>

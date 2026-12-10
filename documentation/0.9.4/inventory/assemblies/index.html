@@ -1,0 +1,3380 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for JAI Tool, a simple, self-hosted inventory app for small teams.">
+      
+      
+      
+        <link rel="canonical" href="https://jaitool.com/documentation/0.9.4/inventory/assemblies/">
+      
+      
+      
+      
+        <link rel="prev" href="../order-list/">
+      
+      
+        <link rel="next" href="../assembly-blueprints/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.svg">
+      <meta name="generator" content="zensical-0.1.5">
+    
+    
+      
+        <title>Assemblies - JAI Tool</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/theme.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="JAI Tool" class="md-header__button md-logo" aria-label="JAI Tool" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -4 267 61"><path d="M25 5V37A10 10 0 0 1 5 37M40 47L55 5L70 47M86 5V47M118 5H149.6M133.8 5V47M250 2V37A10 10 0 0 0 260 47" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M238.83 29.12Q239.58 32.75 238.4 36.31Q237.22 39.86 236.92 42.02Q236.61 44.18 234.75 45.63Q232.88 47.07 231.65 48.68Q230.43 50.29 227.52 51.12Q224.62 51.96 221.34 52.66Q218.06 53.37 213.69 53.58Q209.33 53.78 202.04 53.99Q194.75 54.19 187.28 54.24Q179.82 54.29 175.84 53.65Q171.85 53 168.72 52.25Q165.59 51.5 162.39 50.87Q159.18 50.23 157.43 48.83Q155.68 47.43 153.86 45.92Q152.04 44.42 151.05 42.32Q150.07 40.23 150.52 36.49Q150.97 32.75 150.77 29.05Q150.57 25.35 151.94 23.39Q153.31 21.43 154.27 19.67Q155.22 17.9 157.4 16.68Q159.57 15.46 161.91 14.3Q164.25 13.14 167.81 12.6Q171.37 12.07 175.84 11.99Q180.3 11.91 187.53 11.21Q194.75 10.51 202.11 11.02Q209.47 11.52 214.08 11.55Q218.69 11.58 221.91 12.39Q225.14 13.21 227.42 14.39Q229.7 15.57 232.04 16.72Q234.38 17.86 235.12 19.69Q235.85 21.52 236.97 23.51Q238.09 25.49 238.83 29.12Z" fill="#c48d4c"/><rect x="159.5" y="18" width="75" height="30" rx="15" fill="#17191e"/><g transform="rotate(7 182 33)"><path d="M170.3 33Q182 15 193.7 33Q182 51 170.3 33Z" fill="#ffd23f"/><ellipse cx="182" cy="33" rx="2.34" ry="7.56" fill="#17191e"/><circle cx="177.32" cy="29.94" r="1.4" fill="#fff"/></g><g transform="rotate(-7 212 33)"><path d="M200.3 33Q212 15 223.7 33Q212 51 200.3 33Z" fill="#ffd23f"/><ellipse cx="212" cy="33" rx="2.34" ry="7.56" fill="#17191e"/><circle cx="207.32" cy="29.94" r="1.4" fill="#fff"/></g></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            JAI Tool
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Assemblies
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/DotaPie/jaitool" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.995 7.995 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    DotaPie/jaitool
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/" class="md-tabs__link">
+          
+  
+  Getting started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../basics/tables/" class="md-tabs__link">
+          
+  
+  Basics
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../overview/" class="md-tabs__link">
+          
+  
+  App
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="JAI Tool" class="md-nav__button md-logo" aria-label="JAI Tool" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -4 267 61"><path d="M25 5V37A10 10 0 0 1 5 37M40 47L55 5L70 47M86 5V47M118 5H149.6M133.8 5V47M250 2V37A10 10 0 0 0 260 47" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M238.83 29.12Q239.58 32.75 238.4 36.31Q237.22 39.86 236.92 42.02Q236.61 44.18 234.75 45.63Q232.88 47.07 231.65 48.68Q230.43 50.29 227.52 51.12Q224.62 51.96 221.34 52.66Q218.06 53.37 213.69 53.58Q209.33 53.78 202.04 53.99Q194.75 54.19 187.28 54.24Q179.82 54.29 175.84 53.65Q171.85 53 168.72 52.25Q165.59 51.5 162.39 50.87Q159.18 50.23 157.43 48.83Q155.68 47.43 153.86 45.92Q152.04 44.42 151.05 42.32Q150.07 40.23 150.52 36.49Q150.97 32.75 150.77 29.05Q150.57 25.35 151.94 23.39Q153.31 21.43 154.27 19.67Q155.22 17.9 157.4 16.68Q159.57 15.46 161.91 14.3Q164.25 13.14 167.81 12.6Q171.37 12.07 175.84 11.99Q180.3 11.91 187.53 11.21Q194.75 10.51 202.11 11.02Q209.47 11.52 214.08 11.55Q218.69 11.58 221.91 12.39Q225.14 13.21 227.42 14.39Q229.7 15.57 232.04 16.72Q234.38 17.86 235.12 19.69Q235.85 21.52 236.97 23.51Q238.09 25.49 238.83 29.12Z" fill="#c48d4c"/><rect x="159.5" y="18" width="75" height="30" rx="15" fill="#17191e"/><g transform="rotate(7 182 33)"><path d="M170.3 33Q182 15 193.7 33Q182 51 170.3 33Z" fill="#ffd23f"/><ellipse cx="182" cy="33" rx="2.34" ry="7.56" fill="#17191e"/><circle cx="177.32" cy="29.94" r="1.4" fill="#fff"/></g><g transform="rotate(-7 212 33)"><path d="M200.3 33Q212 15 223.7 33Q212 51 200.3 33Z" fill="#ffd23f"/><ellipse cx="212" cy="33" rx="2.34" ry="7.56" fill="#17191e"/><circle cx="207.32" cy="29.94" r="1.4" fill="#fff"/></g></svg>
+
+    </a>
+    JAI Tool
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/DotaPie/jaitool" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.995 7.995 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    DotaPie/jaitool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../getting-started/" class="md-nav__link ">
+              
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting started
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Getting started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/install/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Install with Docker
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  First-run setup
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../login/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5" /><path d="M15 12H3" /><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Signing in
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Basics
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Basics
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../basics/tables/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Tables
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../basics/records/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Records
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../basics/import/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Import from CSV
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../custom-fields/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6" /><path d="M4 2h10" /><rect x="4" y="18" width="16" height="4" rx="1" /><rect x="4" y="6" width="16" height="4" rx="1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Custom fields
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../labels/" class="md-nav__link">
+        
+  
+  
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1" /><rect width="5" height="5" x="16" y="3" rx="1" /><rect width="5" height="5" x="3" y="16" rx="1" /><path d="M21 16h-3a2 2 0 0 0-2 2v3" /><path d="M21 21v.01" /><path d="M12 7v3a2 2 0 0 1-2 2H7" /><path d="M3 12h.01" /><path d="M12 3h.01" /><path d="M12 16v.01" /><path d="M16 12h1" /><path d="M21 12v.01" /><path d="M12 21v-1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  QR labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  App
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  App
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../overview/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../items/" class="md-nav__link ">
+              
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Items
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_2" id="__nav_4_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Items
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../item-blueprints/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3a2 2 0 0 0-2 2" /><path d="M19 3a2 2 0 0 1 2 2" /><path d="M21 19a2 2 0 0 1-2 2" /><path d="M5 21a2 2 0 0 1-2-2" /><path d="M9 3h1" /><path d="M9 21h1" /><path d="M14 3h1" /><path d="M14 21h1" /><path d="M3 9v1" /><path d="M21 9v1" /><path d="M3 14v1" /><path d="M21 14v1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Item blueprints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../items/individual/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Individual items
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../item-blueprints/individual/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3a2 2 0 0 0-2 2" /><path d="M19 3a2 2 0 0 1 2 2" /><path d="M21 19a2 2 0 0 1-2 2" /><path d="M5 21a2 2 0 0 1-2-2" /><path d="M9 3h1" /><path d="M9 21h1" /><path d="M14 3h1" /><path d="M14 21h1" /><path d="M3 9v1" /><path d="M21 9v1" /><path d="M3 14v1" /><path d="M21 14v1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Individual blueprints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../items/lots/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><circle cx="12" cy="12" r="4" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Lot items
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../item-blueprints/lots/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3a2 2 0 0 0-2 2" /><path d="M19 3a2 2 0 0 1 2 2" /><path d="M21 19a2 2 0 0 1-2 2" /><path d="M5 21a2 2 0 0 1-2-2" /><path d="M9 3h1" /><path d="M9 21h1" /><path d="M14 3h1" /><path d="M14 21h1" /><path d="M3 9v1" /><path d="M21 9v1" /><path d="M3 14v1" /><path d="M21 14v1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Lot blueprints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../order-list/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M12 11h4" /><path d="M12 16h4" /><path d="M8 11h.01" /><path d="M8 16h.01" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Order list
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Assemblies
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Assemblies
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2" /><rect x="14" y="2" width="8" height="8" rx="1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Assemblies
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2" /><rect x="14" y="2" width="8" height="8" rx="1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Assemblies
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How an assembly works
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#statuses" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Statuses
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Statuses">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#overdue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Overdue
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The list
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#new" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Creating an assembly
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Creating an assembly">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fill" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Filling it at creation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The assembly record
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The assembly record">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#edit" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Editing
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#items" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Add items
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Add items">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#required" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Required item blueprints
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#available" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What counts as available
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#add-item" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Adding items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#assign-from-stock" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Auto add from stock
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#create-missing" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Auto create missing items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remove-item" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Removing items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#allow" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Faulty, reserved and retired items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#maintenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Maintenance
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#move" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Assigning
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#edit-multiple" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Edit multiple
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#copy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Duplicating
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#delete" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Deleting
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Labels
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#import" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Import
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Import">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#assemblies_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Assemblies
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#add-items-existing-items" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Add items - Existing items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#add-items-create-missing-items" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Add items - Create missing items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../assembly-blueprints/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3a2 2 0 0 0-2 2" /><path d="M19 3a2 2 0 0 1 2 2" /><path d="M21 19a2 2 0 0 1-2 2" /><path d="M5 21a2 2 0 0 1-2-2" /><path d="M9 3h1" /><path d="M9 21h1" /><path d="M14 3h1" /><path d="M14 21h1" /><path d="M3 9v1" /><path d="M21 9v1" /><path d="M3 14v1" /><path d="M21 14v1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Assembly blueprints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../invoices/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 16H8" /><path d="M14 8H8" /><path d="M16 12H8" /><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Invoices
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintenance/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Maintenance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../categories/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Categories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../partners/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3" /><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /><path d="m21 3 1 11h-2" /><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /><path d="M3 4h8" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Partners
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../locations/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Locations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../users/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15H6a4 4 0 0 0-4 4v2" /><path d="m14.305 16.53.923-.382" /><path d="m15.228 13.852-.923-.383" /><path d="m16.852 12.228-.383-.923" /><path d="m16.852 17.772-.383.924" /><path d="m19.148 12.228.383-.923" /><path d="m19.53 18.696-.382-.924" /><path d="m20.772 13.852.924-.383" /><path d="m20.772 16.148.924.383" /><circle cx="18" cy="15" r="3" /><circle cx="9" cy="7" r="4" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  User management
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trash/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Restore deleted
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../label-design/" class="md-nav__link">
+        
+  
+  
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1" /><rect width="5" height="5" x="16" y="3" rx="1" /><rect width="5" height="5" x="3" y="16" rx="1" /><path d="M21 16h-3a2 2 0 0 0-2 2v3" /><path d="M21 21v.01" /><path d="M12 7v3a2 2 0 0 1-2 2H7" /><path d="M3 12h.01" /><path d="M12 3h.01" /><path d="M12 16v.01" /><path d="M16 12h1" /><path d="M21 12v.01" /><path d="M12 21v-1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Label design
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../system-settings/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  System settings
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../system-settings/backups/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13v8" /><path d="M20 8v11a2 2 0 01-2 2h-2" /><path d="M4 8v11a2 2 0 002 2h2" /><path d="m9 16 3-3 3 3" /><rect x="2" y="3" width="20" height="5" rx="1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Backup & Restore
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../profile/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="10" r="3" /><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  User settings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../phone/" class="md-nav__link">
+        
+  
+  
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Phone app
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How an assembly works
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#statuses" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Statuses
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Statuses">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#overdue" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Overdue
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The list
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#new" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Creating an assembly
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Creating an assembly">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fill" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Filling it at creation
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The assembly record
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The assembly record">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#edit" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Editing
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#items" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Add items
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Add items">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#required" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Required item blueprints
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#available" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What counts as available
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#add-item" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Adding items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#assign-from-stock" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Auto add from stock
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#create-missing" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Auto create missing items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Added items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remove-item" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Removing items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#allow" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Faulty, reserved and retired items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#maintenance" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Maintenance
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#move" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Assigning
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#edit-multiple" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Edit multiple
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#copy" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Duplicating
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#delete" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Deleting
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Labels
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#import" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Import
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Import">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#assemblies_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Assemblies
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#add-items-existing-items" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Add items - Existing items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#add-items-create-missing-items" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Add items - Create missing items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../../overview/" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    App
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="././" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    Assemblies
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="assemblies">Assemblies<a class="headerlink" href="#assemblies" title="Permanent link">&para;</a></h1>
+<p>An assembly is one build of an <a href="../assembly-blueprints/">assembly blueprint</a>: items put together into one product, for a customer, kept at a location or with a user.
+Open it from the sidebar: <strong>Assemblies</strong>, tab <strong>Assemblies</strong>.
+You need the <strong>Assemblies</strong> permission area: <strong>View only</strong> to see assemblies, <strong>Create/Edit</strong> to create, edit, fill, assign and import them, <strong>Create/Edit/Delete</strong> to delete them.
+Whatever creates new items also needs <strong>Create/Edit</strong> on <strong>Items</strong>: <strong>Auto create missing items</strong>, the <strong>Create &amp; assign automatically everything above.</strong> switch when creating or duplicating, and the <strong>Add items - Create missing items</strong> import. Without it those are greyed out, or refused on import with "Creating new items needs Create/Edit on Items."; adding items you already have still works.</p>
+<p><a href="../../assets/screenshots/assemblies.png"><img alt="The Assemblies list with its status filter bar" src="../../assets/screenshots/assemblies.png" /></a></p>
+<h2 id="how">How an assembly works<a class="headerlink" href="#how" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every assembly is built from one assembly blueprint, which you pick when you create it and can't change afterwards.</li>
+<li>The blueprint lists the item blueprints one build needs and how much of each; the assembly's <strong>Add items</strong> tab compares what is inside with that list.</li>
+<li>An assembly holds individual items, which move into it, and amounts of lot items, which are taken off the lot's quantity on hand.</li>
+<li>An individual item can be in only one assembly at a time; one lot can supply several assemblies.</li>
+<li>Items inside an assembly take its <strong>Assigned to</strong> and <strong>Customer</strong>: when you move the assembly, everything in it moves too.</li>
+<li>You set the <strong>Status</strong> yourself; JAI Tool never changes it on its own.</li>
+</ul>
+<p>The <strong>Assemblies</strong> page has three tabs: <strong>Assemblies</strong> (this page), <strong>Blueprints</strong> (see <a href="../assembly-blueprints/">Assembly blueprints</a>) and <strong>Order list</strong> (what to buy for your builds, see <a href="../order-list/#assemblies">Order list</a>).
+The <strong>Order list</strong> tab needs <strong>View only</strong> on <strong>Items - Blueprints</strong>.</p>
+<h2 id="statuses">Statuses<a class="headerlink" href="#statuses" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Not started</strong></td>
+<td>Every new assembly starts here, including copies and imported ones.</td>
+</tr>
+<tr>
+<td><strong>In progress</strong></td>
+<td>The build is under way.</td>
+</tr>
+<tr>
+<td><strong>Halted</strong></td>
+<td>The build is paused on purpose.</td>
+</tr>
+<tr>
+<td><strong>Completed</strong></td>
+<td>The build is finished. You can pick it only when every item blueprint on the <strong>Add items</strong> tab is complete.</td>
+</tr>
+</tbody>
+</table>
+<p>You change the status on the <strong>Edit</strong> tab or with <strong>Edit multiple</strong>.
+While items are still missing, <strong>Completed</strong> is greyed out in the <strong>Status</strong> list.
+An assembly whose blueprint lists no item blueprints can never be completed.
+An assembly that is already completed keeps its status if you later remove items from it.</p>
+<p><strong>Not started</strong> and <strong>In progress</strong> assemblies are open builds: the items they still miss count on the <a href="../order-list/#assemblies">Order list</a>.
+<strong>Halted</strong> and <strong>Completed</strong> assemblies don't.</p>
+<p>A <strong>Completed</strong> assembly can be sold on a <a href="../invoices/#sales">sale invoice</a>: it then takes the sale's customer and moves to the sale's <strong>Assign to</strong>, its History says "Sold on invoice ...", and its Overview shows a <strong>Sale</strong> row.</p>
+<h3 id="overdue">Overdue<a class="headerlink" href="#overdue" title="Permanent link">&para;</a></h3>
+<p>An assembly is <strong>Overdue</strong> when its <strong>Due date</strong> is before today and it is assigned to a user or to a location that isn't a warehouse location.
+Only those placements hold a due date: the <strong>Due date</strong> field appears only for them, and assigning the assembly to a warehouse location clears it.
+<strong>Overdue</strong> isn't a status: it is a count in the status filter bar and an option of the <strong>Due date</strong> group in <strong>Filter rows</strong>, next to <strong>Not overdue</strong> and <strong>Not set</strong>.</p>
+<h2 id="list">The list<a class="headerlink" href="#list" title="Permanent link">&para;</a></h2>
+<p>The table works like every list in JAI Tool: see <a href="../../basics/tables/">Tables</a> for search, <strong>Filter rows</strong>, <strong>Show columns</strong>, sorting, paging, selecting rows and <strong>Export filtered rows</strong>.</p>
+<p>The status filter bar counts:</p>
+<table>
+<thead>
+<tr>
+<th>Count</th>
+<th>Rows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Assemblies</strong></td>
+<td>All assemblies.</td>
+</tr>
+<tr>
+<td><strong>Warehouse location</strong></td>
+<td>Assigned to a warehouse location.</td>
+</tr>
+<tr>
+<td><strong>Other location</strong></td>
+<td>Assigned to a location that isn't a warehouse location.</td>
+</tr>
+<tr>
+<td><strong>User</strong></td>
+<td>Assigned to a user.</td>
+</tr>
+<tr>
+<td><strong>Overdue</strong></td>
+<td>See <a href="#overdue">Overdue</a>.</td>
+</tr>
+<tr>
+<td><strong>Not started</strong>, <strong>In progress</strong>, <strong>Halted</strong>, <strong>Completed</strong></td>
+<td>One count per <a href="#statuses">status</a>.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Filter rows</strong> has the groups <strong>Status</strong>, <strong>Assigned to</strong> and <strong>Due date</strong>, the dates <strong>Assigned on</strong>, <strong>Created on</strong> and <strong>Edited on</strong>, and the custom fields you pick.</p>
+<p>Columns:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ID</strong></td>
+<td>The assembly's number.</td>
+</tr>
+<tr>
+<td><strong>Thumbnail</strong></td>
+<td>Its picture.</td>
+</tr>
+<tr>
+<td><strong>Name</strong></td>
+<td>Its name.</td>
+</tr>
+<tr>
+<td><strong>Blueprint</strong></td>
+<td>The assembly blueprint it is built from.</td>
+</tr>
+<tr>
+<td><strong>Customer</strong></td>
+<td>Its customer.</td>
+</tr>
+<tr>
+<td><strong>Manufacturer</strong></td>
+<td>Its manufacturer.</td>
+</tr>
+<tr>
+<td><strong>Assigned to</strong></td>
+<td>The location or user it is assigned to.</td>
+</tr>
+<tr>
+<td><strong>Items assigned</strong></td>
+<td>How many of the blueprint's item blueprints are complete, out of how many it lists, for example <code>4/10</code>. <strong>N/A</strong> when the blueprint lists none.</td>
+</tr>
+<tr>
+<td><strong>Assigned on</strong></td>
+<td>When the assembly reached its current place.</td>
+</tr>
+<tr>
+<td><strong>Due date</strong></td>
+<td>The due date, in a pill coloured overdue or not overdue.</td>
+</tr>
+<tr>
+<td><strong>Assigned by</strong></td>
+<td>Who put the assembly in its current place.</td>
+</tr>
+<tr>
+<td><strong>Created on</strong>, <strong>Created by</strong>, <strong>Edited on</strong>, <strong>Edited by</strong></td>
+<td>Record dates and users.</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td>Its <a href="#statuses">status</a>.</td>
+</tr>
+</tbody>
+</table>
+<p>Under <strong>Show columns</strong> you can also add the custom fields of every assembly blueprint (see <a href="../custom-fields/">Custom fields</a>).</p>
+<p>The search box looks in the name, the blueprint's name and note, the customer, the manufacturer, the assigned location or user, the note, custom field values, the status and the <code>#ID</code>.</p>
+<p>Row actions:</p>
+<table>
+<thead>
+<tr>
+<th>Button</th>
+<th>Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></svg>
+</span> <strong>Maintenance</strong></td>
+<td>Opens the <a href="#maintenance">Maintenance</a> tab.</td>
+</tr>
+<tr>
+<td><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 13h6" /><path d="m16.5 6.5-3.914-3.914A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l1.79-1.79" /><path d="M19 10v6" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+</span> <strong>Add items</strong></td>
+<td>Opens the <a href="#items">Add items</a> tab.</td>
+</tr>
+<tr>
+<td><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4" /><path d="M20 7H4" /><path d="m8 21-4-4 4-4" /><path d="M4 17h16" /></svg>
+</span> <strong>Assign</strong></td>
+<td><a href="#move">Assigns</a> this assembly elsewhere.</td>
+</tr>
+<tr>
+<td><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+</span> <strong>Duplicate</strong></td>
+<td><a href="#copy">Copies</a> the assembly.</td>
+</tr>
+<tr>
+<td><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+</span> <strong>Delete</strong></td>
+<td><a href="#delete">Deletes</a> the assembly.</td>
+</tr>
+</tbody>
+</table>
+<p>The toolbar holds <strong>Import</strong>, <strong>Export filtered rows</strong>, the bulk actions <strong>Assign multiple</strong> (<span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4" /><path d="M20 7H4" /><path d="m8 21-4-4 4-4" /><path d="M4 17h16" /></svg>
+</span>), <strong>Edit multiple</strong> (<span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 21h8" /><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /></svg>
+</span>), <strong>Delete multiple</strong> (<span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+</span>) and <strong>Generate labels</strong> (<span aria-hidden="true" class="twemoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1" /><rect width="5" height="5" x="16" y="3" rx="1" /><rect width="5" height="5" x="3" y="16" rx="1" /><path d="M21 16h-3a2 2 0 0 0-2 2v3" /><path d="M21 21v.01" /><path d="M12 7v3a2 2 0 0 1-2 2H7" /><path d="M3 12h.01" /><path d="M12 3h.01" /><path d="M12 16v.01" /><path d="M16 12h1" /><path d="M21 12v.01" /><path d="M12 21v-1" /></svg>
+</span>), and <strong>New assembly</strong> (<span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+</span>).
+When space is short, these buttons show only their icons.</p>
+<h2 id="new">Creating an assembly<a class="headerlink" href="#new" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Click <strong>New assembly</strong> (<span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+</span>).</li>
+<li>Pick the <strong>Blueprint</strong>.
+   The form adds the blueprint's custom fields, prefills <strong>Name</strong> and offers the blueprint's picture as <strong>Thumbnail</strong>.</li>
+<li>Fill in the other fields (see the table below) and click <strong>Save</strong>.</li>
+<li>If the blueprint lists item blueprints, the <strong>New assembly</strong> dialog asks "Do you want to create 1 assembly?" and lists them with the amount each build needs; a long list scrolls.
+   Switch on <strong>Create &amp; assign automatically everything above.</strong> to fill the assembly now, or leave it off to create it empty and fill it later on the <a href="#items">Add items</a> tab.</li>
+<li>Click <strong>Create</strong>.</li>
+</ol>
+<p>One new assembly opens on its <strong>Overview</strong>; several take you back to the list.</p>
+<p><a href="../../assets/screenshots/assembly-new.png"><img alt="The New assembly form" src="../../assets/screenshots/assembly-new.png" /></a></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Create multiple at once</strong></td>
+<td>Creates several assemblies with the same values. Switch it on and enter an <strong>Amount</strong> from 1 to 100. Each one gets a generated name, so <strong>Name</strong> is disabled.</td>
+</tr>
+<tr>
+<td><strong>Blueprint</strong> *</td>
+<td>The assembly blueprint to build. Fixed once saved.</td>
+</tr>
+<tr>
+<td><strong>Name</strong> <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></svg>
+</span></td>
+<td>Optional, up to 200 characters. Leave it blank, or as prefilled, to get the generated name <code>&lt;blueprint name&gt; #&lt;ID&gt;</code>. A name you type must not be used by another assembly or item (capitals don't count), can't be an email address, and can't end in <code>#</code> and a number.</td>
+</tr>
+<tr>
+<td><strong>Thumbnail</strong></td>
+<td>The picture shown in lists and on the <strong>Overview</strong>. A new assembly takes the blueprint's picture; empty the picker to have none.</td>
+</tr>
+<tr>
+<td><strong>Customer</strong></td>
+<td>Optional. A <a href="../partners/">partner</a> with the Customer role. Items inside the assembly show this customer.</td>
+</tr>
+<tr>
+<td><strong>Manufacturer</strong></td>
+<td>Optional. A <a href="../partners/">partner</a> with the Manufacturer role.</td>
+</tr>
+<tr>
+<td><strong>Assigned to</strong> *</td>
+<td><strong>Location</strong> or <strong>User</strong>. A new assembly starts at the <strong>Warehouse location for new items</strong> set in <a href="../../system-settings/">System settings</a>. The user list holds active accounts. Items inside the assembly follow it.</td>
+</tr>
+<tr>
+<td><strong>Due date</strong></td>
+<td>Shown only when <strong>Assigned to</strong> is a user or a location that isn't a warehouse location. Makes the assembly <a href="#overdue">Overdue</a> once it has passed.</td>
+</tr>
+<tr>
+<td><strong>Note</strong></td>
+<td>Free text. The list's search reads it.</td>
+</tr>
+<tr>
+<td>Custom fields</td>
+<td>One field per custom field defined on the blueprint's <a href="../assembly-blueprints/#custom-fields">Custom fields</a> tab, below <strong>Note</strong>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="fill">Filling it at creation<a class="headerlink" href="#fill" title="Permanent link">&para;</a></h3>
+<p><a href="../../assets/screenshots/assembly-create-confirm.png"><img alt="The Create assembly dialog listing the blueprint's item blueprints" src="../../assets/screenshots/assembly-create-confirm.png" /></a></p>
+<p><strong>Create &amp; assign automatically everything above.</strong> in the <strong>New assembly</strong> dialog does this:</p>
+<ul>
+<li>For each individual item blueprint it creates new items right inside the assembly; it doesn't take existing items from stock.</li>
+<li>For each lot item blueprint it takes the amount from lots in stock at warehouse locations.</li>
+<li>If the lots in stock can't cover the amounts for every assembly you are creating, nothing is created and the form lists each shortage as "<em>name</em> needs <em>x</em>, but only <em>y</em> is on hand."
+  Add stock, create fewer at once, or create the assembly empty and fill it later.</li>
+</ul>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>To use individual items you already have in stock, leave the switch off and use <a href="#assign-from-stock">Auto add all from stock</a> on the <strong>Add items</strong> tab.</p>
+</div>
+<h2 id="overview">The assembly record<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<p>Click a row to open the assembly.
+Its tabs are <strong>Overview</strong>, <strong>Edit</strong>, <strong>History</strong>, <strong>Gallery</strong> and <strong>Files</strong> (see <a href="../../basics/records/">Records</a>), then <strong>Maintenance</strong> and <strong>Add items</strong>.
+The <strong>Maintenance</strong> tab shows how many maintenance records the assembly has; the <strong>Add items</strong> tab shows its progress, for example <strong>(4/10)</strong>.</p>
+<p><a href="../../assets/screenshots/assembly.png"><img alt="An assembly's Overview tab" src="../../assets/screenshots/assembly.png" /></a></p>
+<p>The <strong>Overview</strong> shows <strong>Name</strong>, <strong>Blueprint</strong>, <strong>Customer</strong>, <strong>Manufacturer</strong>, <strong>Status</strong>, <strong>Assigned to</strong>, <strong>Assigned on</strong>, <strong>Assigned by</strong>, <strong>Due date</strong> (when set), <strong>Sale</strong> (when sold), <strong>Created on</strong>, <strong>Created by</strong>, <strong>Edited on</strong>, <strong>Edited by</strong>, <strong>Note</strong> and the custom fields, with the picture beside them.
+Its buttons are <strong>Generate label</strong> (see <a href="#labels">Labels</a>), <strong>Delete</strong> (see <a href="#delete">Deleting</a>) and <strong>Duplicate</strong> (see <a href="#copy">Duplicating</a>).</p>
+<p>The <strong>History</strong> tab records, among other changes, every item added to or removed from the assembly.</p>
+<h3 id="edit">Editing<a class="headerlink" href="#edit" title="Permanent link">&para;</a></h3>
+<p>The <strong>Edit</strong> tab has the fields of the new assembly form, without <strong>Create multiple at once</strong> and with <strong>Status</strong>.
+<strong>Blueprint</strong> is locked (<span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+</span>).
+Clear <strong>Name</strong> to get the generated name back.
+Changing <strong>Assigned to</strong> moves everything inside the assembly with it.</p>
+<h2 id="items">Add items<a class="headerlink" href="#items" title="Permanent link">&para;</a></h2>
+<p>The <strong>Add items</strong> tab is where you fill the assembly.
+Its count, for example <strong>(4/10)</strong>, is the number of complete item blueprints out of the number the blueprint lists; the list's <strong>Items assigned</strong> column shows the same figure.
+It counts item blueprints, not units: twelve screws of one item blueprint make one line.</p>
+<p><a href="../../assets/screenshots/assembly-items-missing.png"><img alt="The Add items tab of an assembly that still misses items" src="../../assets/screenshots/assembly-items-missing.png" /></a></p>
+<h3 id="required">Required item blueprints<a class="headerlink" href="#required" title="Permanent link">&para;</a></h3>
+<p>The upper table lists the item blueprints the assembly's blueprint asks for.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Needed</strong></td>
+<td>The amount one build needs, from the blueprint.</td>
+</tr>
+<tr>
+<td><strong>Remaining</strong></td>
+<td>The amount still missing from this assembly.</td>
+</tr>
+<tr>
+<td><strong>Available</strong></td>
+<td>How much you could add right now (see <a href="#available">What counts as available</a>).</td>
+</tr>
+</tbody>
+</table>
+<p>The <strong>Remaining</strong> pill, and the <strong>Remaining</strong> group of <strong>Filter rows</strong>, sort each line into one of three states:</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Already added</strong></td>
+<td>Nothing is missing.</td>
+</tr>
+<tr>
+<td><strong>Ready to add</strong></td>
+<td><strong>Available</strong> covers what is missing.</td>
+</tr>
+<tr>
+<td><strong>Not enough available</strong></td>
+<td><strong>Available</strong> is less than what is missing.</td>
+</tr>
+</tbody>
+</table>
+<p>Click a row to pick that item blueprint: the <strong>Items</strong> table below then shows only its items, and the auto buttons act on it alone.
+Click the row again to go back to all missing item blueprints.</p>
+<h3 id="available">What counts as available<a class="headerlink" href="#available" title="Permanent link">&para;</a></h3>
+<p>An item counts as available when all of these hold:</p>
+<ul>
+<li>It sits at a warehouse location, not with a user or at another location.</li>
+<li>It isn't in any assembly.</li>
+<li>For a lot: it has some quantity on hand.</li>
+<li>It isn't faulty, reserved or retired (see <a href="#allow">below</a>).</li>
+</ul>
+<p>The <strong>Available</strong> column adds these up per item blueprint.
+The <strong>Available</strong> list under <strong>Items</strong> shows them for the item blueprints the assembly still misses, or for the row you picked.</p>
+<h3 id="add-item">Adding items<a class="headerlink" href="#add-item" title="Permanent link">&para;</a></h3>
+<p>Under <strong>Items</strong>, switch to <strong>Available</strong> to see the items you can add.
+Its columns are <strong>ID</strong>, <strong>Thumbnail</strong>, <strong>Item</strong>, <strong>Item blueprint</strong>, <strong>Quantity</strong> (a lot's quantity on hand), <strong>Category</strong>, <strong>Customer</strong> and <strong>Assigned to</strong>.
+<strong>Item</strong> carries <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+</span> for an individual item or <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><circle cx="12" cy="12" r="4" /></svg>
+</span> for a lot.</p>
+<ol>
+<li>For a lot, type the amount in the row's <strong>Amount</strong> box.
+   It is prefilled with what is missing or what is on hand, whichever is less.</li>
+<li>
+<p>Click <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 13h6" /><path d="m16.5 6.5-3.914-3.914A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l1.79-1.79" /><path d="M19 10v6" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+</span> (<strong>Add</strong>) in the row, or tick several rows and click <strong>Add selected items</strong>.</p>
+</li>
+<li>
+<p>An individual item moves into the assembly, and JAI Tool remembers the warehouse location it came from.</p>
+</li>
+<li>A lot amount is taken off the lot's quantity on hand.</li>
+<li>An amount must be more than zero, no more than is missing and no more than is on hand.</li>
+<li>Amounts are whole numbers, except in a unit that takes decimals (see <a href="../items/#units">Units of measure</a>).</li>
+</ol>
+<p>JAI Tool refuses an item it can't add and says why, for example <strong>Already complete</strong>, <strong>In another assembly</strong>, <strong>Not at a warehouse location</strong>, <strong>Marked faulty</strong>, <strong>Reserved</strong> or <strong>Retired</strong>.</p>
+<p><strong>Add items on phone</strong> (<span aria-hidden="true" class="twemoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg>
+</span>) shows a QR code that opens this assembly's <strong>Add items</strong> page in the phone app, where you scan item labels to add them (see <a href="../../phone/">Phone app</a>).</p>
+<h3 id="assign-from-stock">Auto add from stock<a class="headerlink" href="#assign-from-stock" title="Permanent link">&para;</a></h3>
+<p><strong>Auto add all from stock</strong> fills every missing item blueprint from available stock; with a row picked, <strong>Auto add from stock</strong> fills that one only.</p>
+<ol>
+<li>Click the button.
+   A dialog says for how many blueprints, such as "Do you want to add the items of 3 blueprints from stock?", and lists the amount of each; a long list scrolls.</li>
+<li>Click the button in the dialog to confirm.</li>
+</ol>
+<p>It takes items at the <strong>Warehouse location for new items</strong> first, then the oldest items.
+For lots, those at the <strong>Warehouse location for new items</strong> come first, then the rest, each largest first; it goes on to the next lot when one isn't enough.
+Faulty, reserved and retired items are never taken (see <a href="#allow">Faulty, reserved and retired items</a>).
+If stock runs out, it adds what there is and reports how many parts are still short.
+The button is greyed out while no missing item blueprint has anything available.</p>
+<h3 id="create-missing">Auto create missing items<a class="headerlink" href="#create-missing" title="Permanent link">&para;</a></h3>
+<p><strong>Auto create all missing items</strong> creates new stock for everything still missing; with a row picked, <strong>Auto create missing items</strong> does it for that one only.</p>
+<ol>
+<li>Click the button.
+   A dialog says for how many blueprints, such as "Do you want to create the missing items of 3 blueprints?", and lists the amount of each; a long list scrolls.</li>
+<li>Pick the <strong>Warehouse location</strong> the new stock belongs to.
+   It starts at the <strong>Warehouse location for new items</strong>.</li>
+<li>
+<p>Click the button in the dialog to confirm.</p>
+</li>
+<li>
+<p>For an individual item blueprint it creates the missing number of new items inside the assembly.
+  If you remove one later, it goes to the warehouse location you picked.</p>
+</li>
+<li>For a lot item blueprint it adds the missing amount to the assembly from the lot at that warehouse location, creating an empty lot there if there is none.
+  The lot's quantity on hand doesn't change.</li>
+</ol>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Auto create adds stock that JAI Tool didn't know about.
+Use it for parts you have but never recorded; for recorded stock use <a href="#assign-from-stock">Auto add from stock</a>, or the same parts count twice.</p>
+</div>
+<h3 id="added">Added items<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
+<p>Switch to <strong>Added</strong> to see what the assembly holds: individual items, and lot amounts (marked <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><circle cx="12" cy="12" r="4" /></svg>
+</span> <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></svg>
+</span>).
+Each individual item has its own row.
+A lot has one row per assembly: adding more from the same lot raises that row's <strong>Quantity</strong>, while amounts from other lots of the same blueprint get rows of their own.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Quantity</strong></td>
+<td>The amount of a lot in this assembly. <strong>N/A</strong> for an individual item.</td>
+</tr>
+<tr>
+<td><strong>Item blueprint</strong>, <strong>Category</strong></td>
+<td>The item's item blueprint and its category.</td>
+</tr>
+<tr>
+<td><strong>Customer</strong>, <strong>Assigned to</strong></td>
+<td>The assembly's, which items inside take over.</td>
+</tr>
+<tr>
+<td><strong>On blueprint</strong></td>
+<td><strong>Yes</strong> when the item's item blueprint is on the assembly blueprint's list, <strong>No</strong> when it isn't (for example after it was removed from the blueprint).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Filter rows</strong> has the groups <strong>Type</strong> (<strong>Individual item</strong>, <strong>Lot item</strong>) and <strong>On blueprint</strong> (<strong>Yes</strong>, <strong>No</strong>).
+The search also looks in the items' notes and custom field values, where serial numbers often live.
+The toolbar holds <strong>Generate labels</strong> (see <a href="#labels">Labels</a>) and <strong>Remove selected items</strong>.</p>
+<h3 id="remove-item">Removing items<a class="headerlink" href="#remove-item" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Click <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+</span> (<strong>Remove from assembly</strong>) in a row, or tick several rows and click <strong>Remove selected items</strong>.</li>
+<li>
+<p>Confirm with <strong>Remove</strong>.</p>
+</li>
+<li>
+<p>An individual item goes back to the warehouse location it came from, or was created for.
+  If that location is deleted or no longer a warehouse location, it goes to the <strong>Warehouse location for new items</strong>.
+  Its customer is cleared.</p>
+</li>
+<li>A lot amount goes back onto its lot's quantity on hand.</li>
+</ol>
+<p>The assembly's status doesn't change.</p>
+<h3 id="allow">Faulty, reserved and retired items<a class="headerlink" href="#allow" title="Permanent link">&para;</a></h3>
+<p>Faulty, reserved and retired items can't go into an assembly.
+They don't count in <strong>Available</strong>, aren't offered under <strong>Available</strong>, and adding one by hand, on the phone or by import is refused with "Marked faulty", "Reserved" or "Retired".
+To use a reserved item, untick <strong>Reserved</strong> on the item first.
+The same rule gives the blueprint's <strong>Available to build</strong> and <strong>In stock</strong> figures (see <a href="../assembly-blueprints/#available-to-build">Assembly blueprints</a>), so they always agree with <strong>Available</strong>.
+Items marked later, while already in an assembly, stay there.</p>
+<h2 id="maintenance">Maintenance<a class="headerlink" href="#maintenance" title="Permanent link">&para;</a></h2>
+<p>The <strong>Maintenance</strong> tab lists the <a href="../maintenance/">maintenance records</a> of this assembly, in a table like the one on the <strong>Maintenance</strong> page.
+<strong>New maintenance</strong> opens a new record with this assembly already filled in.
+The tab needs <strong>View only</strong> on <strong>Maintenance</strong>; without it, the tab is greyed out.</p>
+<h2 id="move">Assigning<a class="headerlink" href="#move" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Click <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4" /><path d="M20 7H4" /><path d="m8 21-4-4 4-4" /><path d="M4 17h16" /></svg>
+</span> (<strong>Assign</strong>) in a row, or tick several rows and click <strong>Assign multiple</strong> (<span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4" /><path d="M20 7H4" /><path d="m8 21-4-4 4-4" /><path d="M4 17h16" /></svg>
+</span>).</li>
+<li>In the <strong>Assign</strong> dialog (<strong>Assign multiple</strong> for several rows), choose <strong>Location</strong> or <strong>User</strong> under <strong>Assign to</strong> and pick one.</li>
+<li>For a user or a location that isn't a warehouse location, set a <strong>Due date</strong> if you want one; leaving it empty removes any due date.
+   For a single assembly the box starts with its current due date.</li>
+<li>Click <strong>Apply</strong>.</li>
+</ol>
+<p>Everything inside the assemblies moves with them.</p>
+<h2 id="edit-multiple">Edit multiple<a class="headerlink" href="#edit-multiple" title="Permanent link">&para;</a></h2>
+<p>Tick rows and click <strong>Edit multiple</strong> (<span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 21h8" /><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /></svg>
+</span>), tick the fields to change, fill them in and click <strong>Apply</strong> (see <a href="../../basics/tables/">Tables</a>).
+For assemblies you can change:</p>
+<ul>
+<li><strong>Name</strong>, only when you ticked a single row.</li>
+<li><strong>Thumbnail</strong>: a new picture for every ticked assembly, or <strong>Remove</strong> to clear them all; it shows the one they all have, or <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" /><path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2" /><circle cx="13" cy="7" r="1" fill="currentColor" /><rect x="8" y="2" width="14" height="14" rx="2" /></svg>
+</span> when they differ (see <a href="../../basics/tables/#edit">Edit multiple</a>).</li>
+<li><strong>Status</strong>: JAI Tool refuses the whole change if it would complete an assembly that still misses items.</li>
+<li><strong>Customer</strong> and <strong>Manufacturer</strong>.</li>
+<li><strong>Assigned to</strong>, with a <strong>Due date</strong> box for a user or a location that isn't a warehouse location, as in <a href="#move">Assign multiple</a>: the date you give replaces each assembly's, and leaving it empty removes it.</li>
+<li><strong>Note</strong>.</li>
+<li>Custom fields, only when every ticked assembly has the same blueprint; a <strong>Unique</strong> field only when you ticked a single row.</li>
+</ul>
+<h2 id="copy">Duplicating<a class="headerlink" href="#copy" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Click <strong>Duplicate</strong> on the <strong>Overview</strong>, or <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+</span> in a row.
+   The <strong>Duplicate</strong> dialog asks "Do you want to duplicate <em>name</em>?" and lists what the assembly holds.</li>
+<li>If it holds anything, switch on <strong>Create &amp; assign automatically everything above.</strong> to copy the contents too.</li>
+<li>Click <strong>Continue</strong>.
+   The new assembly form opens, filled from the original.</li>
+<li>Check the fields and click <strong>Save</strong>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Copied</th>
+<th>Not copied</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Blueprint</strong> (locked), <strong>Thumbnail</strong>, <strong>Customer</strong>, <strong>Manufacturer</strong>, <strong>Assigned to</strong>, <strong>Note</strong>, custom field values</td>
+<td><strong>Status</strong> (the copy starts <strong>Not started</strong>), <strong>Due date</strong>, gallery, files, history, maintenance records</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Name</strong> becomes <em>name</em> <code>(copy)</code>, or <code>(copy 2)</code> and so on when that name is taken.
+If the original's name was generated, the copy gets a generated name of its own.
+Change any unique custom field value first, or the save is refused.</p>
+<p>With the contents switch on:</p>
+<ul>
+<li>Each individual item inside is created again as a new item, with the same item blueprint, custom field values (unique ones start empty), faulty, reserved and retired marks and picture.</li>
+<li>Each lot amount is taken again from the same lot.</li>
+<li>The form says how many items it will create when you save.</li>
+<li>If a lot hasn't enough on hand, the dialog lists the shortage and you can only continue without the contents.</li>
+</ul>
+<p><strong>Create multiple at once</strong> works for copies too.</p>
+<h2 id="delete">Deleting<a class="headerlink" href="#delete" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Click <strong>Delete</strong> on the <strong>Overview</strong>, or <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+</span> in a row.
+   The <strong>Delete</strong> dialog asks "Do you want to delete <em>name</em>?" and lists what the assembly holds.</li>
+<li>Decide on <strong>Delete also items in this assembly?</strong></li>
+<li>Click <strong>Delete</strong>.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th><strong>Delete also items in this assembly?</strong></th>
+<th>Individual items inside</th>
+<th>Lot amounts inside</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Off</td>
+<td>Go back to stock, as when you <a href="#remove-item">remove them</a>.</td>
+<td>Go back onto their lots.</td>
+</tr>
+<tr>
+<td>On</td>
+<td>Are deleted with the assembly.</td>
+<td>Go back onto their lots.</td>
+</tr>
+</tbody>
+</table>
+<p>The switch is greyed out unless you also have <strong>Create/Edit/Delete</strong> on <strong>Items</strong>; pointing at it says so.</p>
+<p>To delete several, tick them and click <strong>Delete multiple</strong> (<span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+</span>).
+The <strong>Delete multiple</strong> dialog asks "Do you want to delete N assemblies?" and lists the contents of each, with the switch <strong>Delete also items in these assemblies?</strong></p>
+<p>Deleted assemblies, and items deleted with them, go to <a href="../trash/">Restore deleted</a>, where an admin can bring an assembly back together with its contents.</p>
+<h2 id="labels">Labels<a class="headerlink" href="#labels" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>Prints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Generate labels</strong> (<span aria-hidden="true" class="twemoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1" /><rect width="5" height="5" x="16" y="3" rx="1" /><rect width="5" height="5" x="3" y="16" rx="1" /><path d="M21 16h-3a2 2 0 0 0-2 2v3" /><path d="M21 21v.01" /><path d="M12 7v3a2 2 0 0 1-2 2H7" /><path d="M3 12h.01" /><path d="M12 3h.01" /><path d="M12 16v.01" /><path d="M16 12h1" /><path d="M21 12v.01" /><path d="M12 21v-1" /></svg>
+</span>) on the list</td>
+<td>One label per ticked assembly.</td>
+</tr>
+<tr>
+<td><strong>Generate label</strong> on the <strong>Overview</strong></td>
+<td>This assembly's label.</td>
+</tr>
+<tr>
+<td><strong>Generate labels</strong> on <strong>Add items</strong>, <strong>Added</strong></td>
+<td>One label per individual item inside the assembly; lot amounts get none. Greyed out when the assembly holds no individual items.</td>
+</tr>
+</tbody>
+</table>
+<p>An assembly's QR code opens the assembly; scanned with a phone camera, it opens the assembly in the <a href="../../phone/">phone app</a>.
+Printing item labels also needs <strong>View only</strong> on <strong>Items</strong>.
+See <a href="../../labels/">Labels</a> for the print options.</p>
+<h2 id="import">Import<a class="headerlink" href="#import" title="Permanent link">&para;</a></h2>
+<p>Click <strong>Import</strong> on the list, pick what to import under <strong>Select template</strong>, and drop a CSV file (see <a href="../../basics/import/">Import</a> for the general rules).
+Import needs <strong>Create/Edit</strong> on <strong>Assemblies</strong>.</p>
+<h3 id="assemblies_1">Assemblies<a class="headerlink" href="#assemblies_1" title="Permanent link">&para;</a></h3>
+<p>Each row creates a new assembly in status <strong>Not started</strong>; a name already in use is refused, so existing assemblies aren't changed.
+Pick a blueprint under <strong>Template for</strong> to get its custom field columns in the template; one file can still mix blueprints.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Takes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>assembly_blueprint_name</code> *</td>
+<td>An assembly blueprint name.</td>
+</tr>
+<tr>
+<td><code>name</code></td>
+<td>The name. Blank means <code>&lt;blueprint name&gt; #&lt;ID&gt;</code>.</td>
+</tr>
+<tr>
+<td><code>customer_name</code></td>
+<td>A partner name; the partner must have the Customer role.</td>
+</tr>
+<tr>
+<td><code>manufacturer_name</code></td>
+<td>A partner name; the partner must have the Manufacturer role.</td>
+</tr>
+<tr>
+<td><code>assigned_to</code></td>
+<td>A location name, or a user's email address. Blank means the <strong>Warehouse location for new items</strong>.</td>
+</tr>
+<tr>
+<td><code>due_date</code></td>
+<td>A date, only on a row assigned to a user or to a location that isn't a warehouse location.</td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td>Free text.</td>
+</tr>
+<tr>
+<td><code>cf_…</code></td>
+<td>One column per custom field of the blueprint picked under <strong>Template for</strong>. A row may fill only fields its own blueprint has.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="add-items-existing-items">Add items - Existing items<a class="headerlink" href="#add-items-existing-items" title="Permanent link">&para;</a></h3>
+<p>Each row puts an item you already have into an existing assembly, with the same checks as <strong>Add</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Takes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>assembly_name</code> *</td>
+<td>An assembly name.</td>
+</tr>
+<tr>
+<td><code>item_name</code> *</td>
+<td>An item name.</td>
+</tr>
+<tr>
+<td><code>quantity</code> *</td>
+<td>How much of a lot, or <code>1</code> for an individual item.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="add-items-create-missing-items">Add items - Create missing items<a class="headerlink" href="#add-items-create-missing-items" title="Permanent link">&para;</a></h3>
+<p>Each row creates new stock inside an existing assembly, as <a href="#create-missing">Auto create missing items</a> does, so it also needs <strong>Create/Edit</strong> on <strong>Items</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Takes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>assembly_name</code> *</td>
+<td>An assembly name.</td>
+</tr>
+<tr>
+<td><code>item_blueprint_name</code> *</td>
+<td>An item blueprint name that the assembly's blueprint asks for.</td>
+</tr>
+<tr>
+<td><code>quantity</code> *</td>
+<td>How much of a lot, or how many new individual items. At most what the assembly still misses.</td>
+</tr>
+<tr>
+<td><code>warehouse_location_name</code></td>
+<td>Where the new stock belongs. Blank means the <strong>Warehouse location for new items</strong>.</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../order-list/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Order list">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Order list
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../assembly-blueprints/" class="md-footer__link md-footer__link--next" aria-label="Next: Assembly blueprints">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Assembly blueprints
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      <a href="https://github.com/DotaPie/jaitool/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener">Third-party notices</a>
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.code.copy","navigation.footer","navigation.indexes","navigation.instant","navigation.path","navigation.sections","navigation.tabs","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
+      
+    
+  </body>
+</html>
