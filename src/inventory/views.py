@@ -9402,14 +9402,14 @@ def _order_labels(section):
 
 
 def _order_bar(build_stock):
-    needs = _order_needs(build_stock)
+    needs = _order_needs(build_stock, priced=False)
     stock, assembly = _order_options("items"), _order_options("assembly")
     stock_only, both = _order_labels("items")
     return [
-        _fact(stock_only, len(_order_rows(needs, set(_defaults(stock))))),
-        {**_fact(_order_labels("assembly")[0], len(_order_rows(needs, set(_defaults(assembly))))),
+        _fact(stock_only, _order_count(needs, set(_defaults(stock)))),
+        {**_fact(_order_labels("assembly")[0], _order_count(needs, set(_defaults(assembly)))),
          "route": "inventory:assembly_order_list", "query": {}},  # empty: that tab's own default
-        _fact(both, len(_order_rows(needs, {o["key"] for o in stock})),
+        _fact(both, _order_count(needs, {o["key"] for o in stock}),
               options=stock, keys=("for_stock", "for_assembly")),
     ]
 
@@ -9442,31 +9442,46 @@ def _on_order(blueprints):
 
 
 # Every blueprint any need names, of both kinds: one page reads it for several sets of ticked states.
-def _order_needs(build_stock):
+def _order_needs(build_stock, priced=True):
     demands = _order_demands(build_stock)
-    blueprints = list(ItemBlueprint.objects.filter(pk__in=list(demands)).prefetch_related(
-        "supplier_options__supplier", "supplier_options__price_tiers"))
+    blueprints = ItemBlueprint.objects.filter(pk__in=list(demands))
+
+    # Suppliers and price tiers are many rows: only a page that shows prices loads them.
+    if priced:
+        blueprints = blueprints.prefetch_related("supplier_options__supplier", "supplier_options__price_tiers")
+    blueprints = list(blueprints)
     return {"demands": demands, "blueprints": blueprints,
             "free": _free_stock(blueprints), "ordered": _on_order(blueprints)}
 
 
 # Min. stock is a reserve no build takes; what is on order counts as stock, or it would be ordered twice.
+def _order_split(needs, bp, checked):
+    if ("individual" if bp.is_individual else "lot") not in checked:
+        return None, []
+    demands = needs["demands"][bp.pk]
+    have = needs["free"][bp.pk] + needs["ordered"][bp.pk]
+    reserve = sum((d["qty"] for d in demands if d["need"] == "for_stock"), Decimal("0"))
+    left = max(have - reserve, Decimal("0"))
+    split = {"for_stock": max(reserve - have, Decimal("0")), "for_assembly": Decimal("0")}
+    for d in sorted((d for d in demands if d["need"] == "for_assembly"),
+                    key=lambda d: _ORDER_REASONS.index(d["reason"])):
+        short = max(d["qty"] - left, Decimal("0"))
+        left -= d["qty"] - short
+        split["for_assembly"] += short
+    return split, [k for k in ("for_stock", "for_assembly") if k in checked and split[k] > 0]
+
+
+# How many rows _order_rows would give, without pricing them.
+def _order_count(needs, checked):
+    return sum(1 for bp in needs["blueprints"] if _order_split(needs, bp, checked)[1])
+
+
 def _order_rows(needs, checked):
-    demands, free, ordered = needs["demands"], needs["free"], needs["ordered"]
-    blueprints = [bp for bp in needs["blueprints"] if ("individual" if bp.is_individual else "lot") in checked]
+    free, ordered = needs["free"], needs["ordered"]
     words = {o["key"]: o["label"] for o in _order_options()}
     out = []
-    for bp in blueprints:
-        have = free[bp.pk] + ordered[bp.pk]
-        reserve = sum((d["qty"] for d in demands[bp.pk] if d["need"] == "for_stock"), Decimal("0"))
-        left = max(have - reserve, Decimal("0"))
-        split = {"for_stock": max(reserve - have, Decimal("0")), "for_assembly": Decimal("0")}
-        for d in sorted((d for d in demands[bp.pk] if d["need"] == "for_assembly"),
-                        key=lambda d: _ORDER_REASONS.index(d["reason"])):
-            short = max(d["qty"] - left, Decimal("0"))
-            left -= d["qty"] - short
-            split["for_assembly"] += short
-        parts = [k for k in ("for_stock", "for_assembly") if k in checked and split[k] > 0]
+    for bp in needs["blueprints"]:
+        split, parts = _order_split(needs, bp, checked)
         if not parts:
             continue
         sel = bp.preferred_supplier

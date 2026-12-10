@@ -1,0 +1,4 @@
+# Pinned exactly while Zensical is before 1.0; Dependabot proposes each new version.
+zensical==0.1.5
+# Zensical's fork of mike, which publishes each release's docs as a version of their own; it is only on GitHub.
+mike @ git+https://github.com/squidfunk/mike.git@2d4ad799442f4592db8ad53b179bfb33db8c69ac

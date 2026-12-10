@@ -1,0 +1,85 @@
+# Builds jaitool.com from docs/ and publishes it to GitHub Pages: docs/home/ as the main page, the docs under /documentation/.
+# Build calls it once a version tag's image is published, from that tag's commit, so the docs go live with the release.
+# Every version's docs stay on the gh-pages branch, written there by mike: /documentation/<version>/, latest for the
+# newest release, and /documentation/ sending readers on to latest. A release adds its version and moves latest to it.
+# A manual run publishes the branch or tag it is started from as the version it is given, such as a fix to that
+# version's docs, and leaves latest where it is. docs/ never goes into the image.
+name: Pages
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      latest:
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish these docs as, such as 0.9.4
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # mike pushes each version to gh-pages.
+    permissions:
+      contents: write
+    # One publish at a time. A running publish is never cut off halfway; the newer one waits for it.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - run: pip install -r docs/requirements.txt
+
+      # mike builds on origin/gh-pages, which is missing until the first version is published.
+      - run: git fetch --depth=1 origin gh-pages:refs/remotes/origin/gh-pages || true
+
+      - name: Publish this version with mike
+        env:
+          VERSION: ${{ inputs.version }}
+          ALIAS: ${{ inputs.latest && 'latest' || '' }}
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898283+github-actions[bot]@users.noreply.github.com
+        run: |
+          printf '%s' "$VERSION" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+' \
+            || { echo "::error::$VERSION is not a version such as 0.9.4, nothing was published."; exit 1; }
+          sh docs/build.sh mike deploy --deploy-prefix documentation --update-aliases --push "$VERSION" ${ALIAS:+"$ALIAS"}
+          sh docs/build.sh mike set-default --deploy-prefix documentation --allow-undefined --push latest
+
+      # GitHub Pages shows only the root's 404.html, for every missing address on the site.
+      - run: |
+          mkdir docs/_site
+          git archive gh-pages | tar -x -C docs/_site
+          cp -r docs/home/. docs/_site/
+          cp logo/jai-tool-logo-on-dark.svg docs/_site/logo.svg
+          cp logo/jai-tool-icon.svg docs/_site/favicon.svg
+          cp docs/_site/documentation/latest/404.html docs/_site/404.html
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
