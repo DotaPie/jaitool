@@ -24,7 +24,7 @@ django-axes==9.1.0
 pyotp==2.12.4
 
 # Encrypts the stored secrets: two-factor keys and the SMTP password (core.crypto).
-cryptography==50.0.2
+cryptography==51.0.1
 
 # Encrypts downloaded backups in age format (BACKUP_KEY).
 pyrage==1.4.0
