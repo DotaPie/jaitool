@@ -9,7 +9,7 @@ updates:
       pip:
         update-types: [minor, patch]
 
-  # Zensical, which builds the docs.
+  # Zensical, which builds the docs, and mike, which publishes each release's docs as a version.
   - package-ecosystem: pip
     directory: /docs
     schedule:

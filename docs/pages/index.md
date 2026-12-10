@@ -55,7 +55,8 @@ Its logins are on [jaitool.com/demo](https://jaitool.com/demo/).
 
 ## About these docs
 
-These docs describe the latest release.
-They use the app's own words and icons, so what you read is what you see on screen.
+Each release has docs of its own: these describe the version shown at the top, and the menu there switches to another.
+The app opens the docs of the version it runs.
+These docs use the app's own words and icons, so what you read is what you see on screen.
 Some screens are for admins only, such as User management and System settings.
 They have a small blue <sup class="admin-mark">A</sup> after their name in the menu, and their pages start with an **Admin only** note.
