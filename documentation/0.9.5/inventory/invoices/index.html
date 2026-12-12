@@ -1,0 +1,3370 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for JAI Tool, a simple, self-hosted inventory app for small teams.">
+      
+      
+      
+        <link rel="canonical" href="https://jaitool.com/documentation/0.9.5/inventory/invoices/">
+      
+      
+      
+      
+        <link rel="prev" href="../assembly-blueprints/">
+      
+      
+        <link rel="next" href="../maintenance/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.svg">
+      <meta name="generator" content="zensical-0.1.5">
+    
+    
+      
+        <title>Invoices - JAI Tool</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/theme.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="JAI Tool" class="md-header__button md-logo" aria-label="JAI Tool" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -4 267 61"><path d="M25 5V37A10 10 0 0 1 5 37M40 47L55 5L70 47M86 5V47M118 5H149.6M133.8 5V47M250 2V37A10 10 0 0 0 260 47" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M238.83 29.12Q239.58 32.75 238.4 36.31Q237.22 39.86 236.92 42.02Q236.61 44.18 234.75 45.63Q232.88 47.07 231.65 48.68Q230.43 50.29 227.52 51.12Q224.62 51.96 221.34 52.66Q218.06 53.37 213.69 53.58Q209.33 53.78 202.04 53.99Q194.75 54.19 187.28 54.24Q179.82 54.29 175.84 53.65Q171.85 53 168.72 52.25Q165.59 51.5 162.39 50.87Q159.18 50.23 157.43 48.83Q155.68 47.43 153.86 45.92Q152.04 44.42 151.05 42.32Q150.07 40.23 150.52 36.49Q150.97 32.75 150.77 29.05Q150.57 25.35 151.94 23.39Q153.31 21.43 154.27 19.67Q155.22 17.9 157.4 16.68Q159.57 15.46 161.91 14.3Q164.25 13.14 167.81 12.6Q171.37 12.07 175.84 11.99Q180.3 11.91 187.53 11.21Q194.75 10.51 202.11 11.02Q209.47 11.52 214.08 11.55Q218.69 11.58 221.91 12.39Q225.14 13.21 227.42 14.39Q229.7 15.57 232.04 16.72Q234.38 17.86 235.12 19.69Q235.85 21.52 236.97 23.51Q238.09 25.49 238.83 29.12Z" fill="#c48d4c"/><rect x="159.5" y="18" width="75" height="30" rx="15" fill="#17191e"/><g transform="rotate(7 182 33)"><path d="M170.3 33Q182 15 193.7 33Q182 51 170.3 33Z" fill="#ffd23f"/><ellipse cx="182" cy="33" rx="2.34" ry="7.56" fill="#17191e"/><circle cx="177.32" cy="29.94" r="1.4" fill="#fff"/></g><g transform="rotate(-7 212 33)"><path d="M200.3 33Q212 15 223.7 33Q212 51 200.3 33Z" fill="#ffd23f"/><ellipse cx="212" cy="33" rx="2.34" ry="7.56" fill="#17191e"/><circle cx="207.32" cy="29.94" r="1.4" fill="#fff"/></g></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            JAI Tool
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Invoices
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/DotaPie/jaitool" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.995 7.995 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    DotaPie/jaitool
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/" class="md-tabs__link">
+          
+  
+  Getting started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../basics/tables/" class="md-tabs__link">
+          
+  
+  Basics
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../overview/" class="md-tabs__link">
+          
+  
+  App
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="JAI Tool" class="md-nav__button md-logo" aria-label="JAI Tool" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -4 267 61"><path d="M25 5V37A10 10 0 0 1 5 37M40 47L55 5L70 47M86 5V47M118 5H149.6M133.8 5V47M250 2V37A10 10 0 0 0 260 47" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M238.83 29.12Q239.58 32.75 238.4 36.31Q237.22 39.86 236.92 42.02Q236.61 44.18 234.75 45.63Q232.88 47.07 231.65 48.68Q230.43 50.29 227.52 51.12Q224.62 51.96 221.34 52.66Q218.06 53.37 213.69 53.58Q209.33 53.78 202.04 53.99Q194.75 54.19 187.28 54.24Q179.82 54.29 175.84 53.65Q171.85 53 168.72 52.25Q165.59 51.5 162.39 50.87Q159.18 50.23 157.43 48.83Q155.68 47.43 153.86 45.92Q152.04 44.42 151.05 42.32Q150.07 40.23 150.52 36.49Q150.97 32.75 150.77 29.05Q150.57 25.35 151.94 23.39Q153.31 21.43 154.27 19.67Q155.22 17.9 157.4 16.68Q159.57 15.46 161.91 14.3Q164.25 13.14 167.81 12.6Q171.37 12.07 175.84 11.99Q180.3 11.91 187.53 11.21Q194.75 10.51 202.11 11.02Q209.47 11.52 214.08 11.55Q218.69 11.58 221.91 12.39Q225.14 13.21 227.42 14.39Q229.7 15.57 232.04 16.72Q234.38 17.86 235.12 19.69Q235.85 21.52 236.97 23.51Q238.09 25.49 238.83 29.12Z" fill="#c48d4c"/><rect x="159.5" y="18" width="75" height="30" rx="15" fill="#17191e"/><g transform="rotate(7 182 33)"><path d="M170.3 33Q182 15 193.7 33Q182 51 170.3 33Z" fill="#ffd23f"/><ellipse cx="182" cy="33" rx="2.34" ry="7.56" fill="#17191e"/><circle cx="177.32" cy="29.94" r="1.4" fill="#fff"/></g><g transform="rotate(-7 212 33)"><path d="M200.3 33Q212 15 223.7 33Q212 51 200.3 33Z" fill="#ffd23f"/><ellipse cx="212" cy="33" rx="2.34" ry="7.56" fill="#17191e"/><circle cx="207.32" cy="29.94" r="1.4" fill="#fff"/></g></svg>
+
+    </a>
+    JAI Tool
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/DotaPie/jaitool" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.995 7.995 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    DotaPie/jaitool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../getting-started/" class="md-nav__link ">
+              
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting started
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Getting started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/install/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Install with Docker
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  First-run setup
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../login/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5" /><path d="M15 12H3" /><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Signing in
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Basics
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Basics
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../basics/tables/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Tables
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../basics/records/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Records
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../basics/import/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Import from CSV
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../custom-fields/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6" /><path d="M4 2h10" /><rect x="4" y="18" width="16" height="4" rx="1" /><rect x="4" y="6" width="16" height="4" rx="1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Custom fields
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../labels/" class="md-nav__link">
+        
+  
+  
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1" /><rect width="5" height="5" x="16" y="3" rx="1" /><rect width="5" height="5" x="3" y="16" rx="1" /><path d="M21 16h-3a2 2 0 0 0-2 2v3" /><path d="M21 21v.01" /><path d="M12 7v3a2 2 0 0 1-2 2H7" /><path d="M3 12h.01" /><path d="M12 3h.01" /><path d="M12 16v.01" /><path d="M16 12h1" /><path d="M21 12v.01" /><path d="M12 21v-1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  QR labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  App
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  App
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../overview/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../items/" class="md-nav__link ">
+              
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Items
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_2" id="__nav_4_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Items
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../item-blueprints/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3a2 2 0 0 0-2 2" /><path d="M19 3a2 2 0 0 1 2 2" /><path d="M21 19a2 2 0 0 1-2 2" /><path d="M5 21a2 2 0 0 1-2-2" /><path d="M9 3h1" /><path d="M9 21h1" /><path d="M14 3h1" /><path d="M14 21h1" /><path d="M3 9v1" /><path d="M21 9v1" /><path d="M3 14v1" /><path d="M21 14v1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Item blueprints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../items/individual/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Individual items
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../item-blueprints/individual/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3a2 2 0 0 0-2 2" /><path d="M19 3a2 2 0 0 1 2 2" /><path d="M21 19a2 2 0 0 1-2 2" /><path d="M5 21a2 2 0 0 1-2-2" /><path d="M9 3h1" /><path d="M9 21h1" /><path d="M14 3h1" /><path d="M14 21h1" /><path d="M3 9v1" /><path d="M21 9v1" /><path d="M3 14v1" /><path d="M21 14v1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Individual blueprints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../items/lots/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><circle cx="12" cy="12" r="4" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Lot items
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../item-blueprints/lots/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3a2 2 0 0 0-2 2" /><path d="M19 3a2 2 0 0 1 2 2" /><path d="M21 19a2 2 0 0 1-2 2" /><path d="M5 21a2 2 0 0 1-2-2" /><path d="M9 3h1" /><path d="M9 21h1" /><path d="M14 3h1" /><path d="M14 21h1" /><path d="M3 9v1" /><path d="M21 9v1" /><path d="M3 14v1" /><path d="M21 14v1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Lot blueprints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../order-list/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M12 11h4" /><path d="M12 16h4" /><path d="M8 11h.01" /><path d="M8 16h.01" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Order list
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Assemblies
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Assemblies
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../assemblies/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2" /><rect x="14" y="2" width="8" height="8" rx="1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Assemblies
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../assembly-blueprints/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3a2 2 0 0 0-2 2" /><path d="M19 3a2 2 0 0 1 2 2" /><path d="M21 19a2 2 0 0 1-2 2" /><path d="M5 21a2 2 0 0 1-2-2" /><path d="M9 3h1" /><path d="M9 21h1" /><path d="M14 3h1" /><path d="M14 21h1" /><path d="M3 9v1" /><path d="M21 9v1" /><path d="M3 14v1" /><path d="M21 14v1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Assembly blueprints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 16H8" /><path d="M14 8H8" /><path d="M16 12H8" /><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Invoices
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 16H8" /><path d="M14 8H8" /><path d="M16 12H8" /><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Invoices
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#about" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How invoices work
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Purchases and sales
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Purchases and sales">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#purchases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Purchases
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sales" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Sales
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#statuses" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Statuses
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The invoice list
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The invoice list">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#edit-multiple" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Edit multiple
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Delete invoices
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#download" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Invoice documents
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#new" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Create an invoice
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The invoice record
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lines" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Add items
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Add items">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#add-create" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Create new stock
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#add-individual" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Link existing individual items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#add-lot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Link existing lot items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#add-sale" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Selling stock
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phone" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Add items on phone
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#items" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Items on this invoice
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#prices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Unit prices
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#extras" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Non-stock items, shipping and VAT
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#create" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Create pending items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remove" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Remove items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Labels
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#receive" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Receive a delivery
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sell" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Record a sale
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#import" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Import from CSV
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Import from CSV">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#invoices_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Invoices
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#add-items" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Add items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#custom-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Custom fields
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintenance/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Maintenance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../categories/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Categories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../partners/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3" /><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /><path d="m21 3 1 11h-2" /><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /><path d="M3 4h8" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Partners
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../locations/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Locations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../users/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15H6a4 4 0 0 0-4 4v2" /><path d="m14.305 16.53.923-.382" /><path d="m15.228 13.852-.923-.383" /><path d="m16.852 12.228-.383-.923" /><path d="m16.852 17.772-.383.924" /><path d="m19.148 12.228.383-.923" /><path d="m19.53 18.696-.382-.924" /><path d="m20.772 13.852.924-.383" /><path d="m20.772 16.148.924.383" /><circle cx="18" cy="15" r="3" /><circle cx="9" cy="7" r="4" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  User management
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trash/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Restore deleted
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../label-design/" class="md-nav__link">
+        
+  
+  
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1" /><rect width="5" height="5" x="16" y="3" rx="1" /><rect width="5" height="5" x="3" y="16" rx="1" /><path d="M21 16h-3a2 2 0 0 0-2 2v3" /><path d="M21 21v.01" /><path d="M12 7v3a2 2 0 0 1-2 2H7" /><path d="M3 12h.01" /><path d="M12 3h.01" /><path d="M12 16v.01" /><path d="M16 12h1" /><path d="M21 12v.01" /><path d="M12 21v-1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Label design
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../system-settings/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  System settings
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../system-settings/backups/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13v8" /><path d="M20 8v11a2 2 0 01-2 2h-2" /><path d="M4 8v11a2 2 0 002 2h2" /><path d="m9 16 3-3 3 3" /><rect x="2" y="3" width="20" height="5" rx="1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Backup & Restore
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../profile/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="10" r="3" /><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  User settings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../phone/" class="md-nav__link">
+        
+  
+  
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Phone app
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#about" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How invoices work
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#types" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Purchases and sales
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Purchases and sales">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#purchases" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Purchases
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#sales" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Sales
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#statuses" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Statuses
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The invoice list
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The invoice list">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#edit-multiple" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Edit multiple
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delete" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Delete invoices
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#download" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Invoice documents
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#new" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Create an invoice
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The invoice record
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#lines" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Add items
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Add items">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#add-create" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Create new stock
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#add-individual" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Link existing individual items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#add-lot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Link existing lot items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#add-sale" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Selling stock
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#phone" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Add items on phone
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#items" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Items on this invoice
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#prices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Unit prices
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#extras" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Non-stock items, shipping and VAT
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#create" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Create pending items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#remove" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Remove items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#labels" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Labels
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#receive" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Receive a delivery
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sell" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Record a sale
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#import" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Import from CSV
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Import from CSV">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#invoices_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Invoices
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#add-items" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Add items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#custom-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Custom fields
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../../overview/" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    App
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="invoices">Invoices<a class="headerlink" href="#invoices" title="Permanent link">&para;</a></h1>
+<p>An invoice records a purchase from a supplier or a sale to a customer: what went in or out, what it cost, whether it is paid, and whether it has been delivered.
+Open it from <strong>Invoices</strong> in the sidebar.
+Its <strong>Add items</strong> tab is where a purchase creates the stock it buys, or links stock you already have, and where a sale links the stock it sells.</p>
+<p>You need <strong>View only</strong> on Invoices to see invoices, <strong>Create/Edit</strong> to create and change them and their items, and <strong>Create/Edit/Delete</strong> to delete them.</p>
+<p><a href="../../assets/screenshots/invoices.png"><img alt="The Invoices list with its status filter bar and totals" src="../../assets/screenshots/invoices.png" /></a></p>
+<h2 id="about">How invoices work<a class="headerlink" href="#about" title="Permanent link">&para;</a></h2>
+<p>An invoice is a type, a partner, a date, two statuses and a list of lines.
+Each line is something on the invoice document: stock, something you don't keep as stock, shipping, or VAT.
+The invoice's total is always the sum of its lines, shipping and VAT included.
+JAI Tool is not an accounting system: an invoice tracks what you bought, sold and spent, not bookkeeping.</p>
+<h2 id="types">Purchases and sales<a class="headerlink" href="#types" title="Permanent link">&para;</a></h2>
+<p>Every invoice has a <strong>Type</strong>, picked when you create it and fixed after that:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Partner</th>
+<th>What its stock lines do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Purchase</strong></td>
+<td>A <strong>Supplier</strong>: a <a href="../partners/">partner</a> with the Supplier role.</td>
+<td>Bring stock in: <strong>Create</strong> adds stock you don't have yet, the Link tabs mark stock you already have as bought on this invoice.</td>
+</tr>
+<tr>
+<td><strong>Sale</strong></td>
+<td>A <strong>Customer</strong>: a <a href="../partners/">partner</a> with the Customer role.</td>
+<td>Send stock out: the Link tabs sell individual items, amounts of lot items and completed assemblies. A sale never creates stock.</td>
+</tr>
+</tbody>
+</table>
+<p>The list shows the type as a pill, <strong>Purchase</strong> in blue and <strong>Sale</strong> in green.</p>
+<h3 id="purchases">Purchases<a class="headerlink" href="#purchases" title="Permanent link">&para;</a></h3>
+<p>Stock lines tie a purchase to real items:</p>
+<ul>
+<li><strong>Create</strong> adds stock you don't have yet.
+  The line waits as <strong>Pending</strong> until you click <strong>Create pending items</strong>, which makes the items.</li>
+<li><strong>Link existing individual items</strong> and <strong>Link existing lot items</strong> mark stock you already have as bought on this invoice.
+  Nothing in stock changes.</li>
+</ul>
+<p>Prices never flow back: a price you type on an invoice does not change the blueprint's supplier pricing.</p>
+<h3 id="sales">Sales<a class="headerlink" href="#sales" title="Permanent link">&para;</a></h3>
+<p><a href="../../assets/screenshots/invoice-sale.png"><img alt="A sale's Overview tab, with its customer and Assign to" src="../../assets/screenshots/invoice-sale.png" /></a></p>
+<p>A sale has an <strong>Assign to</strong>: a non-warehouse location or a user, where the stock it sells goes, such as the customer's site or the colleague who delivers it.
+It is optional, but until it is set a sale can only take amounts from lots, which leave stock without going anywhere.</p>
+<p>Linking stock to a sale moves it:</p>
+<ul>
+<li>An individual item or a completed assembly gets the sale's customer and moves to its <strong>Assign to</strong>, and its due date is cleared.
+  The items inside an assembly follow it, as they always do.</li>
+<li>An amount of a lot item is taken off the lot.</li>
+<li>The History of what was sold says "Sold on invoice ...", and a sold item or assembly shows a <strong>Sale</strong> row on its Overview.</li>
+</ul>
+<p>Each individual item and each assembly can be sold once.
+An item inside an assembly is sold with its assembly, never on its own.
+Selling also needs <strong>Create/Edit</strong> on Items, or on Assemblies for assemblies, as moving them would.</p>
+<p>A sale's prices are typed: the blueprints' supplier prices are what you pay, not what you charge.</p>
+<h2 id="statuses">Statuses<a class="headerlink" href="#statuses" title="Permanent link">&para;</a></h2>
+<p>Every invoice has a payment status and a delivery status.
+You set both by hand: on the <strong>New invoice</strong> form, on the <strong>Edit</strong> tab, with <strong>Edit multiple</strong>, or in an import.
+Nothing changes them for you: creating the stock does not mark a purchase delivered.</p>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Unpaid</strong></td>
+<td>Not paid yet. Every new invoice starts unpaid: the <strong>Paid</strong> switch is off.</td>
+</tr>
+<tr>
+<td><strong>Paid</strong></td>
+<td>Paid. Switch <strong>Paid</strong> on.</td>
+</tr>
+<tr>
+<td><strong>Ordered</strong></td>
+<td>Ordered, not shipped yet. The default for a new invoice.</td>
+</tr>
+<tr>
+<td><strong>In transit</strong></td>
+<td>Shipped, on its way.</td>
+</tr>
+<tr>
+<td><strong>Delivered</strong></td>
+<td>Arrived.</td>
+</tr>
+</tbody>
+</table>
+<p>Whether you have the invoice document is read from the invoice itself: one with no file and no photo shows <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="m14.5 12.5-5 5" /><path d="m9.5 12.5 5 5" /></svg>
+</span> before its name (see <a href="#download">Invoice documents</a>).
+The <a href="../../overview/">Overview</a> can show cards for unpaid invoices, invoices with no file or image, and invoices in transit.</p>
+<h2 id="list">The invoice list<a class="headerlink" href="#list" title="Permanent link">&para;</a></h2>
+<p>The list shows every invoice, newest first.
+Searching, filtering, sorting, choosing columns, selecting rows and exporting work as on every table: see <a href="../../basics/tables/">Tables</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ID</strong></td>
+<td>The invoice's number in JAI Tool.</td>
+</tr>
+<tr>
+<td><strong>Thumbnail</strong></td>
+<td>The invoice's picture.</td>
+</tr>
+<tr>
+<td><strong>Name</strong></td>
+<td>The invoice's name, or "Invoice #ID" when it has none. <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="m14.5 12.5-5 5" /><path d="m9.5 12.5 5 5" /></svg>
+</span> before the name means the invoice has no file on its <strong>Files</strong> tab and no photo on its <strong>Gallery</strong> tab.</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td><strong>Purchase</strong> or <strong>Sale</strong>.</td>
+</tr>
+<tr>
+<td><strong>Partner</strong></td>
+<td>A purchase's supplier or a sale's customer, as a link.</td>
+</tr>
+<tr>
+<td><strong>Items</strong></td>
+<td>How many lines the invoice has, shipping and VAT lines included.</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>The sum of all lines, in your currency. A line without a unit price counts as nothing.</td>
+</tr>
+<tr>
+<td><strong>Invoice date</strong></td>
+<td>The invoice's <strong>Date</strong>.</td>
+</tr>
+<tr>
+<td><strong>Created on</strong>, <strong>Created by</strong>, <strong>Edited on</strong>, <strong>Edited by</strong></td>
+<td>When and by whom the invoice was created and last edited.</td>
+</tr>
+<tr>
+<td><strong>Payment</strong></td>
+<td><strong>Unpaid</strong> or <strong>Paid</strong>.</td>
+</tr>
+<tr>
+<td><strong>Delivery</strong></td>
+<td><strong>Ordered</strong>, <strong>In transit</strong> or <strong>Delivered</strong>.</td>
+</tr>
+</tbody>
+</table>
+<p>Columns for your <a href="../custom-fields/">custom fields</a> follow these.</p>
+<p>The status filter bar counts <strong>Invoices</strong>, each type, each payment and delivery status, and the invoices that have or lack a file.
+Click a count to show only those invoices.
+After the counts it sums every invoice that matches the current search and filters, on all pages:</p>
+<ul>
+<li><strong>Total purchased (filtered)</strong>: all lines of the purchases.</li>
+<li><strong>Total sold (filtered)</strong>: all lines of the sales.</li>
+<li><strong>Filtered</strong>: how many invoices the table shows.</li>
+</ul>
+<p>Search finds an invoice by its name, note, custom field values, partner, and the descriptions and blueprint names of its lines.
+<strong>Filter rows</strong> has a <strong>Type</strong>, a <strong>Payment</strong>, a <strong>Delivery</strong> and a <strong>Files</strong> group (<strong>Has a file or image</strong>, <strong>No file or image</strong>), groups for your custom fields, and the dates <strong>Invoice date</strong>, <strong>Created on</strong> and <strong>Edited on</strong>.</p>
+<p>Each row has these actions:</p>
+<ul>
+<li><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 13h6" /><path d="m16.5 6.5-3.914-3.914A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l1.79-1.79" /><path d="M19 10v6" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+</span> <strong>Add items</strong> opens the invoice's <a href="#lines">Add items</a> tab.</li>
+<li><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+</span> <strong>Download</strong> downloads the invoice's files, see <a href="#download">Invoice documents</a>.</li>
+<li><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+</span> <strong>Duplicate</strong> starts a new invoice from this one, see <a href="#overview">The invoice record</a>.</li>
+<li><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+</span> <strong>Delete</strong> deletes the invoice, see <a href="#delete">Delete invoices</a>.</li>
+</ul>
+<p>Above the table, <strong>Edit custom fields</strong> sets the fields every invoice has, and <strong>Edit default thumbnail</strong> sets the picture new invoices start with.</p>
+<h3 id="edit-multiple">Edit multiple<a class="headerlink" href="#edit-multiple" title="Permanent link">&para;</a></h3>
+<p>Select invoices, then click <strong>Edit multiple</strong>.
+Tick each field to change on every selected invoice, fill it in, and click <strong>Apply</strong>.
+You can change <strong>Thumbnail</strong>, <strong>Supplier</strong> (purchases only), <strong>Customer</strong> (sales only), <strong>Date</strong>, <strong>Payment</strong>, <strong>Delivery</strong>, <strong>Note</strong> and your custom fields, and the <strong>Name</strong> when only one invoice is selected.
+<strong>Thumbnail</strong> shows the picture every selected invoice has, or <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" /><path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2" /><circle cx="13" cy="7" r="1" fill="currentColor" /><rect x="8" y="2" width="14" height="14" rx="2" /></svg>
+</span> when they differ (see <a href="../../basics/tables/#edit">Edit multiple</a>).
+This is the quickest way to mark several invoices <strong>Paid</strong> at once.</p>
+<h3 id="delete">Delete invoices<a class="headerlink" href="#delete" title="Permanent link">&para;</a></h3>
+<p>Delete one invoice with its row's <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+</span> or the <strong>Delete</strong> button on its Overview, or select several and click <strong>Delete multiple</strong>.
+Deleting an invoice does not touch its stock.
+The items it created, linked or sold stay where they are, and they can be put on another invoice.
+An admin can bring a deleted invoice back in <a href="../trash/">Restore deleted</a>.</p>
+<h2 id="download">Invoice documents<a class="headerlink" href="#download" title="Permanent link">&para;</a></h2>
+<p>Keep the invoice document with the record: upload the PDF on the invoice's <strong>Files</strong> tab, or a photo of it on the <strong>Gallery</strong> tab (see <a href="../../basics/records/">Records</a>).
+An invoice with neither shows <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="m14.5 12.5-5 5" /><path d="m9.5 12.5 5 5" /></svg>
+</span> before its name in the list, and <strong>Filter rows</strong> finds them under <strong>No file or image</strong>.</p>
+<ul>
+<li>A row's <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+</span> <strong>Download</strong> downloads the invoice's file.
+  When it has several files and photos, you get them all in one ZIP file.
+  The button is greyed out when the invoice has none.</li>
+<li><strong>Download multiple</strong> downloads the files of every selected invoice as one ZIP file, <code>invoices.zip</code>, with a folder per invoice.</li>
+</ul>
+<h2 id="new">Create an invoice<a class="headerlink" href="#new" title="Permanent link">&para;</a></h2>
+<p><a href="../../assets/screenshots/invoice-new.png"><img alt="The New invoice form" src="../../assets/screenshots/invoice-new.png" /></a></p>
+<ol>
+<li>In <strong>Invoices</strong>, click <strong>New invoice</strong>.</li>
+<li>Pick the <strong>Type</strong>: <strong>Purchase</strong> or <strong>Sale</strong>.</li>
+<li>Choose the <strong>Supplier</strong> of a purchase, or the <strong>Customer</strong> of a sale.
+   For a sale, set <strong>Assign to</strong> where what it sells goes.</li>
+<li>Check the <strong>Date</strong>, and type the invoice number as the <strong>Name</strong> if you have it.</li>
+<li>Leave <strong>Paid</strong> off and <strong>Delivery</strong> at <strong>Ordered</strong> until that changes.</li>
+<li>Click <strong>Save</strong>.
+   The invoice opens on its Overview.</li>
+<li>Open the <strong>Add items</strong> tab to add what you bought or sold.</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Name</strong></td>
+<td>The invoice number, or any name. Optional: an invoice without one shows as "Invoice #ID". Unique among invoices (<span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z" /><path d="M20 2v4" /><path d="M22 4h-4" /><circle cx="4" cy="20" r="2" /></svg>
+</span>), ignoring capitals. Up to 200 characters, and it can't be an email address.</td>
+</tr>
+<tr>
+<td><strong>Thumbnail</strong></td>
+<td>The invoice's picture. A new invoice starts with the list's default thumbnail.</td>
+</tr>
+<tr>
+<td><strong>Type</strong></td>
+<td><strong>Purchase</strong> (the default) or <strong>Sale</strong>. Fixed once the invoice exists.</td>
+</tr>
+<tr>
+<td><strong>Supplier</strong> *</td>
+<td>A purchase's partner. Lists the <a href="../partners/">partners</a> with the Supplier role. Shown for a purchase only.</td>
+</tr>
+<tr>
+<td><strong>Customer</strong> *</td>
+<td>A sale's partner. Lists the <a href="../partners/">partners</a> with the Customer role. Shown for a sale only.</td>
+</tr>
+<tr>
+<td><strong>Assign to</strong></td>
+<td>A sale's only: a <strong>Location</strong> (non-warehouse locations only) or a <strong>User</strong>, where the items and assemblies it sells go. See <a href="#sales">Sales</a>.</td>
+</tr>
+<tr>
+<td><strong>Date</strong> *</td>
+<td>The invoice date. Defaults to today. The list's <strong>Invoice date</strong> column and filter read it.</td>
+</tr>
+<tr>
+<td><strong>Paid</strong></td>
+<td>On when the invoice is paid. Off means <strong>Unpaid</strong>.</td>
+</tr>
+<tr>
+<td><strong>Delivery</strong> *</td>
+<td><strong>Ordered</strong> (the default), <strong>In transit</strong> or <strong>Delivered</strong>. See <a href="#statuses">Statuses</a>.</td>
+</tr>
+<tr>
+<td><strong>Note</strong></td>
+<td>Free text.</td>
+</tr>
+<tr>
+<td>Custom fields</td>
+<td>The fields set with <strong>Edit custom fields</strong> on the list. See <a href="../custom-fields/">Custom fields</a>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="overview">The invoice record<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<p><a href="../../assets/screenshots/invoice.png"><img alt="A purchase's Overview tab" src="../../assets/screenshots/invoice.png" /></a></p>
+<p>An invoice has the record tabs <strong>Overview</strong>, <strong>Edit</strong>, <strong>History</strong>, <strong>Gallery</strong> and <strong>Files</strong> (see <a href="../../basics/records/">Records</a>), and <strong>Add items</strong>, whose count is the number of lines.</p>
+<p>The <strong>Overview</strong> shows the invoice's fields, with the partner's row named <strong>Supplier</strong> or <strong>Customer</strong> after the type, then its money:</p>
+<ul>
+<li><strong>Subtotal</strong>: the stock and non-stock lines, shown only when the invoice has shipping or VAT.</li>
+<li><strong>Shipping</strong> and <strong>VAT</strong>: shown only when the invoice has them.</li>
+<li><strong>Total</strong>: all lines together.</li>
+</ul>
+<p><strong>Edit</strong> holds the same fields as the New invoice form, with <strong>Type</strong> locked (<span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+</span>) and shown as text.
+<strong>History</strong> also records every line added, changed or removed, and the stock created from the invoice.</p>
+<p><strong>Duplicate</strong> opens a new invoice with the name (followed by "(copy)"), thumbnail, type, partner, <strong>Assign to</strong>, note and custom field values filled in.
+A unique custom field keeps its value too: change it before you save, or the save is refused.
+Its lines, date and statuses are not copied.</p>
+<h2 id="lines">Add items<a class="headerlink" href="#lines" title="Permanent link">&para;</a></h2>
+<p>The <strong>Add items</strong> tab lists what the invoice holds and adds more.
+Its top half, the <strong>Add menu</strong>, adds stock lines.
+Its bottom half, <strong>Items on this invoice</strong>, lists the lines and adds non-stock items, shipping and VAT.</p>
+<p><a href="../../assets/screenshots/invoice-lines.png"><img alt="A purchase's Add items tab: the Add menu above, the invoice's lines below" src="../../assets/screenshots/invoice-lines.png" /></a></p>
+<p>A purchase's Add menu has the tabs <strong>Create</strong>, <strong>Link existing individual items</strong> and <strong>Link existing lot items</strong>.
+A sale's has <strong>Link existing individual items</strong>, <strong>Link existing lot items</strong> and <strong>Link existing assemblies</strong> (see <a href="#add-sale">Selling stock</a>).</p>
+<p>Changing lines needs <strong>Create/Edit</strong> on Invoices.
+<strong>Create pending items</strong> makes new items, so it also needs <strong>Create/Edit</strong> on Items; without it the button is greyed out, and someone who has it creates the stock when the goods arrive.</p>
+<h3 id="add-create">Create new stock<a class="headerlink" href="#add-create" title="Permanent link">&para;</a></h3>
+<p><strong>Create</strong> lists every item blueprint, individual and lot, so you can add stock you don't have yet.
+Purchases only.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ID</strong>, <strong>Thumbnail</strong></td>
+<td>The blueprint's number and picture.</td>
+</tr>
+<tr>
+<td><strong>Item blueprint</strong></td>
+<td>The blueprint's name, with <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+</span> for an individual blueprint or <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><circle cx="12" cy="12" r="4" /></svg>
+</span> for a lot blueprint.</td>
+</tr>
+<tr>
+<td><strong>Category</strong></td>
+<td>The blueprint's category.</td>
+</tr>
+<tr>
+<td><strong>Unit price</strong></td>
+<td>The price for one unit, from the supplier a new line would take it from (see <a href="#prices">Unit prices</a>). Empty when there is none.</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>Everything you have of the blueprint, items in assemblies included.</td>
+</tr>
+<tr>
+<td><strong>In stock</strong></td>
+<td>How much of it is in stock: in a warehouse location, not in an assembly, and not reserved, faulty or retired. See <a href="../item-blueprints/">Item blueprints</a>.</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Search for the blueprint.</li>
+<li>Type how many you bought in its <strong>Amount</strong> box.
+   An individual blueprint takes whole numbers; a lot blueprint takes an amount in its unit, also whole unless the unit takes decimals.</li>
+<li>Click <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+</span> <strong>Create</strong>.</li>
+<li>For an individual blueprint, the <strong>Create</strong> dialog asks "Do you want to create 3 items?"; for a lot, the <strong>Add</strong> dialog asks "Do you want to add 5 pcs?".
+   Choose the <strong>Warehouse location</strong> the stock will go to, and click <strong>Create</strong> or <strong>Add</strong>.</li>
+</ol>
+<p><a href="../../assets/screenshots/invoice-create-confirm.png"><img alt="The Create dialog with its Warehouse location" src="../../assets/screenshots/invoice-create-confirm.png" /></a></p>
+<p>The <strong>Warehouse location</strong> lists your warehouse locations and starts at the <strong>Warehouse location for new items</strong> from <a href="../../system-settings/">System settings</a>.
+The line appears under <strong>Items on this invoice</strong> as <strong>Pending</strong>: nothing is in stock yet.
+When the goods arrive, click <a href="#create">Create pending items</a>.</p>
+<p>Adding a blueprint that already has a pending line for the same warehouse location adds to that line instead of starting a new one.</p>
+<h3 id="add-individual">Link existing individual items<a class="headerlink" href="#add-individual" title="Permanent link">&para;</a></h3>
+<p>On a purchase, <strong>Link existing individual items</strong> lists the individual items that are on no purchase yet, so you can record which invoice paid for them.
+Each individual item can be on one purchase only.
+Its columns are <strong>ID</strong>, <strong>Thumbnail</strong>, <strong>Name</strong>, <strong>Item blueprint</strong>, <strong>Category</strong>, <strong>Unit price</strong> (the price for one, see <a href="#prices">Unit prices</a>), <strong>In assembly</strong> and <strong>Assigned to</strong>.</p>
+<ul>
+<li>Click a row's <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 13h6" /><path d="m16.5 6.5-3.914-3.914A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l1.79-1.79" /><path d="M19 10v6" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+</span> <strong>Add</strong> to link that item.</li>
+<li>Or tick several items of one blueprint and click <strong>Add selected items</strong>.
+  Items of different blueprints are refused with "Pick stock of one blueprint".</li>
+</ul>
+<p>Linked items of one blueprint share a line, whose quantity is how many are linked.
+Linking to a purchase does not move or change the items.</p>
+<h3 id="add-lot">Link existing lot items<a class="headerlink" href="#add-lot" title="Permanent link">&para;</a></h3>
+<p>On a purchase, <strong>Link existing lot items</strong> lists the lot items that still have some amount no purchase accounts for.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ID</strong>, <strong>Thumbnail</strong>, <strong>Name</strong></td>
+<td>The lot item.</td>
+</tr>
+<tr>
+<td><strong>Item blueprint</strong>, <strong>Category</strong></td>
+<td>Its blueprint and that blueprint's category.</td>
+</tr>
+<tr>
+<td><strong>Unit price</strong></td>
+<td>The price for one unit, see <a href="#prices">Unit prices</a>.</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td>The lot's quantity on hand plus what of it sits in assemblies.</td>
+</tr>
+<tr>
+<td><strong>In stock</strong></td>
+<td>The quantity on hand when the lot counts as in stock, otherwise 0.</td>
+</tr>
+<tr>
+<td><strong>In invoices</strong></td>
+<td>How much of the lot purchases already account for, stock that purchases created in it included.</td>
+</tr>
+</tbody>
+</table>
+<p>Type an amount in the row's <strong>Amount</strong> box and click <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 13h6" /><path d="m16.5 6.5-3.914-3.914A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l1.79-1.79" /><path d="M19 10v6" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+</span> <strong>Add</strong>.
+The amount can't be more than <strong>Total</strong> minus <strong>In invoices</strong>; a larger one is refused with "Only ... left to invoice".
+Linking to a purchase does not change the lot's quantity.</p>
+<h3 id="add-sale">Selling stock<a class="headerlink" href="#add-sale" title="Permanent link">&para;</a></h3>
+<p>A sale's Add menu links what it sells, and each link moves the stock as described in <a href="#sales">Sales</a>.</p>
+<p><a href="../../assets/screenshots/invoice-sale-lines.png"><img alt="A sale's Add items tab: its Link tabs above, the sold lines below" src="../../assets/screenshots/invoice-sale-lines.png" /></a></p>
+<ul>
+<li><strong>Link existing individual items</strong> lists the individual items not yet sold and not inside an assembly.
+  Click a row's <strong>Add</strong>, or tick several items of one blueprint and click <strong>Add selected items</strong>.</li>
+<li><strong>Link existing lot items</strong> lists the lots with stock on hand.
+  Type an amount and click <strong>Add</strong>; more than the lot holds is refused with "Only ... on hand".</li>
+<li><strong>Link existing assemblies</strong> lists the <strong>Completed</strong> assemblies not yet sold.
+  Assemblies of one assembly blueprint share one line, named after the blueprint.</li>
+</ul>
+<p>Until <strong>Assign to</strong> is set, the individual item and assembly tabs refuse with "Set Assign to on the Edit tab first".
+A sold line starts without a price: type it in the <strong>Unit price</strong> cell.
+Removing a sold line takes it off the sale only: what was sold stays where it went, with its customer.</p>
+<h3 id="phone">Add items on phone<a class="headerlink" href="#phone" title="Permanent link">&para;</a></h3>
+<p>The Link tabs have <strong>Add items on phone</strong> (<span aria-hidden="true" class="twemoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg>
+</span>), which shows a QR code that opens this invoice in the phone app.
+There you scan item and assembly labels to link them, and add shipping and VAT.
+See <a href="../../phone/">Phone app</a>.</p>
+<h3 id="items">Items on this invoice<a class="headerlink" href="#items" title="Permanent link">&para;</a></h3>
+<p>The lines table lists every line of the invoice, newest first.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Order</strong></td>
+<td>The line's position on the invoice.</td>
+</tr>
+<tr>
+<td><strong>Thumbnail</strong></td>
+<td>The blueprint's picture, for a stock line.</td>
+</tr>
+<tr>
+<td><strong>Item blueprint</strong></td>
+<td>A stock line shows its blueprint (with <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+</span> or <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><circle cx="12" cy="12" r="4" /></svg>
+</span>) as a link, or the assembly blueprint of sold assemblies. A non-stock line shows its description with <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18" /><path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25" /><circle cx="18" cy="20" r="2" /><circle cx="8" cy="20" r="2" /></svg>
+</span>, shipping shows <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" /><path d="M15 18H9" /><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" /><circle cx="17" cy="18" r="2" /><circle cx="7" cy="18" r="2" /></svg>
+</span>, and VAT shows <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="5" y1="5" y2="19" /><circle cx="6.5" cy="6.5" r="2.5" /><circle cx="17.5" cy="17.5" r="2.5" /></svg>
+</span> with its rate when it is calculated, as in "VAT 23 %".</td>
+</tr>
+<tr>
+<td><strong>Stock</strong></td>
+<td><strong>Pending</strong>, <strong>Created</strong>, <strong>Linked</strong> or <strong>Other</strong>, as below.</td>
+</tr>
+<tr>
+<td><strong>Quantity</strong></td>
+<td>How many, with the unit for a lot.</td>
+</tr>
+<tr>
+<td><strong>Unit price</strong></td>
+<td>The price for one.</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>Quantity</strong> times <strong>Unit price</strong>. Empty when the line has no price.</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Stock</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pending</strong></td>
+<td>A <strong>Create</strong> line whose items don't exist yet.</td>
+</tr>
+<tr>
+<td><strong>Created</strong></td>
+<td>A <strong>Create</strong> line whose items this invoice created.</td>
+</tr>
+<tr>
+<td><strong>Linked</strong></td>
+<td>Stock you already had, linked to this purchase, or stock this sale sold.</td>
+</tr>
+<tr>
+<td><strong>Other</strong></td>
+<td>A non-stock, shipping or VAT line.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Filter rows</strong> narrows the table by <strong>Stock</strong>, and the search box finds a line by its item's name.</p>
+<p>You can edit some cells straight in the table, and each change saves when you leave the box:</p>
+<ul>
+<li><strong>Unit price</strong>: on every line except a calculated VAT line.</li>
+<li><strong>Quantity</strong>: on <strong>Pending</strong> and non-stock lines only.
+  A <strong>Created</strong> or <strong>Linked</strong> line's quantity is what stock holds, so it is fixed.
+  Shipping and VAT are always 1.</li>
+</ul>
+<p>The bar above the table sums the lines:</p>
+<ul>
+<li><strong>Stock item value</strong>: the <strong>Pending</strong>, <strong>Created</strong> and <strong>Linked</strong> lines.</li>
+<li><strong>Non-stock item value</strong>: the non-stock lines.</li>
+<li><strong>Shipping</strong> and <strong>VAT</strong>: those lines.</li>
+<li><strong>Total</strong>: all lines, the same total as the list and the Overview.</li>
+</ul>
+<h3 id="prices">Unit prices<a class="headerlink" href="#prices" title="Permanent link">&para;</a></h3>
+<p>On a purchase, a stock line takes its unit price from the invoice's supplier, when that supplier is on the blueprint's <a href="../item-blueprints/#suppliers">Suppliers &amp; Pricing</a> tab.
+Otherwise it takes the blueprint's preferred supplier, the first one on that tab.
+It uses the price tier that fits the line's quantity, so quantity discounts apply.
+A blueprint without supplier prices gives an empty price, and so does an invoice supplier listed there without one.
+A sale's lines take no price from the catalog: you type them.</p>
+<p>Check every line against the invoice document, and type the price where it differs.
+Once you have typed a price, the line keeps it.
+Until then, the price is looked up again whenever the line's quantity changes.</p>
+<h3 id="extras">Non-stock items, shipping and VAT<a class="headerlink" href="#extras" title="Permanent link">&para;</a></h3>
+<p>These buttons above the lines table add lines that are not stock:</p>
+<ul>
+<li><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+</span> <strong>Add non-stock item</strong>: for things you don't track as stock, such as screws, cable ties or an hour of service.
+  Fill in a <strong>Description</strong>, an <strong>Amount</strong> and a <strong>Unit price</strong>, all required, then click <strong>Add</strong>.</li>
+<li><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+</span> <strong>Add shipping</strong>: fill in the <strong>Shipping price</strong> and click <strong>Add</strong>.
+  An invoice has one shipping line at most, so the button is greyed out once it has one.</li>
+<li><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+</span> <strong>Add VAT</strong>: an invoice has one VAT line at most, so this button too is greyed out once it has one.
+  Either type the <strong>VAT amount</strong>, or tick <strong>Calculate from price</strong> and give a <strong>VAT rate (%)</strong>.
+  The rate starts at the <strong>Default VAT rate (%)</strong> from <a href="../../system-settings/">System settings</a>.</li>
+</ul>
+<p>A calculated VAT line is the rate applied to all other lines, shipping and non-stock included.
+It is recalculated whenever a line is added, changed or removed, and its price can't be typed.
+It keeps the rate it was added with, even if the default VAT rate changes later.
+To use another rate, remove the VAT line and add it again.</p>
+<h3 id="create">Create pending items<a class="headerlink" href="#create" title="Permanent link">&para;</a></h3>
+<p><strong>Create pending items</strong> (<span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+</span>) makes the stock for every <strong>Pending</strong> line.
+It is greyed out when no line is pending.
+Its dialog counts the lines, such as "Do you want to create the items of 3 invoice lines?", and lists the amount each will create; a long list scrolls.
+Click <strong>Create pending items</strong> to go ahead.</p>
+<ul>
+<li>An individual blueprint gets one new item per unit, each at the line's warehouse location, with a generated name such as "GNSS receiver module #57".</li>
+<li>A lot blueprint's amount is added to that blueprint's oldest lot item at the line's warehouse location.
+  When there is none, a new lot item is created there.</li>
+<li>If the line's warehouse location has been deleted since, the stock goes to the <strong>Warehouse location for new items</strong> instead.</li>
+</ul>
+<p>Each line is created once and turns <strong>Created</strong>.
+The History of each new or topped-up item names the invoice.
+When individual items were created, the <strong>Generate labels</strong> dialog opens for them, so you can print their labels right away.</p>
+<h3 id="remove">Remove items<a class="headerlink" href="#remove" title="Permanent link">&para;</a></h3>
+<p>To take lines off the invoice, tick them and click <strong>Remove selected items</strong> (<span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+</span>), or click a row's <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+</span> <strong>Remove from invoice</strong>.
+Confirm with <strong>Remove</strong>.</p>
+<p>Removing a line only takes it off the invoice.
+Stock a <strong>Created</strong> or <strong>Linked</strong> line stands for stays where it is, and it can be put on another invoice.
+A <strong>Pending</strong> line has no stock yet, so removing it simply drops it.</p>
+<h3 id="labels">Labels<a class="headerlink" href="#labels" title="Permanent link">&para;</a></h3>
+<p><strong>Generate labels</strong> (<span aria-hidden="true" class="twemoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1" /><rect width="5" height="5" x="16" y="3" rx="1" /><rect width="5" height="5" x="3" y="16" rx="1" /><path d="M21 16h-3a2 2 0 0 0-2 2v3" /><path d="M21 21v.01" /><path d="M12 7v3a2 2 0 0 1-2 2H7" /><path d="M3 12h.01" /><path d="M12 3h.01" /><path d="M12 16v.01" /><path d="M16 12h1" /><path d="M21 12v.01" /><path d="M12 21v-1" /></svg>
+</span>) opens the <strong>Generate labels</strong> dialog for every individual item this purchase created or linked.
+Lot items are not included.
+The button is greyed out while the invoice has no such items, and always on a sale.
+See <a href="../../labels/">Labels</a> for printing.</p>
+<h2 id="receive">Receive a delivery<a class="headerlink" href="#receive" title="Permanent link">&para;</a></h2>
+<ol>
+<li>When you order, create a purchase: <a href="#new">Create an invoice</a> with <strong>Delivery</strong> at <strong>Ordered</strong>.</li>
+<li>On its <strong>Add items</strong> tab, add each thing you ordered with <a href="#add-create">Create</a>, choosing the warehouse location it will go to.
+   The lines wait as <strong>Pending</strong>.</li>
+<li>Add the non-stock items, shipping and VAT that are on the supplier's invoice.</li>
+<li>Compare each <strong>Unit price</strong> and the <strong>Total</strong> with the supplier's invoice, and type the prices you paid.</li>
+<li>When the supplier ships, set <strong>Delivery</strong> to <strong>In transit</strong> on the <strong>Edit</strong> tab.</li>
+<li>When the goods arrive, check them against the lines and click <strong>Create pending items</strong>.</li>
+<li>Print the labels in the dialog that opens, and stick them on the new items.</li>
+<li>Set <strong>Delivery</strong> to <strong>Delivered</strong>.</li>
+<li>Upload the invoice document on the <strong>Files</strong> tab, or a photo of it on <strong>Gallery</strong>.</li>
+<li>When you have paid, switch <strong>Paid</strong> on.</li>
+</ol>
+<p>If you entered the stock by hand before the invoice, link it with <a href="#add-individual">Link existing individual items</a> or <a href="#add-lot">Link existing lot items</a> instead of creating it again.</p>
+<h2 id="sell">Record a sale<a class="headerlink" href="#sell" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Create a sale: <a href="#new">Create an invoice</a> with <strong>Type</strong> at <strong>Sale</strong>, the <strong>Customer</strong>, and <strong>Assign to</strong> set to the customer's site or the user who takes the goods there.</li>
+<li>On its <strong>Add items</strong> tab, link what you sell with <a href="#add-sale">Selling stock</a>: it moves to <strong>Assign to</strong> and takes the customer.</li>
+<li>Type each line's <strong>Unit price</strong>, then add the non-stock items, shipping and VAT you charge.</li>
+<li>Set <strong>Delivery</strong> as the goods travel, and <strong>Paid</strong> when the customer has paid.</li>
+<li>Upload the invoice you sent on the <strong>Files</strong> tab.</li>
+</ol>
+<h2 id="import">Import from CSV<a class="headerlink" href="#import" title="Permanent link">&para;</a></h2>
+<p><strong>Import</strong> above the list reads invoices, their lines or their custom fields from a CSV file.
+It needs <strong>Create/Edit</strong> on Invoices.
+How importing works, the template, and the checks before anything is saved are on <a href="../../basics/import/">Import from CSV</a>.
+In the dialog, <strong>Select template</strong> picks what the file holds: <strong>Invoices</strong>, one of the <strong>Add items</strong> templates, or <strong>Custom fields</strong>.</p>
+<h3 id="invoices_1">Invoices<a class="headerlink" href="#invoices_1" title="Permanent link">&para;</a></h3>
+<p>One row is one new invoice.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>What to put in it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>The invoice's name. Must not be in use. Blank leaves it unnamed.</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td><code>purchase</code> or <code>sale</code>. Blank means <code>purchase</code>.</td>
+</tr>
+<tr>
+<td><code>supplier_name</code></td>
+<td>A purchase's supplier: the name of a partner with the Supplier role. Required on a purchase row, refused on a sale row.</td>
+</tr>
+<tr>
+<td><code>customer_name</code></td>
+<td>A sale's customer: the name of a partner with the Customer role. Required on a sale row, refused on a purchase row.</td>
+</tr>
+<tr>
+<td><code>assigned_to</code></td>
+<td>A sale's <strong>Assign to</strong>: a non-warehouse location's name or a user's email address. Refused on a purchase row.</td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td>The invoice date, in the app's date format. Blank means today.</td>
+</tr>
+<tr>
+<td><code>payment</code></td>
+<td><code>unpaid</code> or <code>paid</code>. Blank means <code>unpaid</code>.</td>
+</tr>
+<tr>
+<td><code>delivery</code></td>
+<td><code>ordered</code>, <code>transit</code> or <code>delivered</code>. Blank means <code>ordered</code>.</td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td>Free text.</td>
+</tr>
+<tr>
+<td><code>cf_...</code></td>
+<td>One column per custom field.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="add-items">Add items<a class="headerlink" href="#add-items" title="Permanent link">&para;</a></h3>
+<p>Each <strong>Add items</strong> template adds one kind of line, as the <a href="#lines">Add items</a> tab would.
+Every row names its invoice in <code>invoice_name</code> *: the invoice's name, or "Invoice #ID" for an unnamed one.
+All the other columns are required too, except <code>warehouse_location_name</code> and the two of <strong>Add items - VAT/Shipping</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Template</th>
+<th>Its other columns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Add items - Create</strong></td>
+<td><code>item_blueprint_name</code> (the item blueprint to create stock from), <code>quantity</code>, <code>unit_price</code>, and <code>warehouse_location_name</code>, the warehouse location the stock will go to (blank means the <strong>Warehouse location for new items</strong>). Purchases only. The line is <strong>Pending</strong> until you click <strong>Create pending items</strong>.</td>
+</tr>
+<tr>
+<td><strong>Add items - Link existing individual items</strong></td>
+<td><code>item_name</code> of an individual item that is on no purchase, or for a sale one not yet sold, and <code>unit_price</code>.</td>
+</tr>
+<tr>
+<td><strong>Add items - Link existing lot items</strong></td>
+<td><code>item_name</code> of a lot item, <code>quantity</code> and <code>unit_price</code>. On a purchase, the quantity is at most what of the lot no purchase accounts for yet; on a sale, at most what the lot holds.</td>
+</tr>
+<tr>
+<td><strong>Add items - Link existing assemblies</strong></td>
+<td><code>assembly_name</code> of a completed assembly not yet sold, and <code>unit_price</code>. Sales only.</td>
+</tr>
+<tr>
+<td><strong>Add items - Non-stock</strong></td>
+<td><code>description</code>, <code>quantity</code> and <code>unit_price</code>.</td>
+</tr>
+<tr>
+<td><strong>Add items - VAT/Shipping</strong></td>
+<td><code>shipping</code>: the shipping price. <code>vat</code>: the VAT amount, or a rate when the number ends with %, with or without a space (<code>20%</code> or <code>20 %</code>), which calculates the VAT from the goods and shipping. A row gives one or both. An invoice has one shipping line and one VAT line at most.</td>
+</tr>
+</tbody>
+</table>
+<p>The price always comes from the file, never from the blueprint's supplier prices.
+A row that adds to a line the invoice already has must give that line's price.</p>
+<h3 id="custom-fields">Custom fields<a class="headerlink" href="#custom-fields" title="Permanent link">&para;</a></h3>
+<p>Defines the fields every invoice has, as <strong>Edit custom fields</strong> does.
+See <a href="../custom-fields/">Custom fields</a>.</p>
+
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../assembly-blueprints/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Assembly blueprints">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Assembly blueprints
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../maintenance/" class="md-footer__link md-footer__link--next" aria-label="Next: Maintenance">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Maintenance
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      <a href="https://github.com/DotaPie/jaitool/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener">Third-party notices</a>
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.code.copy","navigation.footer","navigation.indexes","navigation.instant","navigation.path","navigation.sections","navigation.tabs","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
+      
+    
+  </body>
+</html>

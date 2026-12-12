@@ -1,0 +1,2694 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Documentation for JAI Tool, a simple, self-hosted inventory app for small teams.">
+      
+      
+      
+        <link rel="canonical" href="https://jaitool.com/documentation/0.9.5/inventory/users/">
+      
+      
+      
+      
+        <link rel="prev" href="../locations/">
+      
+      
+        <link rel="next" href="../trash/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon.svg">
+      <meta name="generator" content="zensical-0.1.5">
+    
+    
+      
+        <title>User management - JAI Tool</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/theme.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="JAI Tool" class="md-header__button md-logo" aria-label="JAI Tool" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -4 267 61"><path d="M25 5V37A10 10 0 0 1 5 37M40 47L55 5L70 47M86 5V47M118 5H149.6M133.8 5V47M250 2V37A10 10 0 0 0 260 47" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M238.83 29.12Q239.58 32.75 238.4 36.31Q237.22 39.86 236.92 42.02Q236.61 44.18 234.75 45.63Q232.88 47.07 231.65 48.68Q230.43 50.29 227.52 51.12Q224.62 51.96 221.34 52.66Q218.06 53.37 213.69 53.58Q209.33 53.78 202.04 53.99Q194.75 54.19 187.28 54.24Q179.82 54.29 175.84 53.65Q171.85 53 168.72 52.25Q165.59 51.5 162.39 50.87Q159.18 50.23 157.43 48.83Q155.68 47.43 153.86 45.92Q152.04 44.42 151.05 42.32Q150.07 40.23 150.52 36.49Q150.97 32.75 150.77 29.05Q150.57 25.35 151.94 23.39Q153.31 21.43 154.27 19.67Q155.22 17.9 157.4 16.68Q159.57 15.46 161.91 14.3Q164.25 13.14 167.81 12.6Q171.37 12.07 175.84 11.99Q180.3 11.91 187.53 11.21Q194.75 10.51 202.11 11.02Q209.47 11.52 214.08 11.55Q218.69 11.58 221.91 12.39Q225.14 13.21 227.42 14.39Q229.7 15.57 232.04 16.72Q234.38 17.86 235.12 19.69Q235.85 21.52 236.97 23.51Q238.09 25.49 238.83 29.12Z" fill="#c48d4c"/><rect x="159.5" y="18" width="75" height="30" rx="15" fill="#17191e"/><g transform="rotate(7 182 33)"><path d="M170.3 33Q182 15 193.7 33Q182 51 170.3 33Z" fill="#ffd23f"/><ellipse cx="182" cy="33" rx="2.34" ry="7.56" fill="#17191e"/><circle cx="177.32" cy="29.94" r="1.4" fill="#fff"/></g><g transform="rotate(-7 212 33)"><path d="M200.3 33Q212 15 223.7 33Q212 51 200.3 33Z" fill="#ffd23f"/><ellipse cx="212" cy="33" rx="2.34" ry="7.56" fill="#17191e"/><circle cx="207.32" cy="29.94" r="1.4" fill="#fff"/></g></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            JAI Tool
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              User management
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="None" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-hidden="true"  type="radio" name="__palette" id="__palette_0">
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/DotaPie/jaitool" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.995 7.995 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    DotaPie/jaitool
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../getting-started/" class="md-tabs__link">
+          
+  
+  Getting started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../basics/tables/" class="md-tabs__link">
+          
+  
+  Basics
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../overview/" class="md-tabs__link">
+          
+  
+  App
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="JAI Tool" class="md-nav__button md-logo" aria-label="JAI Tool" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -4 267 61"><path d="M25 5V37A10 10 0 0 1 5 37M40 47L55 5L70 47M86 5V47M118 5H149.6M133.8 5V47M250 2V37A10 10 0 0 0 260 47" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M238.83 29.12Q239.58 32.75 238.4 36.31Q237.22 39.86 236.92 42.02Q236.61 44.18 234.75 45.63Q232.88 47.07 231.65 48.68Q230.43 50.29 227.52 51.12Q224.62 51.96 221.34 52.66Q218.06 53.37 213.69 53.58Q209.33 53.78 202.04 53.99Q194.75 54.19 187.28 54.24Q179.82 54.29 175.84 53.65Q171.85 53 168.72 52.25Q165.59 51.5 162.39 50.87Q159.18 50.23 157.43 48.83Q155.68 47.43 153.86 45.92Q152.04 44.42 151.05 42.32Q150.07 40.23 150.52 36.49Q150.97 32.75 150.77 29.05Q150.57 25.35 151.94 23.39Q153.31 21.43 154.27 19.67Q155.22 17.9 157.4 16.68Q159.57 15.46 161.91 14.3Q164.25 13.14 167.81 12.6Q171.37 12.07 175.84 11.99Q180.3 11.91 187.53 11.21Q194.75 10.51 202.11 11.02Q209.47 11.52 214.08 11.55Q218.69 11.58 221.91 12.39Q225.14 13.21 227.42 14.39Q229.7 15.57 232.04 16.72Q234.38 17.86 235.12 19.69Q235.85 21.52 236.97 23.51Q238.09 25.49 238.83 29.12Z" fill="#c48d4c"/><rect x="159.5" y="18" width="75" height="30" rx="15" fill="#17191e"/><g transform="rotate(7 182 33)"><path d="M170.3 33Q182 15 193.7 33Q182 51 170.3 33Z" fill="#ffd23f"/><ellipse cx="182" cy="33" rx="2.34" ry="7.56" fill="#17191e"/><circle cx="177.32" cy="29.94" r="1.4" fill="#fff"/></g><g transform="rotate(-7 212 33)"><path d="M200.3 33Q212 15 223.7 33Q212 51 200.3 33Z" fill="#ffd23f"/><ellipse cx="212" cy="33" rx="2.34" ry="7.56" fill="#17191e"/><circle cx="207.32" cy="29.94" r="1.4" fill="#fff"/></g></svg>
+
+    </a>
+    JAI Tool
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/DotaPie/jaitool" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A7.995 7.995 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path></svg>
+  </div>
+  <div class="md-source__repository">
+    DotaPie/jaitool
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../getting-started/" class="md-nav__link ">
+              
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting started
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2" id="__nav_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Getting started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/install/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Install with Docker
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../setup/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  First-run setup
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../login/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5" /><path d="M15 12H3" /><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Signing in
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Basics
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Basics
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../basics/tables/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h.01" /><path d="M3 12h.01" /><path d="M3 19h.01" /><path d="M8 5h13" /><path d="M8 12h13" /><path d="M8 19h13" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Tables
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../basics/records/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Records
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../basics/import/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m17 8-5-5-5 5" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Import from CSV
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../custom-fields/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6" /><path d="M4 2h10" /><rect x="4" y="18" width="16" height="4" rx="1" /><rect x="4" y="6" width="16" height="4" rx="1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Custom fields
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../labels/" class="md-nav__link">
+        
+  
+  
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1" /><rect width="5" height="5" x="16" y="3" rx="1" /><rect width="5" height="5" x="3" y="16" rx="1" /><path d="M21 16h-3a2 2 0 0 0-2 2v3" /><path d="M21 21v.01" /><path d="M12 7v3a2 2 0 0 1-2 2H7" /><path d="M3 12h.01" /><path d="M12 3h.01" /><path d="M12 16v.01" /><path d="M16 12h1" /><path d="M21 12v.01" /><path d="M12 21v-1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  QR labels
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  App
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  App
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../overview/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Overview
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../items/" class="md-nav__link ">
+              
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Items
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_2" id="__nav_4_2_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Items
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../item-blueprints/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3a2 2 0 0 0-2 2" /><path d="M19 3a2 2 0 0 1 2 2" /><path d="M21 19a2 2 0 0 1-2 2" /><path d="M5 21a2 2 0 0 1-2-2" /><path d="M9 3h1" /><path d="M9 21h1" /><path d="M14 3h1" /><path d="M14 21h1" /><path d="M3 9v1" /><path d="M21 9v1" /><path d="M3 14v1" /><path d="M21 14v1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Item blueprints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../items/individual/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" /><circle cx="7.5" cy="7.5" r=".5" fill="currentColor" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Individual items
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../item-blueprints/individual/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3a2 2 0 0 0-2 2" /><path d="M19 3a2 2 0 0 1 2 2" /><path d="M21 19a2 2 0 0 1-2 2" /><path d="M5 21a2 2 0 0 1-2-2" /><path d="M9 3h1" /><path d="M9 21h1" /><path d="M14 3h1" /><path d="M14 21h1" /><path d="M3 9v1" /><path d="M21 9v1" /><path d="M3 14v1" /><path d="M21 14v1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Individual blueprints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../items/lots/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /><circle cx="12" cy="12" r="4" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Lot items
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../item-blueprints/lots/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3a2 2 0 0 0-2 2" /><path d="M19 3a2 2 0 0 1 2 2" /><path d="M21 19a2 2 0 0 1-2 2" /><path d="M5 21a2 2 0 0 1-2-2" /><path d="M9 3h1" /><path d="M9 21h1" /><path d="M14 3h1" /><path d="M14 21h1" /><path d="M3 9v1" /><path d="M21 9v1" /><path d="M3 14v1" /><path d="M21 14v1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Lot blueprints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../order-list/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="M12 11h4" /><path d="M12 16h4" /><path d="M8 11h.01" /><path d="M8 16h.01" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Order list
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Assemblies
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Assemblies
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../assemblies/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2" /><rect x="14" y="2" width="8" height="8" rx="1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Assemblies
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../assembly-blueprints/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3a2 2 0 0 0-2 2" /><path d="M19 3a2 2 0 0 1 2 2" /><path d="M21 19a2 2 0 0 1-2 2" /><path d="M5 21a2 2 0 0 1-2-2" /><path d="M9 3h1" /><path d="M9 21h1" /><path d="M14 3h1" /><path d="M14 21h1" /><path d="M3 9v1" /><path d="M21 9v1" /><path d="M3 14v1" /><path d="M21 14v1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Assembly blueprints
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../invoices/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 16H8" /><path d="M14 8H8" /><path d="M16 12H8" /><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Invoices
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../maintenance/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Maintenance
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../categories/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Categories
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../partners/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3" /><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4" /><path d="m21 3 1 11h-2" /><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3" /><path d="M3 4h8" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Partners
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../locations/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Locations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15H6a4 4 0 0 0-4 4v2" /><path d="m14.305 16.53.923-.382" /><path d="m15.228 13.852-.923-.383" /><path d="m16.852 12.228-.383-.923" /><path d="m16.852 17.772-.383.924" /><path d="m19.148 12.228.383-.923" /><path d="m19.53 18.696-.382-.924" /><path d="m20.772 13.852.924-.383" /><path d="m20.772 16.148.924.383" /><circle cx="18" cy="15" r="3" /><circle cx="9" cy="7" r="4" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  User management
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 15H6a4 4 0 0 0-4 4v2" /><path d="m14.305 16.53.923-.382" /><path d="m15.228 13.852-.923-.383" /><path d="m16.852 12.228-.383-.923" /><path d="m16.852 17.772-.383.924" /><path d="m19.148 12.228.383-.923" /><path d="m19.53 18.696-.382-.924" /><path d="m20.772 13.852.924-.383" /><path d="m20.772 16.148.924.383" /><circle cx="18" cy="15" r="3" /><circle cx="9" cy="7" r="4" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  User management
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Accounts and roles
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The list
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#new" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Creating a user
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Creating a user">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#password" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How the new user gets a password
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The account
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#permissions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Permissions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#actions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Actions
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Actions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#disable" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Disabled
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#unlock" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Unlock account
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#two-factor-remove" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Remove two-factor authentication
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#password-link" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Change/Set password link
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#delete" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Delete
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#import" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Import
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tips" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tips
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../trash/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Restore deleted
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../label-design/" class="md-nav__link">
+        
+  
+  
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="5" height="5" x="3" y="3" rx="1" /><rect width="5" height="5" x="16" y="3" rx="1" /><rect width="5" height="5" x="3" y="16" rx="1" /><path d="M21 16h-3a2 2 0 0 0-2 2v3" /><path d="M21 21v.01" /><path d="M12 7v3a2 2 0 0 1-2 2H7" /><path d="M3 12h.01" /><path d="M12 3h.01" /><path d="M12 16v.01" /><path d="M16 12h1" /><path d="M21 12v.01" /><path d="M12 21v-1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Label design
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../system-settings/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  System settings
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../system-settings/backups/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13v8" /><path d="M20 8v11a2 2 0 01-2 2h-2" /><path d="M4 8v11a2 2 0 002 2h2" /><path d="m9 16 3-3 3 3" /><rect x="2" y="3" width="20" height="5" rx="1" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Backup & Restore
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--admin" title="Admin only">
+    </span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../profile/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="10" r="3" /><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  User settings
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../phone/" class="md-nav__link">
+        
+  
+  
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" ry="2" /><path d="M12 18h.01" /></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+  Phone app
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#roles" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Accounts and roles
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#list" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The list
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#new" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Creating a user
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Creating a user">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#password" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How the new user gets a password
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The account
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#permissions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Permissions
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#actions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Actions
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Actions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#disable" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Disabled
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#unlock" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Unlock account
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#two-factor-remove" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Remove two-factor authentication
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#password-link" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Change/Set password link
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#delete" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Delete
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#import" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Import
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tips" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Tips
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../.." class="md-path__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-path__item">
+        <a href="../../overview/" class="md-path__link">
+          
+  
+  <span class="md-ellipsis">
+    App
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="user-management">User management<a class="headerlink" href="#user-management" title="Permanent link">&para;</a></h1>
+<p>User management lists every account that can sign in to JAI Tool.
+Here you create accounts, decide what each one may do, and disable, unlock or delete them.
+Open it from <strong>User management</strong> in the sidebar.</p>
+<div class="admonition note">
+<p class="admonition-title">Admin only</p>
+<p>Only admins see <strong>User management</strong> in the sidebar.</p>
+</div>
+<p><a href="../../assets/screenshots/users.png"><img alt="User management list" src="../../assets/screenshots/users.png" /></a></p>
+<h2 id="roles">Accounts and roles<a class="headerlink" href="#roles" title="Permanent link">&para;</a></h2>
+<p>Each account signs in with its email address and its own password.
+An account is either an <strong>Admin</strong> or a <strong>User</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>What it can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Admin</strong></td>
+<td>Everything in every area, plus the admin entries in the sidebar: <strong>User management</strong>, <strong>Restore deleted</strong>, <strong>Label design</strong>, <strong>System settings</strong> and <strong>Backup &amp; Restore</strong>.</td>
+</tr>
+<tr>
+<td><strong>User</strong></td>
+<td>Exactly what its <a href="#permissions">Permissions</a> tab allows, area by area.</td>
+</tr>
+</tbody>
+</table>
+<p>A disabled account can't sign in at all, whatever its role.
+Unlike inventory records, accounts are not moved to <a href="../trash/">Restore deleted</a> when you delete them: they are gone for good.</p>
+<h2 id="list">The list<a class="headerlink" href="#list" title="Permanent link">&para;</a></h2>
+<p>The table works like every other list: search, the status filter bar, <strong>Filter rows</strong>, <strong>Show columns</strong>, sorting, paging and <strong>Export filtered rows</strong> are explained in <a href="../../basics/tables/">Tables</a>.
+Click a row to open the account.</p>
+<p>The status filter bar counts <strong>Users</strong> (all accounts), <strong>Active</strong>, <strong>Locked out</strong>, <strong>Disabled</strong> and <strong>Admins</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ID</strong></td>
+<td>The account's number.</td>
+</tr>
+<tr>
+<td><strong>Thumbnail</strong></td>
+<td>The account's photo.</td>
+</tr>
+<tr>
+<td><strong>Email</strong></td>
+<td>The address the account signs in with.</td>
+</tr>
+<tr>
+<td><strong>Full name</strong></td>
+<td>First and last name.</td>
+</tr>
+<tr>
+<td><strong>Role</strong></td>
+<td><strong>Admin</strong> or <strong>User</strong>.</td>
+</tr>
+<tr>
+<td><strong>Created on</strong></td>
+<td>When the account was created.</td>
+</tr>
+<tr>
+<td><strong>Edited on</strong></td>
+<td>When the account was last changed.</td>
+</tr>
+<tr>
+<td><strong>Status</strong></td>
+<td><strong>Active</strong>, or <strong>Disabled</strong> for an account that can't sign in.</td>
+</tr>
+<tr>
+<td><strong>Locked out</strong></td>
+<td><strong>No</strong>, or the minutes left of a sign-in lockout, such as "12 min". See <a href="#unlock">Unlock account</a>.</td>
+</tr>
+<tr>
+<td><strong>Forgot password</strong></td>
+<td><strong>Allowed</strong>, or <strong>Not allowed</strong> while the account has had 3 <strong>Forgot password</strong> emails within the last hour; further requests send nothing until the oldest is an hour old. Shown only while email is on in <a href="../../system-settings/#email">System settings</a>.</td>
+</tr>
+<tr>
+<td><strong>2FA</strong></td>
+<td><strong>On</strong> for an account with two-factor authentication set up, else <strong>Off</strong>. Shown only while two-factor authentication is not <strong>Off</strong> in <a href="../../system-settings/#security">System settings</a>.</td>
+</tr>
+</tbody>
+</table>
+<p>Any custom fields you add to accounts can be shown as columns too.</p>
+<p>The status filter groups are <strong>Role</strong> (<strong>Admin</strong>, <strong>User</strong>), <strong>Status</strong> (<strong>Active</strong>, <strong>Disabled</strong>), <strong>Locked out</strong> (<strong>No</strong>, <strong>Yes</strong>), and, when those features are on, <strong>Forgot password</strong> (<strong>Allowed</strong>, <strong>Not allowed</strong>) and <strong>2FA</strong> (<strong>On</strong>, <strong>Off</strong>).</p>
+<p>Each row ends with these actions:</p>
+<ul>
+<li><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
+</span> opens the <a href="#permissions">Permissions</a> tab.</li>
+<li><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z" /></svg>
+</span> opens the <a href="#actions">Actions</a> tab.</li>
+<li><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></svg>
+</span> <strong>Duplicate</strong> opens <strong>New user</strong> with only the first name, last name and photo copied: not the email address, custom fields or permissions.</li>
+<li><span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+</span> <strong>Delete</strong> deletes the account (see <a href="#delete">Delete</a>).
+  It is greyed out for your own account and for the last active admin.</li>
+</ul>
+<p>The toolbar also has <strong>Import</strong> (see <a href="#import">Import</a>), <strong>Edit custom fields</strong> (adds your own fields to every account, see <a href="../custom-fields/">Custom fields</a>), <strong>Edit default thumbnail</strong> (the picture shown for accounts without a photo, see <a href="../../basics/records/">Records</a>) and <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+</span> <strong>New user</strong>.</p>
+<h2 id="new">Creating a user<a class="headerlink" href="#new" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Click <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="M12 5v14" /></svg>
+</span> <strong>New user</strong>.</li>
+<li>Fill in <strong>Email address</strong>, <strong>First name</strong> and <strong>Last name</strong>.</li>
+<li>Optionally add a <strong>Thumbnail</strong> photo and fill in your custom fields.</li>
+<li>Leave <strong>Role</strong> on <strong>User</strong>, or pick <strong>Admin</strong>.</li>
+<li>Click <strong>Save</strong>.</li>
+<li>Open the new account's <a href="#permissions">Permissions</a> tab and give it the areas it needs: a new <strong>User</strong> starts with <strong>None</strong> everywhere.</li>
+</ol>
+<p><a href="../../assets/screenshots/user-new.png"><img alt="New user form" src="../../assets/screenshots/user-new.png" /></a></p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Email address</strong>*</td>
+<td>The sign-in name, and where emails go. Must be unique, ignoring upper and lower case: "Another account already uses this email address."</td>
+</tr>
+<tr>
+<td><strong>First name</strong>*</td>
+<td>Up to 150 characters.</td>
+</tr>
+<tr>
+<td><strong>Last name</strong>*</td>
+<td>Up to 150 characters.</td>
+</tr>
+<tr>
+<td><strong>Thumbnail</strong></td>
+<td>The account's photo, shown in the sidebar and in tables.</td>
+</tr>
+<tr>
+<td><strong>Role</strong></td>
+<td><strong>User</strong> (default) or <strong>Admin</strong>. Later you change it on the <a href="#permissions">Permissions</a> tab; the <strong>Edit</strong> tab has no role.</td>
+</tr>
+<tr>
+<td>Custom fields</td>
+<td>The fields set up with <strong>Edit custom fields</strong>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="password">How the new user gets a password<a class="headerlink" href="#password" title="Permanent link">&para;</a></h3>
+<p>A new account has no password, so it can't sign in until its owner sets one through a set password link.</p>
+<ul>
+<li><strong>Email on</strong> (see <a href="../../system-settings/#email">System settings</a>): JAI Tool emails the link to the new address straight away, with the subject "Your JAI Tool account", in the account's language.
+  If sending fails, a red toast says "Email not sent" with the reason; the account is still created.</li>
+<li><strong>Email off</strong>, or the email went astray: open the account's <a href="#actions">Actions</a> tab, click <strong>Create link</strong> and pass the link on yourself.</li>
+</ul>
+<p>A link is valid for 7 days.
+It stops working once a new password is set or the account signs in.
+The owner opens it, types the new password twice and is signed in; see <a href="../../login/">Signing in</a>.
+If two-factor authentication applies to the account, they are asked for a code before they are signed in.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>If the emailed link expired before the person used it, click <strong>Create link</strong> on the <a href="#actions">Actions</a> tab for a fresh one.</p>
+</div>
+<h2 id="overview">The account<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<p>Opening an account shows its tabs: <strong>Overview</strong>, <strong>Edit</strong>, <strong>History</strong>, <strong>Gallery</strong>, <strong>Files</strong>, and then <strong>Permissions</strong> and <strong>Actions</strong>.
+<strong>Overview</strong>, <strong>Edit</strong>, <strong>Gallery</strong> and <strong>Files</strong> work as described in <a href="../../basics/records/">Records</a>.</p>
+<ul>
+<li><strong>Overview</strong> shows the email address, names, custom fields, <strong>Created on</strong> and <strong>Edited on</strong>, with <strong>Delete</strong> and <strong>Duplicate</strong> buttons.</li>
+<li><strong>Edit</strong> changes <strong>Email address</strong>, <strong>First name</strong>, <strong>Last name</strong>, <strong>Thumbnail</strong> and the custom fields.
+  Changing the email address changes what the person signs in with.</li>
+<li><strong>History</strong> lists what happened to the account and what the account did.
+  Its <strong>Events</strong> filter has <strong>Changes to this account</strong> (created, edited, sign-ins and sign-outs, QR sign-ins, password and two-factor changes, lockouts) and <strong>Actions by this user</strong> (everything the person did anywhere in the app).
+  See <a href="../../basics/records/#history">History</a>.</li>
+</ul>
+<p>Accounts are not inventory records: they are never soft-deleted, so a deleted account can't be restored.</p>
+<h2 id="permissions">Permissions<a class="headerlink" href="#permissions" title="Permanent link">&para;</a></h2>
+<p>The <strong>Permissions</strong> tab sets the role and what a <strong>User</strong> may do in each area.
+Change the values and click <strong>Save</strong>.</p>
+<p><a href="../../assets/screenshots/user-permissions.png"><img alt="Permissions tab" src="../../assets/screenshots/user-permissions.png" /></a></p>
+<p><strong>Role</strong> switches between <strong>User</strong> and <strong>Admin</strong>.
+Choosing <strong>Admin</strong> sets every area to <strong>Create/Edit/Delete</strong> and locks them, as an admin has everything.
+Switching back to <strong>User</strong> brings back the levels the account had before.</p>
+<p>Below it is one level per area, in sidebar order: <strong>Items</strong>, <strong>Items - Blueprints</strong>, <strong>Assemblies</strong>, <strong>Assemblies - Blueprints</strong>, <strong>Invoices</strong>, <strong>Maintenance</strong>, <strong>Categories</strong>, <strong>Partners</strong>, <strong>Locations</strong>.
+Individual and lot items share <strong>Items</strong>; individual and lot blueprints share <strong>Items - Blueprints</strong>.</p>
+<p>Each area takes one of four levels, and each level includes the ones above it:</p>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>What it allows in that area</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>None</strong></td>
+<td>No access. The sidebar entry is greyed out, opening one of its pages shows the <strong>No access</strong> page, and its records appear as plain names, not links, on other pages. Its Overview cards and Attention events are not shown.</td>
+</tr>
+<tr>
+<td><strong>View only</strong></td>
+<td>Open the list and every record, search, filter, export, download gallery pictures and files, and print QR labels. Nothing can be changed.</td>
+</tr>
+<tr>
+<td><strong>Create/Edit</strong></td>
+<td>Also create, edit, duplicate and import records, edit several at once, assign and move them, adjust stock, and add gallery pictures and files.</td>
+</tr>
+<tr>
+<td><strong>Create/Edit/Delete</strong></td>
+<td>Also delete records, one at a time or several at once, and delete gallery pictures and files.</td>
+</tr>
+</tbody>
+</table>
+<p>The levels are the same for every record in the area: there is no "own records only".
+A level never hides rows; it only limits what the person can change.
+A button the person may not use is greyed out; pointing at it says which rung it needs, such as "Needs Create/Edit permission on Items".</p>
+<p>Some pages need more than one area:</p>
+<ul>
+<li>The <strong>Items</strong> sidebar entry opens with either <strong>Items</strong> or <strong>Items - Blueprints</strong>; the <strong>Assemblies</strong> entry with either <strong>Assemblies</strong> or <strong>Assemblies - Blueprints</strong>.</li>
+<li>The <strong>Order list</strong> tab needs <strong>Items - Blueprints</strong>, also where it appears under Assemblies.</li>
+<li>The <strong>Maintenance</strong> tab of an item or assembly also needs <strong>Maintenance</strong>.</li>
+<li>Deleting an assembly together with its items also needs <strong>Create/Edit/Delete</strong> on <strong>Items</strong>.</li>
+<li><strong>Create pending items</strong> on an invoice and <strong>Auto create missing items</strong> on an assembly also need <strong>Create/Edit</strong> on <strong>Items</strong>.</li>
+<li>Labels for items need <strong>Items</strong>; labels for assemblies need <strong>Assemblies</strong>.</li>
+<li>On the <a href="../../phone/">phone app</a>, scanning items into an assembly needs <strong>Create/Edit</strong> on <strong>Assemblies</strong>, and onto an invoice <strong>Create/Edit</strong> on <strong>Invoices</strong>.</li>
+</ul>
+<p>Some changes are refused, and the control is greyed out:</p>
+<ul>
+<li>You can't change your own role.</li>
+<li>You can't take <strong>Admin</strong> away from the last active admin.</li>
+<li>A disabled account's permissions are locked until you enable it again.
+  It keeps its levels while disabled.</li>
+</ul>
+<h2 id="actions">Actions<a class="headerlink" href="#actions" title="Permanent link">&para;</a></h2>
+<p>The <strong>Actions</strong> tab holds everything that is not a field of the account.</p>
+<p><a href="../../assets/screenshots/user-actions.png"><img alt="Actions tab" src="../../assets/screenshots/user-actions.png" /></a></p>
+<h3 id="disable">Disabled<a class="headerlink" href="#disable" title="Permanent link">&para;</a></h3>
+<p>Switch on <strong>Disabled</strong> and click <strong>Save</strong> to stop the account from signing in.
+Every session the account has open ends at once, phones included.
+At the sign-in page the person sees "Account is disabled", but only after typing the right password.
+Switch it off and save to let the account sign in again.</p>
+<p>You can't disable your own account or the last active admin.</p>
+<h3 id="unlock">Unlock account<a class="headerlink" href="#unlock" title="Permanent link">&para;</a></h3>
+<p>JAI Tool counts failed sign-ins, wrong passwords and wrong two-factor codes alike:</p>
+<ul>
+<li>5 failures from one address lock the account on that address.</li>
+<li>15 failures from any addresses lock the account everywhere.</li>
+</ul>
+<p>A lock lasts 15 minutes after the last failed try, and while it lasts even the right password is refused.
+The <strong>Locked out</strong> column shows the minutes left.</p>
+<p><strong>Unlock</strong> is active only while the account is locked.
+Click it and confirm with <strong>Unlock</strong> to clear the failed tries from every address at once.
+Setting a new password through a set password link also unlocks the account.</p>
+<h3 id="two-factor-remove">Remove two-factor authentication<a class="headerlink" href="#two-factor-remove" title="Permanent link">&para;</a></h3>
+<p>This row appears while two-factor authentication is <strong>Optional</strong> or <strong>Required</strong> in <a href="../../system-settings/#security">System settings</a>.
+<strong>Remove 2FA</strong> is active only for an account that has two-factor set up.</p>
+<p>Click it and confirm with <strong>Remove 2FA</strong> to clear the account's authenticator key, for example after a lost phone.
+Every session the account has open ends too.
+If two-factor is <strong>Required</strong>, the person sets up a new authenticator at the next sign-in; if <strong>Optional</strong>, they sign in with the password alone until they add it again in <a href="../../profile/#two-factor">User settings</a>.
+Removing it from your own account signs you out.</p>
+<h3 id="password-link">Change/Set password link<a class="headerlink" href="#password-link" title="Permanent link">&para;</a></h3>
+<p>Click <strong>Create link</strong> to make a set password link for the account.
+Each click makes a new link, valid for 7 days from that click.
+Click <strong>Copy link</strong> to copy it, or, where the browser can't copy (the app is not on https), select it from the box that appears.
+Give the link to the person; opening it lets them choose a new password.</p>
+<p>Use it for a new account when email is off, or when someone forgot their password and email is off.
+With email on, people can also use <strong>Forgot password</strong> on the sign-in page themselves; see <a href="../../login/">Signing in</a>.</p>
+<h2 id="delete">Delete<a class="headerlink" href="#delete" title="Permanent link">&para;</a></h2>
+<p>Click <span aria-hidden="true" class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></svg>
+</span> on the row, or <strong>Delete</strong> on the account's Overview.
+If the account has nothing assigned, the <strong>Delete</strong> dialog asks "Do you want to delete <em>email</em>?".
+If items or assemblies are assigned to the account, it asks "Do you want to delete <em>email</em> and assign the 3 records they hold to <em>location</em>?" and lists them; a long list scrolls.
+Click <strong>Delete</strong> to confirm.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>A deleted account is gone for good.
+It does not appear in Restore deleted and can't be brought back.</p>
+</div>
+<p>Deleting an account also:</p>
+<ul>
+<li>Moves every item and assembly assigned to it to the <strong>Warehouse location for new items</strong> set in <a href="../../system-settings/#general">System settings</a>.</li>
+<li>Takes it off maintenance records it maintained: where it was the only maintainer, the maintainer becomes <strong>Other</strong> with its email address as the text; where others were listed too, it is just removed from the list.</li>
+<li>Removes its gallery pictures and files.</li>
+</ul>
+<p>History entries the person made keep their email address.</p>
+<p>You can't delete your own account or the last active admin.
+To keep someone's history and assignments but stop them signing in, <a href="#disable">disable</a> the account instead.</p>
+<h2 id="import">Import<a class="headerlink" href="#import" title="Permanent link">&para;</a></h2>
+<p><strong>Import</strong> reads accounts from a CSV file; the general rules are in <a href="../../basics/import/">Import from CSV</a>.
+<strong>Select template</strong> offers three parts:</p>
+<p><strong>Users</strong> creates new accounts, one per row:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>What it takes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>email</code></td>
+<td>Required, unique. A row whose email is already in use is refused.</td>
+</tr>
+<tr>
+<td><code>first_name</code></td>
+<td>Required.</td>
+</tr>
+<tr>
+<td><code>last_name</code></td>
+<td>Required.</td>
+</tr>
+<tr>
+<td><code>cf_...</code></td>
+<td>One column per custom field.</td>
+</tr>
+</tbody>
+</table>
+<p>Imported accounts are always <strong>User</strong> with no permissions.
+With email on, each new account is emailed a set password link; otherwise the link is on its <a href="#actions">Actions</a> tab.</p>
+<p><strong>Permissions</strong> sets the <a href="#permissions">Permissions</a> tab of existing accounts, one row per account:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>What it takes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>email</code></td>
+<td>Required. An account already in the list.</td>
+</tr>
+<tr>
+<td><code>admin</code></td>
+<td><code>true</code> or <code>false</code>. Blank keeps the role. On a <code>true</code> row, leave every level blank: an admin has them all.</td>
+</tr>
+<tr>
+<td><code>items</code>, <code>item_blueprints</code>, <code>assemblies</code>, <code>assembly_blueprints</code>, <code>invoices</code>, <code>maintenance</code>, <code>categories</code>, <code>partners</code>, <code>locations</code></td>
+<td><code>none</code>, <code>view</code>, <code>edit</code> or <code>delete</code>. Blank keeps the level.</td>
+</tr>
+</tbody>
+</table>
+<p>The same rules as on the tab apply: no changes to a disabled account, and no taking <strong>Admin</strong> from yourself or the last active admin.</p>
+<p><strong>Custom fields</strong> defines the custom fields of accounts; see <a href="../custom-fields/">Custom fields</a>.</p>
+<h2 id="tips">Tips<a class="headerlink" href="#tips" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Give each person their own account: History records who did what, and a shared account makes it meaningless.</li>
+<li>Keep at least two active admins, so one can unlock, reset or re-enable the other.</li>
+<li>Start a new <strong>User</strong> with <strong>View only</strong> where they only need to look, and raise levels when they need them.</li>
+<li>Disable people who leave instead of deleting them, unless you want their account gone for good.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../locations/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Locations">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Locations
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../trash/" class="md-footer__link md-footer__link--next" aria-label="Next: Restore deleted">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Restore deleted
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      <a href="https://github.com/DotaPie/jaitool/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener">Third-party notices</a>
+    </div>
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.code.copy","navigation.footer","navigation.indexes","navigation.instant","navigation.path","navigation.sections","navigation.tabs","navigation.top","navigation.tracking","search.highlight"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"provider":"mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      
+      
+    
+  </body>
+</html>
