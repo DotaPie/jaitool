@@ -11,7 +11,7 @@
   <a href="https://github.com/DotaPie/jaitool/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/DotaPie/jaitool/build.yml?branch=dev&label=dev%20build" alt="dev build"></a>
   <a href="https://github.com/DotaPie/jaitool/pkgs/container/jaitool"><img src="https://img.shields.io/badge/image-ghcr.io%2Fdotapie%2Fjaitool-2496ED?logo=docker&logoColor=white" alt="Docker image"></a>
   <img src="https://img.shields.io/badge/platforms-amd64%20%7C%20arm64-lightgrey" alt="Platforms: amd64, arm64">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Elastic%202.0-blue" alt="License: Elastic 2.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="License: AGPL-3.0"></a>
   <a href="https://ko-fi.com/dotapie"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=ko-fi&logoColor=white" alt="Support on Ko-fi"></a>
 </p>
 
@@ -121,5 +121,10 @@ Report a vulnerability as described in [SECURITY.md](SECURITY.md), not in a publ
 
 ## License
 
-[Elastic License 2.0](LICENSE): you may use, modify and self-host JAI Tool, but not offer it to others as a hosted
-or managed service.
+Copyright (c) 2026 Peter Cizmar (DotaPie).
+
+[GNU Affero General Public License v3.0](LICENSE): you may use, modify and self-host JAI Tool, and offer it to others
+as a hosted service. If you change it and let others use it over a network, or pass copies on, you must share your
+source code under the same license.
+
+Releases up to 0.9.4 remain under the Elastic License 2.0.
