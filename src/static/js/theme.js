@@ -18,7 +18,7 @@
     });
   } catch (e) {}
 
-  // The page stays hidden until app.css arrives, and the bare canvas behind it is white unless painted first.
+  // The page stays hidden until it is ready, and the bare canvas behind it is white unless painted first.
   try {
     var bgKey = "bg:" + root.getAttribute("data-theme");
     var bg = localStorage.getItem(bgKey);

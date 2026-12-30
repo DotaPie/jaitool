@@ -136,7 +136,9 @@ html { accent-color: var(--primary); }
 
 * { box-sizing: border-box; }
 
-html { visibility: visible; }
+html { animation: reveal 0s 2s forwards; }
+html[data-ready] { visibility: visible; }
+@keyframes reveal { to { visibility: visible; } }
 
 body {
   margin: 0;

@@ -940,8 +940,6 @@ document.addEventListener("click", function (e) {
 });
 
 document.addEventListener("DOMContentLoaded", function () {
-  // Synchronously, or the raw selects show for a frame; scanControls repeats once Alpine has booted.
-  enhanceControls();
   scanControls();
   document.addEventListener("click", scanControls, true);
   document.addEventListener("change", scanControls, true);
@@ -2887,6 +2885,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // A frame later: resizing what is observed inside its own callback trips the browser's loop guard.
   if (content) { new ResizeObserver(function () { requestAnimationFrame(fitToWindow); }).observe(content); }
+
+  // Shown only once finished, after the deferred passes Alpine and the search selects queued before this timer; else app.css shows it at 2 s.
+  setTimeout(function () {
+    fitToWindow();
+    document.documentElement.setAttribute("data-ready", "");
+  }, 0);
 });
 window.addEventListener("resize", fitToWindow);
 

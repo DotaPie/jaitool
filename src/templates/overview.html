@@ -72,7 +72,7 @@
           {% for f in system %}
           <div class="ov-fact"><span>{{ f.label }}</span><span>{{ f.value }}</span></div>
           {% if forloop.first and update_check %}
-          <div class="ov-fact"><span>{% trans "Latest release" %}</span><span hx-get="{% url 'overview_version' %}" hx-trigger="intersect once" hx-swap="innerHTML"><span class="muted">{% trans "Checking..." %}</span></span></div>
+          <div class="ov-fact"><span>{% trans "Latest release" %}</span>{% if release %}<span>{% include "_overview_version.html" %}</span>{% else %}<span hx-get="{% url 'overview_version' %}" hx-trigger="intersect once" hx-swap="innerHTML"><span class="muted">{% trans "Checking..." %}</span></span>{% endif %}</div>
           {% endif %}
           {% endfor %}
         </div>

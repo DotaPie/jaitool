@@ -47,7 +47,7 @@
 
   <div class="sidebar-foot">
     <a class="side-link side-user{% if url == 'profile' %} active{% endif %}" href="{% url 'profile' %}">
-      {% include "inventory/_thumb.html" with image=user.image %}
+      {% include "inventory/_thumb.html" with image=user.image eager=True %}
       <div class="side-user-text">
         <span class="side-user-name">{{ user.short_name }}</span>
         <span class="side-user-role">

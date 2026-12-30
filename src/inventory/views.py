@@ -1339,6 +1339,7 @@ def overview(request):
         "summary": _overview_summary(user, builds, stock),
         "system": _overview_system(backup) if backup is not None else None,
         "update_check": updates.enabled(),
+        "release": updates.cached(),
         **_section("overview"),
     })
 
