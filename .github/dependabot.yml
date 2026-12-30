@@ -5,6 +5,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # This entry reads docs/requirements.txt too, so without it Zensical gets a second PR beside the docs entry's.
+    ignore:
+      - dependency-name: zensical
     groups:
       pip:
         update-types: [minor, patch]
