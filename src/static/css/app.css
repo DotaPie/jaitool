@@ -774,9 +774,12 @@ label.inline { display: inline-flex; align-items: center; gap: 6px; font-size: 1
 .radio-group { display: flex; flex-wrap: wrap; gap: 14px; }
 .radio-group.stacked { flex-direction: column; align-items: stretch; gap: 10px; width: max-content; }
 .radio-group.stacked label.inline { display: grid; grid-template-columns: auto 1fr auto; line-height: 22px; }
-.radio-group.stacked label.inline > input { margin-left: 6px; }
+.radio-group.stacked label.inline > input { justify-self: end; margin-left: 6px; }
 .radio-group.stacked .state-icon { margin-right: 0; }
-.form-rows > .contents > .field:has(> .radio-group.stacked) { align-self: start; }
+.form-rows > .field:has(> .radio-group.stacked), .form-rows > .contents > .field:has(> .radio-group.stacked) {
+  align-self: start;
+}
+.form-rows > label:has(+ .field > .radio-group.stacked),
 .form-rows > .contents > label:has(+ .field > .radio-group.stacked) { align-self: start; line-height: 22px; }
 .modal-card .radio-group { min-height: 32px; align-items: center; }
 .modal-card .radio-group input[type="checkbox"] { margin: 0; }

@@ -13,7 +13,7 @@ You need **View only** on Partners to open it, **Create/Edit** to create, edit, 
 
 ## Roles { #roles }
 
-A partner has one or more of three roles, ticked under **Role**:
+A partner has one or more of three roles, switched on under **Role**:
 
 | Role | Where the partner can be picked |
 | --- | --- |
@@ -27,7 +27,7 @@ A customer is only a label on what it is for.
 It does not limit what anyone sees: everyone who can view Items sees every item, whatever its customer.
 
 !!! tip
-    Tick every role that fits when you create the partner: a company you buy from and also sell to is one partner, with **Supplier** and **Customer** ticked.
+    Switch on every role that fits when you create the partner: a company you buy from and also sell to is one partner, with **Supplier** and **Customer** on.
     A role can't be taken away later while something still uses the partner in it (see [Changing the roles](#role)).
 
 ## The list { #list }
@@ -84,7 +84,7 @@ The list has no row selection and no bulk actions.
 
 1. Click **New partner**.
 2. Type a **Name**.
-3. Under **Role**, click each role the partner has.
+3. Under **Role**, switch on each role the partner has.
 4. Optionally pick a **Thumbnail**, write a **Note** and fill in the custom fields.
 5. Click **Save**.
 
@@ -94,7 +94,7 @@ The new partner opens on its **Overview** tab.
 | --- | --- |
 | **Name** * | The partner's name, up to 200 characters. It must be unique among partners, ignoring upper and lower case, and it cannot be an email address. |
 | **Thumbnail** | A picture shown in tables and on the record. A new partner starts with the list's default thumbnail, if one is set. |
-| **Role** * | **Supplier**, **Manufacturer** and **Customer**, each clicked on or off on its own; at least one. Starts at **Supplier**. Decides where the partner can be picked (see [Roles](#roles)). |
+| **Role** * | The switches **Supplier**, **Manufacturer** and **Customer**; at least one must be on. Starts with **Supplier** on. Decides where the partner can be picked (see [Roles](#roles)). |
 | **Note** | Free text, such as terms or contacts. Search finds it. |
 | Custom fields | One field per custom field set with **Edit custom fields**. |
 
@@ -103,7 +103,7 @@ A unique custom field keeps its value too: change it before you save, or the sav
 
 ### Changing the roles { #role }
 
-You can add a role at any time, for example tick **Customer** on a supplier that starts buying from you.
+You can add a role at any time, for example switch on **Customer** for a supplier that starts buying from you.
 Taking a role away is refused while something still uses the partner in that role:
 
 - Dropping **Supplier**, while an item blueprint lists the partner as a supplier or a purchase invoice names it: **Item blueprints or invoices still use it as a supplier. Remove it there first.**
@@ -153,7 +153,7 @@ As a maintainer (any role):
   See [Maintenance](maintenance.md).
 
 Pickers list only the partners with the role they need.
-A partner missing from a picker usually lacks that role: tick it on the partner's **Edit** tab.
+A partner missing from a picker usually lacks that role: switch it on in the partner's **Edit** tab.
 
 ## Deleting a partner { #delete }
 

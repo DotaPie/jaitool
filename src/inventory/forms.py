@@ -15,7 +15,7 @@ from django.utils.translation import gettext_lazy as _
 
 from accounts import perms
 from core import choices, csv_import, custom_fields
-from core.forms import ChoiceSlider, LocationSelect, SwitchSelect, SwitchSelectMultiple
+from core.forms import ChoiceSlider, LocationSelect, SliderSelectMultiple, SwitchSelect
 from core.images import ImageUploadMixin
 from core.models import DefaultThumbnail, FieldSchema, SystemSettings, round_price
 
@@ -281,7 +281,7 @@ class AssemblyBlueprintForm(ImageUploadMixin, _AlarmMixin, _UniqueActiveNameMixi
 # One Role field over the three is_<role> fields; required, as the partner_has_a_role constraint is.
 class PartnerForm(_DefaultThumbnailMixin, _TypeSchemaFieldsMixin, _UniqueActiveNameMixin, forms.ModelForm):
     role = forms.MultipleChoiceField(label=_("Role"), choices=Partner.ROLES, initial=["supplier"],
-                                     widget=SwitchSelectMultiple)
+                                     widget=SliderSelectMultiple)
     field_order = ["name", "image", "role", "note"]
 
     class Meta:

@@ -110,16 +110,19 @@ class SwitchSelect(forms.RadioSelect):
         # Only the widget's own attrs and disabled: the bound field's id would repeat on every radio.
         extra = flatatt({**self.attrs, **({"disabled": True} if (attrs or {}).get("disabled") else {})})
         return format_html('<div class="mode-switch">{}</div>', format_html_join(
-            "", '<label class="icon-btn wide"><input type="{}" class="visually-hidden" name="{}" '
+            "", '<label class="icon-btn wide"><input type="radio" class="visually-hidden" name="{}" '
                 'value="{}"{}{}>{}</label>',
-            ((self.input_type, name, v, mark_safe(" checked") if str(v) in chosen else "", extra,
+            ((name, v, mark_safe(" checked") if str(v) in chosen else "", extra,
               format_html('<span class="cf-blank">{}</span>', label) if v == "" else label)
              for v, label in self.choices)))
 
 
-# The same switch, each button ticked on its own.
-class SwitchSelectMultiple(forms.CheckboxSelectMultiple):
-    render = SwitchSelect.render
+class SliderSelectMultiple(forms.CheckboxSelectMultiple):
+    def render(self, name, value, attrs=None, renderer=None):
+        chosen = self.format_value(value)
+        return format_html('<div class="radio-group stacked">{}</div>', format_html_join(
+            "", '<label class="inline">{}<input type="checkbox" name="{}" value="{}"{}></label>',
+            ((label, name, v, mark_safe(" checked") if str(v) in chosen else "") for v, label in self.choices)))
 
 
 # A two-choice field as one slider, on the second; a choice value posted as itself, as a CSV cell is, passes.
