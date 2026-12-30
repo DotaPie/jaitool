@@ -462,6 +462,7 @@ function exportCsv(btn) {
   // With HX-Request: only an htmx request gets the table's fragment back.
   fetch(btn.dataset.url + (qs ? "&" + qs : ""), { headers: { "HX-Request": "true" } })
     .then(function (r) {
+      reloadIfChallenged(r.headers.get("cf-mitigated"));
       var type = r.headers.get("Content-Type") || "";
 
       // Anything but a CSV is refused: an expired session answers with the login page.
@@ -3024,6 +3025,21 @@ function locationMap() {
 // ---------------------------------------------------------------------------
 // Swaps
 // ---------------------------------------------------------------------------
+
+// Cloudflare's verification shows only as a full page: a background request that gets it just fails.
+function reloadIfChallenged(mitigated) {
+  if (mitigated !== "challenge") { return; }
+
+  // Not on a page this fresh: one that fetches a region on load would reload forever.
+  if (performance.now() < 10000) { return; }
+
+  // A fresh GET, not location.reload(): after a failed save this page IS a POST response.
+  window.location.assign(window.location.pathname + window.location.search);
+}
+
+document.addEventListener("htmx:responseError", function (e) {
+  reloadIfChallenged(e.detail.xhr.getResponseHeader("cf-mitigated"));
+});
 
 // The reload URL must carry no size param: it comes off pre-swap markup and would be saved back.
 function reloadTableRegion(controls) {
