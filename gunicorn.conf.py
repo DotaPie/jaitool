@@ -23,5 +23,9 @@ threads = 8
 if app.env.bool("DEV_GUNICORN_ACCESS_LOG", default=False):
     accesslog = "-"
 
+# Never picks up settings.py: the import above loads it once, in the process every new worker is forked from.
+if app.env.bool("DEV_RELOAD_PYTHON", default=False):
+    reload = True
+
 # Nothing here uses gunicornc, and its socket fails to start without a writable HOME.
 control_socket_disable = True

@@ -160,12 +160,11 @@ After you change one, run `docker compose up -d` again: it recreates the contain
 | `MEDIA_AZURE_CONNECTION_STRING`, `BACKUP_AZURE_CONNECTION_STRING` | The connection string, from **Access keys** in the Azure portal. Required for `azure`. | none | |
 | `MEDIA_SENDFILE_HEADER`, `MEDIA_SENDFILE_PREFIX` | Let the reverse proxy send uploaded files. See [Sendfile](#sendfile). | empty | |
 
-### Logs and workers { #env-logs }
+### Logs { #env-logs }
 
 | Setting | What it does | Default |
 | --- | --- | --- |
 | `LOG_LEVEL` | How much the app logs: `DEBUG`, `INFO`, `WARNING` or `ERROR`. | `WARNING` in the examples, `INFO` when removed |
-| `GUNICORN_CMD_ARGS` | Extra flags for the web server (gunicorn), overriding its built-in ones, such as `--access-logfile -`. Built in: port 8000, 3 workers with 8 threads each. | empty |
 
 ### Dev section { #env-dev }
 
@@ -177,6 +176,7 @@ These are for working on JAI Tool itself; keep them `false` on a real install.
 | `DEV_GUNICORN_ACCESS_LOG` | One log line per request. | `false` |
 | `DEV_RELOAD_TEMPLATES` | Edited templates show without a restart. | `false` |
 | `DEV_RELOAD_STATIC` | Edited CSS and JS show without a restart. | `false` |
+| `DEV_RELOAD_PYTHON` | Edited Python shows without a restart, except `settings.py`. | `false` |
 
 ### Settings not in the examples { #env-more }
 
@@ -188,6 +188,7 @@ The app also reads these; add them to `.env` only if you need them.
 | `LANGUAGE_CODE` | The fallback interface language, `en` or `sk`. | `en` |
 | `CSRF_TRUSTED_ORIGINS` | The addresses forms may be sent from, separated by commas. Setting it replaces the default, so include `PUBLIC_URL`. | `PUBLIC_URL` |
 | `BACKUP_TIMEOUT` | Seconds a database backup or restore may run before it is stopped. | `900` |
+| `GUNICORN_CMD_ARGS` | Extra flags for the web server (gunicorn), overriding its built-in ones, such as `--access-logfile -`. Built in: port 8000, 3 workers with 8 threads each. | empty |
 | `MAP_TILES` | `false`: location maps show no map background. | `true` |
 | `MAP_TILE_URL` | Where browsers load map tiles from. | `https://tile.openstreetmap.org/{z}/{x}/{y}.png` |
 | `MAP_TILE_ATTRIBUTION` | The credit line shown on maps. | OpenStreetMap's |

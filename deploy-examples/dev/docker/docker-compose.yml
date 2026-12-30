@@ -23,7 +23,7 @@ services:
     env_file: .env
     depends_on: [db]
     volumes:
-      - ./src:/app/src                          # the code on disk; Python changes need a restart of web
+      - ./src:/app/src                          # the code on disk
       - ./storage/media:/app/storage/media      # uploads
       - ./storage/backups:/app/storage/backups  # dumps
       - ./certs:/app/certs:ro                   # fullchain.pem + privkey.pem, for HTTPS_ENABLED

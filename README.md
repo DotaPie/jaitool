@@ -100,8 +100,8 @@ On Ubuntu or Debian (WSL2 supported):
    bash dev-tools/init-dev-linux-debian.sh
    ```
 3. Open http://localhost:8000 and use `SETUP_TOKEN` from `.env`.
-4. `./src` is mounted into the container: templates, CSS and JS show their changes right away. Python changes need
-   a restart:
+4. `./src` is mounted into the container: templates, CSS, JS and Python show their changes right away. Changes to
+   `settings.py`, translations and migrations need a restart:
    ```bash
    docker compose restart web
    ```
