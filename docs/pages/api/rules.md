@@ -60,8 +60,6 @@ A refused request changes nothing.
 - 200 records per page
 - 50 MB per file; no `.exe`, `.bat` or `.msi`
 
-Breaking changes get a new version number instead of `v1`.
-
 ## Cloudflare { #cloudflare }
 
 Programs can't pass a "Verify you are human" page.
