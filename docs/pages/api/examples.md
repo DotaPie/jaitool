@@ -468,31 +468,3 @@ Here the name is already in use:
 ```
 
 What the error codes mean is on [Rules](rules.md#errors).
-
-## Many at once { #many }
-
-One request handles one record, so for many, a script repeats it.
-This Python script creates an item for every row of a spreadsheet saved as CSV, with columns named as the [fields](reference.md#items):
-
-```python
-import csv
-import requests
-
-API = "https://inventory.example.com/api/v1"
-HEADERS = {"Authorization": "Bearer jt_..."}
-
-with open("sensors.csv", encoding="utf-8-sig", newline="") as file:
-    for row in csv.DictReader(file):
-        answer = requests.post(f"{API}/items/", headers=HEADERS, json=row)
-        print(row["name"], "created" if answer.ok else answer.json()["errors"])
-```
-
-```text
-item_blueprint_name,name,cf_serial
-Sensor,Sensor B,SN-2001
-Sensor,Sensor C,SN-2002
-Sensor,Sensor D,SN-2001
-```
-
-Here the last row is refused, as its serial number is already in use; the other two are created.
-If you would rather have all of them or none, use [Import from CSV](../basics/import.md) in the app.

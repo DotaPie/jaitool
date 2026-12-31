@@ -67,7 +67,7 @@ To see the status with `curl`, add `-i`.
 
 ## Limits { #limits }
 
-- One request handles one record; see [Many at once](examples.md#many).
+- One request handles one record; for more, send one for each.
 - A list gives 200 records at a time at most.
 - A file can have up to 50 MB, and can't be an `.exe`, `.bat` or `.msi`.
 - The addresses under `/api/v1/` stay as they are; a change that would break a program gets a new number.
