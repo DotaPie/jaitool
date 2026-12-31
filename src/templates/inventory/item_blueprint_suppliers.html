@@ -8,7 +8,7 @@
 {% include "inventory/_subpage_head.html" %}
 
 <div class="edit-layout">
-<form class="edit-main is-snug card" method="post" novalidate data-guard x-data="supplierBuilder()">
+<form class="edit-main is-wide is-snug card" method="post" novalidate data-guard x-data="supplierBuilder()">
   {% csrf_token %}
   {% include "inventory/_form_actions.html" with read_only=can.edit|yesno:",1" %}
 
@@ -16,7 +16,6 @@
   <div class="builder sup-builder">
     <template x-for="(s, i) in suppliers" :key="i">
       <div class="supplier-block">
-        <div class="supplier-body">
         <div class="supplier-head">
           <span class="rank">
             <span x-text="'#' + (i + 1)"></span>
@@ -40,6 +39,7 @@
             <p class="field-error" x-show="s.errors.supplier_code" x-text="s.errors.supplier_code"></p>
           </div>
         </div>
+        <span class="tab-rule" aria-hidden="true"></span>
         <div class="tier-list">
           <div class="builder-row tier-head">
             <span class="tier-qty">{% trans "Min. qty" %}</span>
@@ -54,7 +54,9 @@
               <input type="number" step="{% money_step %}" min="0" x-model="t.unit_price" class="tier-price" data-price
                      aria-label="{{ price_label }} ({% currency %})" :aria-invalid="t.errors.unit_price ? 'true' : null">
               {% trans "Remove price tier" as drop_tier %}
-              <button type="button" class="icon-btn danger" @click="removeTier(s, j)" :disabled="j === 0"
+              <button type="button" class="icon-btn danger" @click="removeTier(s, j)"
+                      data-why="{% trans 'Every supplier has a price for quantity 1' %}"
+                      :class="{ 'is-off': j === 0 }" :aria-disabled="j === 0 ? 'true' : null"
                       aria-label="{{ drop_tier }}">{% include "icons/lucide/trash.html" %}</button>
               <p class="field-error" x-show="t.errors.min_qty" x-text="t.errors.min_qty"></p>
               <p class="field-error at-price" x-show="t.errors.unit_price" x-text="t.errors.unit_price"></p>
@@ -62,18 +64,12 @@
           </template>
           <div><button type="button" class="btn" @click="addTier(s)">{% include "icons/lucide/plus.html" %}{% trans "Add price tier" %}</button></div>
         </div>
-        </div>
         <div class="supplier-rail">
-          {% trans "Move up" as move_up %}
-          {% trans "Move down" as move_down %}
           {% trans "Remove supplier" as drop_supplier %}
           <button type="button" class="icon-btn danger rail-drop" @click="removeSupplier(i)"
                   aria-label="{{ drop_supplier }}">{% include "icons/lucide/trash.html" %}</button>
           <div class="rail-move">
-            <button type="button" class="icon-btn" @click="moveSupplier(i, -1)" :disabled="i === 0"
-                    aria-label="{{ move_up }}">{% include "icons/lucide/arrow_up.html" %}</button>
-            <button type="button" class="icon-btn" @click="moveSupplier(i, 1)" :disabled="i === suppliers.length - 1"
-                    aria-label="{{ move_down }}">{% include "icons/lucide/arrow_down.html" %}</button>
+            {% include "inventory/_move_buttons.html" with move="moveSupplier" rows="suppliers" only %}
           </div>
         </div>
       </div>

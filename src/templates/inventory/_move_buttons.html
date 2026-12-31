@@ -1,0 +1,7 @@
+{% load i18n %}
+<button type="button" class="icon-btn" @click="{{ move }}(i, -1)" data-why="{% trans 'Already at the top' %}"
+        :class="{ 'is-off': i === 0 }" :aria-disabled="i === 0 ? 'true' : null"
+        aria-label="{% trans 'Move up' %}">{% include "icons/lucide/arrow_up.html" %}</button>
+<button type="button" class="icon-btn" @click="{{ move }}(i, 1)" data-why="{% trans 'Already at the bottom' %}"
+        :class="{ 'is-off': i === {{ rows }}.length - 1 }" :aria-disabled="i === {{ rows }}.length - 1 ? 'true' : null"
+        aria-label="{% trans 'Move down' %}">{% include "icons/lucide/arrow_down.html" %}</button>

@@ -84,9 +84,11 @@ def refuse(request, need=None):
     from django.shortcuts import redirect, render
     from django.urls import reverse
 
-    from core.http import referer
+    from core.http import api_errors, is_api, referer
     from core.toasts import fail
 
+    if is_api(request):
+        return api_errors([(None, why(need))], 403)
     phone = (getattr(request.resolver_match, "url_name", "") or "").startswith("phone_")
     htmx = getattr(request, "htmx", False)
     back = referer(request) or reverse("phone_home" if phone else "home")
@@ -137,12 +139,12 @@ DENY = "deny"
 # Security: the only routes that pass with no rule; any other route without one is refused.
 OPEN_ROUTES = {
     "login", "logout", "password_forgot", "password_set", "profile", "open_on_phone",
-    "login_code", "two_factor_on", "two_factor_off",
+    "login_code", "two_factor_on", "two_factor_off", "token_create", "token_edit", "token_delete",
     "phone_login", "phone_login_code", "phone_qr_login", "phone_home",
     "setup_welcome", "setup_admin", "setup_general", "setup_security", "setup_backups", "setup_cleanup",
     "setup_email", "setup_finish",
     "home", "overview_version", "overview_update", "media", "label_print_preview", "health",
-    "robots",
+    "robots", "api",
 }
 
 LABEL_ROUTES = ("label_print_form", "label_pdf")
@@ -151,7 +153,7 @@ LABEL_ROUTES = ("label_print_form", "label_pdf")
 TAB_AREAS = {"assembly_maintenance": "maintenance", "item_maintenance": "maintenance"}
 
 # These create items, so they need the Items area as well as their own.
-CREATES_ITEMS = {"invoice_create_items", "assembly_create_missing"}
+CREATES_ITEMS = {"invoice_create_items", "assembly_create_missing", "api_invoice_create_items"}
 
 METHOD_LEVEL = {"GET": Level.VIEW, "HEAD": Level.VIEW, "OPTIONS": Level.VIEW,
                 "POST": Level.EDIT, "PUT": Level.EDIT, "PATCH": Level.EDIT, "DELETE": Level.DELETE}
@@ -165,6 +167,10 @@ def level_needed(name, method):
         return Level.VIEW
     if name.endswith("_delete"):
         return Level.DELETE
+
+    # The API's DELETE of a tab's row or a thumbnail is what the page does under Create/Edit.
+    if method == "DELETE" and name.endswith(("_row", "_thumbnail")):
+        return Level.EDIT
     return METHOD_LEVEL.get(method, Level.EDIT)
 
 
@@ -232,8 +238,14 @@ def route_rules(request, kwargs):
     params = request.POST if request.method == "POST" else request.GET
     model = kwargs.get("model") or kwargs.get("etype") or kwargs.get("entity")
     name = request.resolver_match.url_name or ""
+
+    # Restoring is an admin's, whichever list the record is in.
+    if name.endswith("_restore"):
+        return ADMIN
     if model:
         rules = _model_rules(model)
+        if name in CREATES_ITEMS and isinstance(rules, list):
+            rules = rules + [("items",)]
         if name in TAB_AREAS and isinstance(rules, list):
             rules = rules + [(TAB_AREAS[name],)]
         return rules

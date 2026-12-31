@@ -85,6 +85,7 @@ urlpatterns = [
     path("m/invoices/<int:pk>/add/", inventory_views.phone_invoice_add, name="phone_invoice_add"),
     path("m/invoices/<int:pk>/remove/<int:line>/", inventory_views.phone_invoice_remove,
          name="phone_invoice_remove"),
+    path("api/v1/", include("inventory.api_urls")),
     path("inventory/", include("inventory.urls")),
     path("", include("accounts.urls")),
 ]

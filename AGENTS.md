@@ -135,4 +135,6 @@ docs/             jaitool.com: the docs (Zensical, pages/) and home/; pages.yml 
 - `inventory/models.py`: a flat schema, no self-FKs.
 - `inventory/columns.py`: every table's columns. `inventory/forms.py`: one form per entity + shared mixins.
 - `inventory/views.py`: one large module, navigated by its region banners (grep `# ---`).
+- `inventory/api.py`: the JSON API under `/api/v1/`. It runs the forms, import rows and actions of `views.py`, so a rule
+  belongs there, never here; a new field or tab of a record is added here too, and in `docs/pages/api.md`.
 - `static/js/app.js`: every Alpine factory, delegated listener and helper.

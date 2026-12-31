@@ -50,6 +50,7 @@ JAI Tool is still in beta while I pilot it in my own day-to-day work; 1.0.0 will
 - **QR labels**: designed once, printed as PDF, scanned with a phone's camera
 - **A limited phone view**, mainly for quickly pairing existing stock with assemblies and invoices
 - **Custom fields**, photo galleries, file attachments, CSV import and export
+- **API** for other programs and AI agents, with each user's own permissions
 - **History** of every change, and deleted records you can restore
 - **Users** with roles, per-area permissions and two-factor sign-in
 - **Backups**: automatic and encrypted, restored from the app

@@ -20,6 +20,7 @@ from django.core.files.storage import default_storage, storages
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.db import connection
+from django.db.migrations.executor import MigrationExecutor
 from django.test import TransactionTestCase, override_settings
 from django.urls import reverse
 
@@ -180,6 +181,28 @@ class BackupTests(TransactionTestCase):
         self.assertEqual(self._names(), ["Parts"])
         self.assertNotIn("later_model", connection.introspection.table_names())
 
+    # Each newest migration nothing builds on is undone first, so a new one is covered without a new test.
+    def test_an_older_backup_is_migrated_once_restored(self):
+        self.addCleanup(call_command, "migrate", interactive=False, verbosity=0)
+        Category.objects.create(name="Parts")
+        executor = MigrationExecutor(connection)
+        graph = executor.loader.graph
+        older = [parent.key for app in ("accounts", "core", "inventory") for leaf in graph.leaf_nodes(app)
+                 for parent in graph.node_map[leaf].parents if parent.key[0] == app
+                 and graph.backwards_plan(leaf) == [leaf] and all(op.reversible for op in graph.nodes[leaf].operations)]
+        if not older:
+            self.skipTest("no newest migration can be undone")
+        executor.migrate(older)
+        behind = sorted(set(backups.known_migrations()) - set(backups.applied_migrations()))
+        made = backups.create()
+        call_command("migrate", interactive=False, verbosity=0)
+        Category.objects.create(name="Later")
+
+        _taken, migrated = backups.restore(backups.find(made.name))
+        self.assertEqual((migrated, self._names()), (behind, ["Parts"]))
+        self.assertEqual(self.client.get(reverse("login")).status_code, 200)
+        self.assertEqual(User.objects.get().email, "admin@example.com")
+
     def test_an_upload_must_be_a_whole_backup(self):
         made = backups.create(actor=self.admin)
         data = self._download(made.name)
@@ -289,7 +312,7 @@ class BackupTests(TransactionTestCase):
     def test_the_backup_page(self):
         self.client.force_login(self.admin)
         Category.objects.create(name="Parts")
-        self.assertIn("Backup taken", _toasts(self.client.post(reverse("backup_create"))))
+        self.assertIn("Backup created", _toasts(self.client.post(reverse("backup_create"))))
         name = backups.listing()[0].name
         self.assertContains(self.client.get(reverse("backups")), name)
 

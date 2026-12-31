@@ -5,9 +5,11 @@
 # ---------------------------------------------------------------------------
 import csv
 import io
+import tempfile
 from decimal import Decimal
 from urllib.parse import urlencode
 
+from django.conf import settings
 from django.contrib.messages import get_messages
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase, TestCase, override_settings
@@ -97,6 +99,19 @@ class ImportTestCase(TestCase):
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(self._errors(resp), list(errors))
         self.assertIn("Nothing imported", _toasts(resp))
+
+
+# Uploads go to a folder made for the test, never the media store.
+class LocalMediaMixin:
+    def setUp(self):
+        super().setUp()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        storages = {**settings.STORAGES, "default": {"BACKEND": "django.core.files.storage.FileSystemStorage",
+                                                     "OPTIONS": {"location": tmp.name}}}
+        overridden = override_settings(STORAGES=storages, MEDIA_STORAGE_BACKEND="local", MEDIA_SENDFILE_HEADER="")
+        overridden.enable()
+        self.addCleanup(overridden.disable)
 
 
 class TemplateTests(ImportTestCase):
@@ -432,6 +447,38 @@ class PartImportTests(ImportTestCase):
         line = InvoiceLine.objects.get(invoice=sale, assembly_blueprint=self.kit)
         self.assertEqual((line.qty, line.unit_price, line.label), (1, 900, "Kit"))
 
+    # The API adds its lines through the same rows, so these hold there too.
+    def test_nothing_is_sold_or_invoiced_twice_or_beyond_its_stock(self):
+        sale = Invoice.objects.create(name="SALE-1", type=Invoice.Type.SALE, partner=self.customer,
+                                      assigned_location=self.site)
+        Item.objects.create(blueprint=self.sensor, name="Sensor M", assembly=self.kit_1)
+        Assembly.objects.filter(pk=self.kit_1.pk).update(status=Assembly.Status.COMPLETED)
+        columns = {"existing": ["item_name"], "assembly": ["assembly_name"], "lot": ["item_name", "quantity"]}
+
+        def add(invoice, what, *cells):
+            return self._import("invoice", [["invoice_name", *columns[what], "unit_price"], [invoice, *cells, "4"]], what=what)
+
+        for what, cells, column, message in (
+                ("lot", ["Screw lot", "101"], "quantity", "Only 100 on hand"),
+                ("lot", ["Screw lot", "1.5"], "quantity", "Enter a whole number."),
+                ("existing", ["Sensor M"], "item_name", "Sensor M is in an assembly, which is sold whole."),
+                ("existing", ["Nope"], "item_name", 'There is no item "Nope".'),
+                ("assembly", ["Nope"], "assembly_name", 'There is no assembly "Nope".')):
+            with self.subTest(what=what, cells=cells):
+                self.assertRefused(add("SALE-1", what, *cells), (2, column, message))
+        self.assertFalse(sale.lines.exists())
+
+        for invoice, what, cells, column, message in (
+                ("SALE-1", "existing", ["Sensor A"], "item_name", "Sensor A is already sold."),
+                ("SALE-1", "assembly", ["Kit 1"], "assembly_name", "Kit 1 is already sold."),
+                ("INV-1", "existing", ["Sensor A"], "item_name", "Sensor A is already on an invoice."),
+                ("INV-1", "lot", ["Screw lot", "100"], "quantity", "Only 0 pcs left to invoice")):
+            with self.subTest(invoice=invoice, cells=cells):
+                self.assertImported(add(invoice, what, *cells), 1)
+                self.assertRefused(add(invoice, what, *cells), (2, column, message))
+        self.screw_lot.refresh_from_db()
+        self.assertEqual((self.screw_lot.quantity, sale.lines.count(), self._lines().count()), (100, 2, 2))
+
     def test_an_assembly_is_refused_on_a_purchase(self):
         rows = [["invoice_name", "assembly_name", "unit_price"], ["INV-1", "Kit 1", "900"]]
         self.assertRefused(self._import("invoice", rows, what="assembly"),
@@ -546,6 +593,11 @@ class ImportRuleTests(ImportTestCase):
         resp = self._import("category", [["name"], ["parts"]])
         self.assertEqual([(row, column) for row, column, _msg in self._errors(resp)], [(2, "name")])
         self.assertEqual(Category.objects.count(), 1)
+
+        # An unnamed item goes by a generated name, which would otherwise read as the page's own guess for a new one.
+        shown = Item.objects.create(blueprint=self.sensor, assigned_location=self.warehouse).display_name
+        self.assertRefused(self._import("individual", [["item_blueprint_name", "name"], ["Sensor", shown]]),
+                           (2, "name", "Another item already uses this name."))
 
     def test_columns_are_checked_before_any_row(self):
         resp = self._import("category", [["note", "colour"], ["x", "y"]])

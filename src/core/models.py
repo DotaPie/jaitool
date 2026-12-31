@@ -174,6 +174,11 @@ class SystemSettings(models.Model):
         default=TwoFactor.OFF,
     )
 
+    api_enabled = models.BooleanField(
+        _("API"),
+        default=False,
+    )
+
     # Always read and written through labels.spec_from, so a new option needs no data migration.
     label_spec = models.JSONField(default=dict, blank=True, editable=False)
 

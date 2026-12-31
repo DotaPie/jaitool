@@ -207,7 +207,7 @@ function supplierBuilder() {
       this.suppliers.splice(j, 0, item);
     },
     addTier(s) { s.tiers.push({ id: null, min_qty: "", unit_price: "", errors: {} }); },
-    removeTier(s, j) { s.tiers.splice(j, 1); },
+    removeTier(s, j) { if (j > 0) { s.tiers.splice(j, 1); } },
     get suppliersJson() {
       return JSON.stringify(this.suppliers.map(function (s) {
         return {

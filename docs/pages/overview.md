@@ -156,7 +156,7 @@ Items and assemblies at a warehouse location have no due date.
 
 The **No recent backup** card lists each problem it finds:
 
-- **No backup has been taken yet.**
+- **No backup has been created yet.**
 - **The automatic backup due ... has not run. Check that the scheduler is running.**
   It appears once an automatic backup is more than an hour late.
 - **The newest backup is N days old, and automatic backups are off.**
@@ -206,7 +206,7 @@ Some actions need a word of explanation:
   One move is listed once for each thing it names: what moved, the place it left and the place it reached.
 - **QR Auth**: someone signed in on a phone by scanning a QR code.
 - **Downloaded**: someone downloaded a backup.
-- **System**: backups taken, uploaded, downloaded, restored, re-encrypted or deleted on [Backup & Restore](system-settings/backups.md).
+- **System**: backups created, uploaded, downloaded, restored, re-encrypted or deleted on [Backup & Restore](system-settings/backups.md).
 
 The tab has the usual table controls (see [Tables](basics/tables.md)):
 

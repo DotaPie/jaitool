@@ -21,13 +21,8 @@
         <label class="inline cf-flag" x-show="f.type === 'text'" x-cloak>{% trans "Unique" %}<input type="checkbox" class="switch" x-model="f.unique"></label>
       </div>
       <div class="cf-tail">
-        {% trans "Move up" as move_up %}
-        {% trans "Move down" as move_down %}
         {% trans "Remove field" as drop_field %}
-        <button type="button" class="icon-btn" @click="moveField(i, -1)" :disabled="i === 0"
-                aria-label="{{ move_up }}">{% include "icons/lucide/arrow_up.html" %}</button>
-        <button type="button" class="icon-btn" @click="moveField(i, 1)" :disabled="i === fields.length - 1"
-                aria-label="{{ move_down }}">{% include "icons/lucide/arrow_down.html" %}</button>
+        {% include "inventory/_move_buttons.html" with move="moveField" rows="fields" only %}
         <button type="button" class="icon-btn danger" @click="removeField(i)"
                 aria-label="{{ drop_field }}">{% include "icons/lucide/trash.html" %}</button>
       </div>

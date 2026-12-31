@@ -103,6 +103,12 @@
 
       <div class="form-rows" x-show="tab === 'security'" x-cloak>
         {% include "_settings_security.html" %}
+
+        <label for="{{ form.api_enabled.id_for_label }}">{% trans 'Enable API' %}</label>
+        <div class="field">
+          {{ form.api_enabled }}
+          {% for e in form.api_enabled.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
       </div>
 
       <div class="form-rows" x-show="tab === 'alerts'" x-cloak>

@@ -68,6 +68,7 @@ The jobs are run by a scheduler inside the app that checks every minute; if it s
 | **Limit QR sign-in session** | Off by default. Off, a phone signed in with [Open on phone](phone.md#open-on-phone) stays signed in as with **Remember me**. On, it is signed out after a fixed time. |
 | **Sign out after*** | With the limit on: from 1 to 365 **hours** or **days**. Default 24 hours. The time runs from the QR sign-in; using the phone does not extend it. |
 | **Two-factor authentication** | **Off** (default), **Optional** or **Required**. See below. |
+| **Enable API** | Off by default. On, everyone can create [API tokens](profile.md#api-tokens) in their User settings, and programs holding one can use the [API](api.md). Switching it off stops every token at once; they work again when it is back on. |
 
 Two-factor authentication asks for a six-digit code from an authenticator app after the password.
 
@@ -178,7 +179,7 @@ What each event means is described in [Overview](overview.md).
 
 The **System** events warn about the app itself:
 
-- **No recent backup**: no backup has been taken yet; or an automatic backup is more than an hour overdue; or automatic backups are off and the newest backup is more than 7 days old.
+- **No recent backup**: no backup has been created yet; or an automatic backup is more than an hour overdue; or automatic backups are off and the newest backup is more than 7 days old.
 - **Scheduler not running**: the scheduler has not run for 10 minutes, so no automatic backup, cleanup or summary runs.
   Restarting the app starts it again.
 - **Update available**: a newer JAI Tool release exists.

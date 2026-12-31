@@ -2,6 +2,9 @@
 # The email-login User: profile, per-user preferences and the stored permission rungs.
 # Unlike the inventory, a deleted account is gone for good; it is not a BaseModel and keeps no history.
 # ---------------------------------------------------------------------------
+import hashlib
+import secrets
+
 from django.conf import settings
 from django.contrib.auth import SESSION_KEY
 from django.contrib.auth.models import AbstractUser
@@ -229,12 +232,14 @@ class User(DefaultThumbnailMixin, CustomFieldsMixin, ImageDerivativesMixin, Abst
             return _("Disabled")
         return _("Admin") if self.is_superuser else _("User")
 
+    # Security: what the API token in use allows, set by ApiToken.user_for alone. An area it leaves out is not limited.
+    token_permissions = {}
+
     def level(self, area):
         if not (self.is_authenticated and self.is_active):
             return perms.Level.NONE
-        if self.is_superuser:
-            return perms.Level.DELETE
-        return perms.Level(getattr(self, perms.FIELD[area], perms.Level.NONE))
+        own = perms.Level.DELETE if self.is_superuser else getattr(self, perms.FIELD[area], perms.Level.NONE)
+        return perms.Level(min(own, self.token_permissions.get(area, own)))
 
     def can_view(self, area):
         return self.level(area) >= perms.Level.VIEW
@@ -265,6 +270,56 @@ class User(DefaultThumbnailMixin, CustomFieldsMixin, ImageDerivativesMixin, Abst
             }
             for area, _label in perms.AREAS
         }
+
+
+# ---------------------------------------------------------------------------
+# API tokens
+# ---------------------------------------------------------------------------
+
+# Security: only the digest is stored, and the token is 256 random bits, so a plain one is enough.
+def _token_digest(token):
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+# A program holding one acts as its user on /api/, with that user's own permissions or lower ones.
+class ApiToken(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="api_tokens")
+    name = models.CharField(_("name"), max_length=100)
+    digest = models.CharField(max_length=64, unique=True, editable=False)
+    enabled = models.BooleanField(_("enabled"), default=True)
+
+    # The last day it works. Empty is never expiring.
+    expires_on = models.DateField(_("expires on"), null=True, blank=True)
+
+    # Area to rung. An area left out follows the user.
+    permissions = models.JSONField(default=dict, blank=True, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name", "id"]
+
+    def __str__(self):
+        return self.name
+
+    # Returns the token itself, which is shown once and never again.
+    def issue(self):
+        token = "jt_" + secrets.token_urlsafe(32)
+        self.digest = _token_digest(token)
+        self.save()
+        return token
+
+    @property
+    def expired(self):
+        return self.expires_on is not None and self.expires_on < timezone.localdate()
+
+    @classmethod
+    def user_for(cls, token):
+        row = (cls.objects.select_related("user")
+               .filter(digest=_token_digest(token), enabled=True, user__is_active=True).first())
+        if row is None or row.expired:
+            return None
+        row.user.token_permissions = row.permissions
+        return row.user
 
 
 # ---------------------------------------------------------------------------

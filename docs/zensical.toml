@@ -56,6 +56,7 @@ nav = [
     { "User settings" = "profile.md" },
     { "Phone app" = "phone.md" },
   ] },
+  { "API" = "api.md" },
 ]
 
 # A page's "status: admin" puts a small blue A after its name in the menu (drawn in assets/theme.css), with this as its tooltip.

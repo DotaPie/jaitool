@@ -4,14 +4,14 @@ icon: app/lucide/profile
 
 # User settings
 
-User settings are your own: your name and photo, how the app looks for you, your password and two-factor sign-in, how tables behave, and the summary email.
+User settings are your own: your name and photo, how the app looks for you, your password, two-factor sign-in and API tokens, how tables behave, and the summary email.
 Open them by clicking your name at the bottom of the sidebar.
 Every account can use them; nothing here changes what other people see.
 
 [![User settings, General tab](assets/screenshots/profile.png)](assets/screenshots/profile.png)
 
-The tabs are **General**, **Security**, **Tables**, and **Email summary** while email is on.
-They are one form: change fields on any tabs, then click **Save** once.
+The tabs are **General**, **Security**, **Tables**, **Email summary** while email is on, and **API tokens** while the API is on.
+All but **API tokens** are one form: change fields on a tab, then click **Save**.
 **Discard changes** throws away what you have not saved.
 
 ## General { #general }
@@ -96,3 +96,31 @@ If there is nothing to report, no email is sent.
 Below the switch, every Attention event you can see is listed by group, with its colour and how many rows it has right now.
 Untick an event to leave it out of your emails; it stays on your Overview.
 Which events count as Attention is set by an admin in [Attention & Ongoing](system-settings.md#attention-ongoing).
+
+## API tokens { #api-tokens }
+
+This tab appears when an admin switched on **Enable API** in [System settings](system-settings.md#security).
+A token lets a program, such as an AI agent, use JAI Tool through the [API](api.md) as you: with your permissions or lower ones, never more.
+
+To create one:
+
+1. Click **Create API token** under the list.
+2. Type a **Name** that says what it is for, such as "Stock agent".
+3. Pick a date in **Expires on** if the token should stop working after that day.
+   Empty, it works until you delete it.
+4. Under **Permissions**, pick what the program may do in each area.
+   **Same as my account** (default) follows your own [permission](inventory/users.md#permissions) there, also when an admin changes it later.
+   The other choices go only as high as your own.
+5. Click **Create API token**.
+6. Click **Copy token** and give it to the program.
+   The token is shown only this once.
+
+The tab lists your tokens: whether each is **Enabled** or **Disabled**, when it was **Created on**, and the date it **Expires on**.
+Once that date has passed, the token also says **Expired** and stops working until you pick a later date.
+Click :app-lucide-pencil: to change a token's name, end date or permissions; the program keeps using the same token.
+To stop a program for a while, switch off **Enabled** there; switched back on, the same token works again.
+To stop it for good, click :app-lucide-trash: on its token.
+
+!!! warning
+    Treat a token like your password.
+    Whoever has it can do everything it allows, without a password or a two-factor code.

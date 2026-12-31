@@ -1038,7 +1038,7 @@ def _backup_state():
     now = timezone.now()
     problems = []
     if newest is None:
-        problems.append(_("No backup has been taken yet."))
+        problems.append(_("No backup has been created yet."))
     elif due is not None and now - due > _BACKUP_GRACE:
         problems.append(_("The automatic backup due %(when)s has not run. Check that the scheduler is "
                           "running.") % {"when": stamp(due)})
@@ -1906,6 +1906,15 @@ def _report_edit(request, obj, form, heading=None, *, extra=None, state=None, sk
     return True
 
 
+# An item's or an assembly's: its custom values are set here, not by the form, so they are diffed here too.
+def _save_edit(request, obj, form, values):
+    changed = _custom_value_changes(obj.blueprint.custom_fields or [], obj.field_values, values)
+    obj.field_values = values
+    obj.save()
+    state = source(str, obj.get_status_display()) if "status" in form.changed_data else None
+    _report_edit(request, obj, form, extra=changed, state=state, skip=("status",) if state else None)
+
+
 # ---------------------------------------------------------------------------
 # History feed
 # ---------------------------------------------------------------------------
@@ -2247,6 +2256,17 @@ def blueprint_custom_fields(request, model, pk):
     })
 
 
+def _save_suppliers(request, obj, suppliers):
+    changed = _supplier_signature(obj) != sorted(
+        (s["supplier"], s["lead_time_days"], s["supplier_code"],
+         tuple(sorted((t["min_qty"], t["unit_price"]) for t in s["tiers"])))
+        for s in suppliers)
+    _reconcile_suppliers(obj, suppliers)
+    _report_builder_edit(
+        request, obj, [gettext_noop("Suppliers & pricing")] if changed else [],
+        _("Suppliers & pricing saved"))
+
+
 @login_required
 def item_blueprint_suppliers(request, pk):
     obj = get_object_or_404(ItemBlueprint, pk=pk)
@@ -2261,14 +2281,7 @@ def item_blueprint_suppliers(request, pk):
         elif suppliers is None:
             fail(request, _("Invalid supplier data"))
         else:
-            changed = _supplier_signature(obj) != sorted(
-                (s["supplier"], s["lead_time_days"], s["supplier_code"],
-                 tuple(sorted((t["min_qty"], t["unit_price"]) for t in s["tiers"])))
-                for s in suppliers)
-            _reconcile_suppliers(obj, suppliers)
-            _report_builder_edit(
-                request, obj, [gettext_noop("Suppliers & pricing")] if changed else [],
-                _("Suppliers & pricing saved"))
+            _save_suppliers(request, obj, suppliers)
             return _hx_redirect(request, _next_url(request) or request.path)
     page = _entity_page(obj, "suppliers")
     return render(request, "inventory/item_blueprint_suppliers.html", {
@@ -2334,14 +2347,8 @@ def entity_gallery(request, model, pk):
 
 
 # readable() is the real guard, not the extension: a fake .png would reach Pillow in save() and 500.
-@login_required
-@require_POST
-@entity_guarded
-def entity_gallery_upload(request, model, pk):
-    obj = _files_host(model, pk)
-    uploads = request.FILES.getlist("files")
+def _store_images(obj, uploads):
     saved, skipped = [], []
-
     if len(uploads) > attach.MAX_FILES:
         skipped.append(attach.msg_too_many())
         uploads = uploads[:attach.MAX_FILES]
@@ -2363,6 +2370,16 @@ def entity_gallery_upload(request, model, pk):
     if saved:
         log_activity(obj, Verb.EDITED, "gallery_added",
                      name=saved[0].original_name, count=len(saved))
+    return saved, skipped
+
+
+@login_required
+@require_POST
+@entity_guarded
+def entity_gallery_upload(request, model, pk):
+    obj = _files_host(model, pk)
+    saved, skipped = _store_images(obj, request.FILES.getlist("files"))
+    if saved:
         ok(request, _("%(name)s added") % {"name": saved[0].original_name} if len(saved) == 1
            else ngettext("%(n)d image added", "%(n)d images added", len(saved)) % {"n": len(saved)})
     for why in skipped:
@@ -2497,15 +2514,8 @@ def entity_files(request, model, pk):
     })
 
 
-@login_required
-@require_POST
-@entity_guarded
-def entity_files_upload(request, model, pk):
-    obj = _files_host(model, pk)
-    note = (request.POST.get("note") or "").strip()
-    uploads = request.FILES.getlist("files")
+def _store_files(obj, uploads, note):
     saved, skipped = [], []
-
     if len(uploads) > attach.MAX_FILES:
         skipped.append(attach.msg_too_many())
         uploads = uploads[:attach.MAX_FILES]
@@ -2525,6 +2535,16 @@ def entity_files_upload(request, model, pk):
     if saved:
         log_activity(obj, Verb.EDITED, "files_attached",
                      name=saved[0].original_name, count=len(saved))
+    return saved, skipped
+
+
+@login_required
+@require_POST
+@entity_guarded
+def entity_files_upload(request, model, pk):
+    obj = _files_host(model, pk)
+    saved, skipped = _store_files(obj, request.FILES.getlist("files"), (request.POST.get("note") or "").strip())
+    if saved:
         ok(request, _("%(name)s uploaded") % {"name": saved[0].original_name} if len(saved) == 1
            else ngettext("%(n)d file uploaded", "%(n)d files uploaded", len(saved)) % {"n": len(saved)})
     for why in skipped:
@@ -3394,12 +3414,17 @@ def _import_button(request, kind):
     return ctx
 
 
-def _import_form(kind, data=None):
+# obj is a record the API edits; an import only ever creates.
+def _import_form(kind, data=None, obj=None, files=None):
     form = _IMPORTS[kind]["form"]
-    bound = {"data": data, "files": {}} if data is not None else {}
+    args = {"data": data, "files": files or {}} if data is not None else {}
     if form in (ItemForm, ItemBlueprintForm):
-        return form(**bound, tracking=_import_tracking(kind))
-    return form(**bound)
+        args["tracking"] = _import_tracking(kind)
+    if obj is not None:
+        args["instance"] = obj
+        if form is AssemblyForm:
+            args["build_met"] = _assembly_build_state(obj)[0]
+    return form(**args)
 
 
 def _import_tracking(kind):
@@ -3461,9 +3486,9 @@ def _import_column(name, field):
     return (_BLUEPRINT_COLUMNS[field.queryset.model] if name == "blueprint" else name) + "_name"
 
 
-def _import_columns(kind, definitions=(), what="", variant=""):
+def _import_columns(kind, definitions=(), what="", variant="", obj=None):
     skip = _IMPORT_SKIP | _IMPORTS[kind].get("skip", set())
-    form = _import_part(kind, what) if what in _IMPORT_PARTS else _import_form(kind)
+    form = _import_part(kind, what) if what in _IMPORT_PARTS else _import_form(kind, obj=obj)
     rules = _import_rules(kind, what, variant)
     merged = {f: column for column, fields in _IMPORT_MERGED.items() for f in fields}
 
@@ -3740,6 +3765,7 @@ def _import_cell(field, text):
 
 
 # Stricter than custom_fields.coerce, which quietly blanks a value that is not one of the options.
+# An edit through the API names only the fields it changes, so the others keep what they hold.
 def _import_values(obj, cells):
     bp = obj.blueprint
     fields = [f for f in bp.custom_fields or [] if f.get("key")]
@@ -3750,6 +3776,9 @@ def _import_values(obj, cells):
     values = {}
     for f in fields:
         name, text = "cf_" + f["key"], cells.get("cf_" + f["key"], "")
+        if obj.pk and name not in cells:
+            values[f["key"]] = custom_fields.coerce(f, (obj.field_values or {}).get(f["key"]))
+            continue
         if f.get("type") == "checkbox":
             try:
                 values[f["key"]] = csv_import.boolean(text)
@@ -3770,7 +3799,8 @@ def _import_values(obj, cells):
 
         # Rows saved earlier in the file count, which is what catches a value repeated within it.
         if (f.get("type") == "text" and f.get("unique") and value
-              and type(obj).objects.filter(blueprint=bp, **{f"field_values__{f['key']}__iexact": value}).exists()):
+              and type(obj).objects.filter(blueprint=bp, **{f"field_values__{f['key']}__iexact": value})
+              .exclude(pk=obj.pk).exists()):
             errors.append((name, _("Another row of this blueprint already uses this value.")))
     return values, errors
 
@@ -3850,8 +3880,7 @@ def _import_row(kind, cells, columns, state):
     _log_created(obj)
     if kind == "maintenance":
         _log_on_unit(obj, "unit_created")
-    if kind == "user":
-        state["accounts"].append(obj)
+    state["made"].append(obj)
     return []
 
 
@@ -3906,6 +3935,13 @@ def _price_row(kind, number, cells, columns, state):
     return []
 
 
+# Refused here, as parse_definitions drops either one without a word.
+def _field_misfits(new):
+    return [(name, msg) for name, msg, fits in (
+        ("options", _("Only a radio or dropdown field has options."), new["type"] in custom_fields.HAS_OPTIONS),
+        ("unique", _("Only a text field can be unique."), new["type"] == "text")) if new[name] and not fits]
+
+
 # Not saved here: _import_file saves state["fields"] once per owner.
 def _field_row(kind, cells, columns, state):
     form, errors = _import_part_row(kind, "fields", cells, columns)
@@ -3917,11 +3953,7 @@ def _field_row(kind, cells, columns, state):
     schema = state["fields"].get(owner.pk, getattr(owner, _import_schema_attr(owner)) or [])
     if any((f.get("label") or "").lower() == new["label"].lower() for f in schema):
         return [("label", _("A field with this label already exists."))]
-
-    # Refused here, as parse_definitions drops either one without a word.
-    errors = [(name, msg) for name, msg, fits in (
-        ("options", _("Only a radio or dropdown field has options."), new["type"] in custom_fields.HAS_OPTIONS),
-        ("unique", _("Only a text field can be unique."), new["type"] == "text")) if new[name] and not fits]
+    errors = _field_misfits(new)
     if errors:
         return errors
     schema, error = custom_fields.parse_definitions(json.dumps([*schema, new]))
@@ -4238,7 +4270,7 @@ def _import_file(kind, upload, what, columns):
     if errors:
         return errors, 0, []
     seen = {}
-    state = {"suppliers": {}, "touched": {}, "fields": {}, "checklists": {}, "priced": {}, "accounts": []}
+    state = {"suppliers": {}, "touched": {}, "fields": {}, "checklists": {}, "priced": {}, "made": []}
 
     # All or nothing: every row is tried, so one pass reports every problem, and any problem rolls back.
     with transaction.atomic():
@@ -4287,7 +4319,7 @@ def _import_file(kind, upload, what, columns):
                 owner.save()
             if not isinstance(owner, FieldSchema):
                 log_activity(owner, Verb.EDITED, "edited", **_bulk_params([_IMPORT_LOGGED[what]], []))
-    return [], len(rows), state["accounts"]
+    return [], len(rows), state["made"] if kind == "user" else []
 
 
 # As New user does, but one red toast for the whole file; every link is also on the account's Actions tab.
@@ -5131,13 +5163,7 @@ def assembly_edit(request, pk):
                 blueprint=a.blueprint, **{"field_values__%s__iexact" % key: val}
             ).exclude(pk=a.pk).exists())
         if not cf_error:
-            # Set here, not by the form, so diffed here too, or a custom-field edit logs nothing it can name.
-            cf_changed = _custom_value_changes(a.blueprint.custom_fields or [], a.field_values, values)
-            a.field_values = values
-            a.save()
-            state = source(str, a.get_status_display()) if "status" in form.changed_data else None
-            _report_edit(request, obj, form, extra=cf_changed, state=state,
-                         skip=("status",) if state else None)
+            _save_edit(request, a, form, values)
             return _hx_redirect(request, _next_url(request) or request.path)
         fail(request, cf_error)
     elif request.method == "POST":
@@ -6412,19 +6438,16 @@ def _item_form(request, instance, lot):
             n = _batch_count(request) if instance is None else 1
             if not error and n > 1:
                 error = custom_fields.batch_clash(item.blueprint.custom_fields, values)
+            if not error and instance is not None:
+                _save_edit(request, item, form, values)
+                return _hx_redirect(request, _next_url(request) or request.path)
             if not error:
-                # Read before the assignment: save(commit=False) leaves the stored values on the instance.
-                cf_changed = _custom_value_changes(
-                    item.blueprint.custom_fields or [], item.field_values, values) if instance else []
                 item.field_values = values
 
                 # An emptied picker must beat Item.save's blueprint-picture inheritance, on rows 2..N too.
-                adopt = not (instance is None and request.POST.get("image-clear"))
+                adopt = not request.POST.get("image-clear")
                 item.save(adopt_blueprint_image=adopt)
-                if instance is None:
-                    _log_created(item)
-                else:
-                    _report_edit(request, item, form, extra=cf_changed)
+                _log_created(item)
                 created = 1
                 for _i in range(n - 1):
                     clone = Item(
@@ -6449,12 +6472,10 @@ def _item_form(request, instance, lot):
                     created += 1
                 if created > 1:
                     ok(request, ngettext("%(n)d item created", "%(n)d items created", created) % {"n": created})
-                elif instance is None:
-                    ok(request, _("%(name)s created") % {"name": item.display_name})
-                    return _hx_redirect(request, _next_url(request) or reverse(
-                        "inventory:item_preview", args=[item.pk]))
-                return _hx_redirect(request, _next_url(request) or (
-                    request.path if instance is not None else _item_list_route(lot)))
+                    return _hx_redirect(request, _next_url(request) or _item_list_route(lot))
+                ok(request, _("%(name)s created") % {"name": item.display_name})
+                return _hx_redirect(request, _next_url(request) or reverse(
+                    "inventory:item_preview", args=[item.pk]))
             fail(request, error)
         else:
             fail(request, _("Check the form"))
@@ -9700,6 +9721,13 @@ def _log_unit_edit(m, before, edited):
         _log_on_unit(m, "unit_edited")
 
 
+def _save_maintenance(request, obj, form, before):
+    form.save()
+    _report_edit(request, obj, form)
+    _log_unit_edit(obj, before, _changed_params(
+        form, skip=("serviced_assembly", "serviced_item")) is not None)
+
+
 @login_required
 def maintenance_create(request):
     src = Maintenance.objects.filter(pk=request.GET.get("copy")).first() if (
@@ -9739,10 +9767,7 @@ def maintenance_edit(request, pk):
     before = _maintenance_unit(obj)
     form = MaintenanceForm(request.POST or None, request.FILES or None, instance=obj)
     if request.method == "POST" and form.is_valid():
-        form.save()
-        _report_edit(request, obj, form)
-        _log_unit_edit(obj, before, _changed_params(
-            form, skip=("serviced_assembly", "serviced_item")) is not None)
+        _save_maintenance(request, obj, form, before)
         return _hx_redirect(request, _next_url(request) or request.path)
     if request.method == "POST":
         fail(request, _("Check the form"))
@@ -10488,6 +10513,9 @@ def user_actions(request, pk):
             obj.save(update_fields=["is_active", "updated_at"])
             if not obj.is_active:
                 obj.end_sessions()
+
+                # Security: as a session, a token left behind would come back to life with the account.
+                obj.api_tokens.all().delete()
         _report_edit(request, obj, form, (_("%(who)s enabled") if obj.is_active
                                           else _("%(who)s disabled")) % {"who": obj.email})
         return _hx_redirect(request, _next_url(request) or request.path)

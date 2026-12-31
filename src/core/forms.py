@@ -176,6 +176,7 @@ class SystemSettingsForm(forms.ModelForm):
             "qr_sign_out_after_n",
             "qr_sign_out_after_unit",
             "two_factor",
+            "api_enabled",
             "backup_auto_enabled",
             *schedule_fields("backup"),
             "backup_keep",

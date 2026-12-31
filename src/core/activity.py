@@ -205,7 +205,13 @@ MESSAGES = {
     "two_factor_off": lambda p: _("Turned off two-factor authentication."),
     "two_factor_reset": lambda p: _("Reset two-factor authentication."),
 
-    "backup_taken": lambda p: _("Took a database backup, %(name)s.") % p,
+    "api_token_created": lambda p: _("Created the API token %(name)s.") % p,
+    "api_token_edited": lambda p: _("Edited the API token %(name)s.") % p,
+    "api_token_enabled": lambda p: _("Enabled the API token %(name)s.") % p,
+    "api_token_disabled": lambda p: _("Disabled the API token %(name)s.") % p,
+    "api_token_deleted": lambda p: _("Deleted the API token %(name)s.") % p,
+
+    "backup_taken": lambda p: _("Created the backup %(name)s.") % p,
     "backup_uploaded": lambda p: _("Uploaded the backup %(name)s.") % p,
     "backup_downloaded": lambda p: _("Downloaded the backup %(name)s.") % p,
     "backup_restored": lambda p: _("Restored the database from %(name)s.") % p,

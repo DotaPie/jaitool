@@ -21,7 +21,8 @@ from accounts import perms
 from accounts.models import User
 from accounts.perms import Level
 from core import media
-from inventory import views
+from core.models import SystemSettings
+from inventory import api, views
 from inventory.models import Category
 
 ADMIN, OPEN, LABELS = "admin", "open", "labels"
@@ -31,15 +32,17 @@ ENTITY_PATH = {model: path for path, model, _name in views.ENTITY_PAGES}
 # The only routes a signed-in user passes with no rung at all.
 OPEN_ROUTES = {
     "login", "login_code", "logout", "password_forgot", "password_set", "profile", "two_factor_on",
-    "two_factor_off", "open_on_phone", "phone_login", "phone_login_code", "phone_qr_login", "phone_home", "home",
+    "two_factor_off", "token_create", "token_edit", "token_delete", "open_on_phone",
+    "phone_login", "phone_login_code", "phone_qr_login", "phone_home", "home",
     "overview_version", "overview_update", "media", "label_print_preview", "health", "robots",
     "setup_welcome", "setup_admin", "setup_general", "setup_security", "setup_backups", "setup_cleanup",
-    "setup_email", "setup_finish",
+    "setup_email", "setup_finish", "api",
 }
 
 # Of those, the ones a stranger may open.
-PUBLIC_ROUTES = OPEN_ROUTES - {"profile", "two_factor_on", "two_factor_off", "open_on_phone", "phone_home", "home",
-                               "overview_version", "overview_update", "media", "label_print_preview"}
+PUBLIC_ROUTES = OPEN_ROUTES - {"profile", "two_factor_on", "two_factor_off", "token_create", "token_edit",
+                               "token_delete", "open_on_phone", "phone_home", "home", "overview_version", "overview_update", "media",
+                               "label_print_preview", "api"}
 
 SETUP_ROUTES = sorted(name for name in OPEN_ROUTES if name.startswith("setup_"))
 
@@ -61,6 +64,7 @@ AREA_BY_PATH = [
     ("/inventory/categories/", "categories"),
     ("/inventory/partners/", "partners"),
     ("/inventory/locations/", "locations"),
+    *[(f"/api/v1/{path}/", perms.AREA_BY_MODEL.get(model)) for path, model, _name in api.LISTS],
     ("/m/items/", "items"),
     ("/m/assemblies/", "assemblies"),
     ("/m/invoices/", "invoices"),
@@ -72,6 +76,7 @@ ALSO_NEEDS = {
     "inventory:assembly_maintenance": "maintenance",
     "inventory:invoice_create_items": "items",
     "inventory:assembly_create_missing": "items",
+    "api_invoice_create_items": "items",
 }
 
 READ_POSTS = {"inventory:assembly_blueprint_costing", "label_pdf"}
@@ -114,6 +119,8 @@ def _expected(name, url):
     if name in ("label_print_form", "label_pdf"):
         return LABELS
     path = urlsplit(url).path
+    if name.startswith("api_") and name.endswith("_restore"):
+        return ADMIN
     entity = re.match(r"/inventory/(?:history|custom-fields)/(\w+)/", path)
     if entity:
         path = f"/inventory/{ENTITY_PATH[entity.group(1)]}/"
@@ -271,7 +278,7 @@ class StrangerTests(TestCase):
         sign_in = {reverse("login"), reverse("phone_login")}
         leaks = []
         for name, url in _routes():
-            if name in PUBLIC_ROUTES:
+            if name in PUBLIC_ROUTES or url.startswith("/api/"):
                 continue
             answers = {}
             for method in ("get", "post"):
@@ -281,6 +288,20 @@ class StrangerTests(TestCase):
             other = [m for m, (code, to) in answers.items() if code != 405 and m not in to_sign_in]
             if other or not to_sign_in:
                 leaks.append(f"{url} {answers}")
+        self.assertEqual(leaks, [])
+
+    # Nor does a browser's session count there: only a token does.
+    def test_every_api_route_refuses_without_a_token(self):
+        SystemSettings.objects.update_or_create(pk=1, defaults={"api_enabled": True})
+        self.client.force_login(User.objects.get())
+        leaks = []
+        for name, url in _routes():
+            if not url.startswith("/api/"):
+                continue
+            for method in ("get", "post", "put", "patch", "delete"):
+                resp = getattr(self.client, method)(url)
+                if resp.status_code != 401 or resp["WWW-Authenticate"] != "Bearer":
+                    leaks.append(f"{method} {url} {resp.status_code}")
         self.assertEqual(leaks, [])
 
     @override_settings(SETUP_TOKEN="t" * 16)

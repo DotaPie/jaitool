@@ -165,7 +165,7 @@ The **Actions** tab holds everything that is not a field of the account.
 ### Disabled { #disable }
 
 Switch on **Disabled** and click **Save** to stop the account from signing in.
-Every session the account has open ends at once, phones included.
+Every session the account has open ends at once, phones included, and its [API tokens](../profile.md#api-tokens) are deleted.
 At the sign-in page the person sees "Account is disabled", but only after typing the right password.
 Switch it off and save to let the account sign in again.
 

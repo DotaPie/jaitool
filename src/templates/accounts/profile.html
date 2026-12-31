@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n formatting %}
 
 {% block content_class %}wide{% endblock %}
 
@@ -19,9 +19,13 @@
   <button type="button" class="entity-tab" :class="{ active: tab === 'email' }"
           @click="go('email')">{% include "icons/lucide/mail.html" %}{% include "_tab_label.html" with label=_("Email summary") only %}</button>
   {% endif %}
+  {% if api_enabled %}
+  <button type="button" class="entity-tab" :class="{ active: tab === 'tokens' }"
+          @click="go('tokens')">{% include "icons/lucide/key.html" %}{% include "_tab_label.html" with label=_("API tokens") only %}</button>
+  {% endif %}
 </nav>
 
-<form class="edit-main card" method="post" enctype="multipart/form-data" novalidate data-guard>
+<form class="edit-main card" x-show="tab !== 'tokens'" method="post" enctype="multipart/form-data" novalidate data-guard>
   {% csrf_token %}
   {% include "inventory/_form_actions.html" %}
 
@@ -153,6 +157,15 @@
   </div>
 </form>
 
+{% if api_enabled %}
+<div class="edit-main card" x-show="tab === 'tokens'" x-cloak>
+  <div class="card-scroll">
+    <div id="token-rows">{% include "accounts/_api_token_rows.html" %}</div>
+    <div class="token-row"><button type="button" class="btn" hx-get="{% url 'token_create' %}" hx-target="#tree-modal" hx-swap="innerHTML">{% include "icons/lucide/plus.html" %}{% trans "Create API token" %}</button></div>
+  </div>
+</div>
+{% endif %}
+
 {% if two_factor_key %}
 <div class="modal-overlay" x-show="tfaOpen" x-cloak @click.self="tfaOpen = false" @keydown.escape.window="tfaOpen = false">
   <div class="modal-card">
@@ -201,6 +214,11 @@
     </form>
   </div>
 </div>
+{% endif %}
+
+{% if api_enabled %}
+<div id="tree-modal"></div>
+{% include "inventory/_row_delete_modal.html" %}
 {% endif %}
 </div>
 {% endblock %}

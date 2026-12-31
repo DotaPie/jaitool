@@ -6,8 +6,6 @@
 {% block content %}
 {% trans "Done" as done_label %}
 {% trans "What has to be done" as task_ph %}
-{% trans "Move up" as move_up %}
-{% trans "Move down" as move_down %}
 {% trans "Remove task" as drop_task %}
 {{ checklist_data|json_script:"checklist-data" }}
 {% include "inventory/_subpage_head.html" %}
@@ -24,10 +22,7 @@
         <input type="checkbox" class="switch" x-model="t.done" aria-label="{{ done_label }}">
         <input type="text" x-model="t.text" class="task-text" maxlength="300" placeholder="{{ task_ph }}">
         <div class="cf-tail">
-          <button type="button" class="icon-btn" @click="moveTask(i, -1)" :disabled="i === 0"
-                  aria-label="{{ move_up }}">{% include "icons/lucide/arrow_up.html" %}</button>
-          <button type="button" class="icon-btn" @click="moveTask(i, 1)" :disabled="i === tasks.length - 1"
-                  aria-label="{{ move_down }}">{% include "icons/lucide/arrow_down.html" %}</button>
+          {% include "inventory/_move_buttons.html" with move="moveTask" rows="tasks" only %}
           <button type="button" class="icon-btn danger" @click="removeTask(i)"
                   aria-label="{{ drop_task }}">{% include "icons/lucide/trash.html" %}</button>
         </div>

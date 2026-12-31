@@ -1,16 +1,19 @@
 # ---------------------------------------------------------------------------
-# Account forms: sign in, the setup wizard's first admin, the password pairs and User settings.
+# Account forms: sign in, the setup wizard's first admin, the password pairs, User settings and API tokens.
 # ---------------------------------------------------------------------------
 from django import forms
 from django.conf import settings
 from django.contrib.auth.forms import AuthenticationForm, SetPasswordForm
 from django.contrib.auth.password_validation import validate_password
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from core.forms import LanguageSelect, SwitchSelect
 from core.images import ImageUploadMixin
+from inventory.forms import IsoDateField
 
-from .models import User
+from . import perms
+from .models import ApiToken, User
 
 
 class EmailAuthenticationForm(AuthenticationForm):
@@ -158,4 +161,38 @@ class ProfileForm(ImageUploadMixin, PasswordPairMixin, forms.ModelForm):
             for entry in (self.instance.table_prefs or {}).values():
                 if isinstance(entry, dict):
                     entry.pop("filters", None)
+        return super().save(commit)
+
+
+class ApiTokenForm(forms.ModelForm):
+    class Meta:
+        model = ApiToken
+        fields = ["name", "expires_on", "enabled"]
+        field_classes = {"expires_on": IsoDateField}
+
+    # Each area goes up to the user's own rung, and a token set higher before that rung was lowered shows it.
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk is None:
+            del self.fields["enabled"]
+        for area, label in perms.AREAS:
+            own, held = self.instance.user.level(area), self.instance.permissions.get(area)
+            self.fields[perms.FIELD[area]] = forms.TypedChoiceField(
+                label=label, required=False, coerce=int, empty_value=None,
+                initial="" if held is None else min(held, own),
+                choices=[("", _("Same as my account")), *[c for c in perms.Level.choices if c[0] <= own]])
+
+    @property
+    def permission_fields(self):
+        return [self[perms.FIELD[area]] for area, _label in perms.AREAS]
+
+    def clean_expires_on(self):
+        day = self.cleaned_data["expires_on"]
+        if day is not None and day < timezone.localdate() and "expires_on" in self.changed_data:
+            raise forms.ValidationError(_("Pick today or a later day."))
+        return day
+
+    def save(self, commit=True):
+        picked = {area: self.cleaned_data[perms.FIELD[area]] for area, _label in perms.AREAS}
+        self.instance.permissions = {area: level for area, level in picked.items() if level is not None}
         return super().save(commit)

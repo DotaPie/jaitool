@@ -18,10 +18,14 @@ from azure.storage.blob import BlobServiceClient
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage, storages
+from django.core.files.uploadedfile import SimpleUploadedFile
 
+from accounts.models import ApiToken
 from config import settings as config_settings
 from core import backups, cleanup, media, storage
+from core.models import SystemSettings
 from core.tests import test_backups
+from inventory.models import Category
 
 S3_ENDPOINT = os.environ.get("STORAGE_TEST_S3_ENDPOINT_URL", "")
 AZURE_CONNECTION = os.environ.get("STORAGE_TEST_AZURE_CONNECTION_STRING", "")
@@ -96,6 +100,9 @@ class Azure:
 
 
 class BucketChecks:
+    # About the database alone, so once, in test_backups, is enough.
+    test_an_older_backup_is_migrated_once_restored = None
+
     def test_the_media_store_never_sees_the_backups_beside_it(self):
         self._put("images/a.webp", b"one")
         self._put("files/manual.pdf", b"manual")
@@ -130,6 +137,16 @@ class BucketChecks:
         resp = media.serve_file(name, "Návod 1.pdf", attachment=True)
         self.assertEqual(_fetch(resp["Location"])[:3],
                          (200, b"manual", "attachment; filename*=utf-8''N%C3%A1vod%201.pdf"))
+
+    def test_a_file_goes_in_and_out_through_the_api(self):
+        SystemSettings.objects.update_or_create(pk=1, defaults={"api_enabled": True})
+        headers = {"Authorization": "Bearer " + ApiToken(user=self.admin, name="Agent").issue()}
+        path = f"/api/v1/categories/{Category.objects.create(name='Parts').pk}/files/"
+        made = self.client.post(path, {"file": SimpleUploadedFile("manual.pdf", b"manual")}, headers=headers).json()
+        resp = self.client.get(made["address"], headers=headers)
+        self.assertEqual(_fetch(resp["Location"])[:3], (200, b"manual", 'attachment; filename="manual.pdf"'))
+        self.assertEqual(self.client.delete(made["address"], headers=headers).status_code, 204)
+        self.assertEqual(self._media(), {})
 
     def test_a_large_file_survives_a_backup_and_restore(self):
         # Over boto3's 8 MB threshold, so S3 takes it in parts, on the way in and on the way back.

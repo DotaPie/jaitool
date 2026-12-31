@@ -1,0 +1,20 @@
+{% load i18n formatting %}
+{% for t in api_tokens %}
+{% if not forloop.first %}<hr class="nav-rule">{% endif %}
+<div class="token-row">
+  <div class="token-body">
+    <div class="token-name">{{ t.name }}<span>{% if t.enabled %}<span class="state-pill state-active">{% trans "Enabled" %}</span>{% else %}<span class="state-pill state-disabled">{% trans "Disabled" %}</span>{% endif %}{% if t.expired %}<span class="state-pill state-overdue">{% trans "Expired" %}</span>{% endif %}</span></div>
+    <div class="token-facts">
+      <span class="bom-fact"><span class="bom-key">{% trans "Created on" %}</span>{{ t.created_at|stamp }}</span>
+      <span class="bom-fact"><span class="bom-key">{% trans "Expires on" %}</span>{% if t.expired %}<span class="state-pill state-overdue">{{ t.expires_on|day }}</span>{% elif t.expires_on %}{{ t.expires_on|day }}{% else %}-{% endif %}</span>
+    </div>
+  </div>
+  <div class="actions-cell">
+    <button type="button" class="icon-btn" aria-label="{% trans 'Edit' %}"
+            hx-get="{% url 'token_edit' t.pk %}" hx-target="#tree-modal" hx-swap="innerHTML">{% include "icons/lucide/pencil.html" %}</button>
+    <button type="button" class="icon-btn danger" aria-label="{% trans 'Delete' %}"
+            data-url="{% url 'token_delete' t.pk %}" data-question="{% trans 'Do you want to delete {name}?' %}"
+            data-name="{{ t.name }}" data-row-delete>{% include "icons/lucide/trash.html" %}</button>
+  </div>
+</div>
+{% endfor %}

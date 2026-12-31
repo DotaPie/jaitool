@@ -12,6 +12,8 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
+from .http import is_api
+
 MAX_FILE_BYTES = 50 * 1024 * 1024
 MAX_FILES = 20
 
@@ -85,7 +87,9 @@ def client_rules():
 class UploadLimitHandler(FileUploadHandler):
     def __init__(self, request=None):
         super().__init__(request)
-        user = get_user(request)
+
+        # The API's user is its token's; get_user would read the browser's session.
+        user = request.user if is_api(request) else get_user(request)
         self.files = 0
 
         # Signed out, none: the CSRF check reads the body before any view can refuse a stranger.

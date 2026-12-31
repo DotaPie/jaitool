@@ -1,0 +1,63 @@
+{% load i18n %}
+{% if token %}
+<div class="modal-overlay">
+  <div class="modal-card" x-data="copyLink()" data-url="{{ token }}">
+    <h2>{% trans "Create API token" %}</h2>
+    <p class="modal-sub">{% trans "Copy the token now, it is not shown again." %}</p>
+    <div class="form-rows">
+      <label for="api-token">{% trans 'Token' %}</label>
+      <div class="field">
+        <input type="text" id="api-token" readonly value="{{ token }}" @focus="$el.select()">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" data-dismiss>{% trans "Close" %}</button>
+      <button type="button" class="btn primary" x-show="canCopy" @click="copy()">{% include "icons/lucide/copy.html" %}<span x-show="!copied">{% trans "Copy token" %}</span><span x-show="copied" x-cloak>{% trans "Copied" %}</span></button>
+    </div>
+  </div>
+</div>
+<div id="token-rows" hx-swap-oob="innerHTML">{% include "accounts/_api_token_rows.html" %}</div>
+{% else %}
+<div class="modal-overlay" data-dismiss>
+  <form class="modal-card modal-wide" method="post" action="{{ action }}" novalidate
+        hx-post="{{ action }}" hx-target="#tree-modal" hx-swap="innerHTML">
+    {% csrf_token %}
+    <h2>{% if form.instance.pk %}{% trans "Edit" %}{% else %}{% trans "Create API token" %}{% endif %}</h2>
+    <p class="modal-sub">{% if form.instance.pk %}{% blocktrans with name=form.initial.name %}The changes apply to {{ name }} at once, token stays the same.{% endblocktrans %}{% else %}{% trans "Create a new API token and adjust its permissions." %}{% endif %}</p>
+    <div class="bulk-body tall">
+      <div class="form-rows">
+        <label for="{{ form.name.id_for_label }}">{% trans 'Name' %}<span class="req">*</span></label>
+        <div class="field">
+          {{ form.name }}
+          {% for e in form.name.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        <label for="{{ form.expires_on.id_for_label }}">{% trans 'Expires on' %}</label>
+        <div class="field">
+          {{ form.expires_on }}
+          {% for e in form.expires_on.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+
+        {% if form.enabled %}
+        <label for="{{ form.enabled.id_for_label }}">{% trans 'Enabled' %}</label>
+        <div class="field">{{ form.enabled }}</div>
+        {% endif %}
+
+        <div class="rows-head">{% trans "Permissions" %}</div>
+        {% for field in form.permission_fields %}
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        <div class="field">
+          {{ field }}
+          {% for e in field.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn" data-dismiss>{% trans "Cancel" %}</button>
+      <button type="submit" class="btn primary">{% if form.instance.pk %}{% trans "Save" %}{% else %}{% trans "Create API token" %}{% endif %}</button>
+    </div>
+  </form>
+</div>
+{% endif %}
+{% include "_toasts_oob.html" %}

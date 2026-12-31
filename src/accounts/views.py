@@ -10,7 +10,7 @@ from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.db import connection as db_connection
 from django.http import Http404, HttpResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import resolve, reverse, reverse_lazy
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
@@ -26,7 +26,8 @@ from core.toasts import fail, ok
 from inventory import digest, labels
 
 from . import lockout, passwords, qr_login, two_factor
-from .forms import EmailAuthenticationForm, PasswordForgotForm, PasswordSetForm, ProfileForm
+from .forms import ApiTokenForm, EmailAuthenticationForm, PasswordForgotForm, PasswordSetForm, ProfileForm
+from .models import ApiToken
 
 logger = logging.getLogger(__name__)
 
@@ -252,7 +253,7 @@ def password_forgot(request):
 # ---------------------------------------------------------------------------
 
 # Whitelisted: the value goes into Alpine state.
-PROFILE_TABS = ("general", "security", "tables", "email")
+PROFILE_TABS = ("general", "security", "tables", "email", "tokens")
 
 TABLE_ROWS = ("sync_page_size", "different_thumbnail_corners", "pop_out_thumbnails", "remember_filters", "row_height")
 TABLE_COLUMNS = ("sync_columns", "export_to_csv")
@@ -290,7 +291,8 @@ def profile(request):
         open_tab = "general"
     else:
         open_tab = _asked_tab(request.GET.get("tab"))
-    if open_tab == "email" and not email_on:
+    api_on = SystemSettings.load().api_enabled
+    if (open_tab == "email" and not email_on) or (open_tab == "tokens" and not api_on):
         open_tab = "general"
     groups = {}
     for e in events:
@@ -306,11 +308,12 @@ def profile(request):
         "email_on": email_on, "digest_groups": list(groups.items()),
         "two_factor": tfa, "two_factor_qr": two_factor.qr(request.user, secret) if secret else "",
         "two_factor_key": secret,
+        "api_enabled": api_on, "api_tokens": request.user.api_tokens.all(),
         "section": _("User settings"), "section_icon": "icons/lucide/profile.html"})
 
 
-def _profile_back(request):
-    return hx_redirect(request, f"{reverse('profile')}?tab=security")
+def _profile_back(request, tab="security"):
+    return hx_redirect(request, f"{reverse('profile')}?tab={tab}")
 
 
 @login_required
@@ -350,3 +353,50 @@ def two_factor_off(request):
     log_activity(user, ActivityLog.Verb.EDITED, "two_factor_off")
     ok(request, _("Two-factor authentication off"))
     return _profile_back(request)
+
+
+# Answers with the popup: the form and its errors, or the new token and the list behind it.
+def _token_popup(request, row):
+    if not SystemSettings.load().api_enabled:
+        return _profile_back(request, "general")
+    form, token = ApiTokenForm(request.POST or None, instance=row), ""
+    if request.method == "POST" and not form.is_valid():
+        fail(request, _("Check the form"))
+    elif request.method == "POST" and row.pk is None:
+        token = form.save(commit=False).issue()
+        log_activity(request.user, ActivityLog.Verb.EDITED, "api_token_created", name=row.name)
+    elif request.method == "POST":
+        if form.changed_data:
+            form.save()
+            if "enabled" in form.changed_data:
+                log_activity(request.user, ActivityLog.Verb.EDITED,
+                             "api_token_enabled" if row.enabled else "api_token_disabled", name=row.name)
+            if form.changed_data != ["enabled"]:
+                log_activity(request.user, ActivityLog.Verb.EDITED, "api_token_edited", name=row.name)
+            ok(request, _("%(name)s saved") % {"name": row.name})
+        else:
+            ok(request, _("Nothing changed"))
+        return _profile_back(request, "tokens")
+    return render(request, "accounts/_api_token_modal.html", {
+        "form": form, "token": token, "action": request.path,
+        "api_tokens": request.user.api_tokens.all()})
+
+
+@login_required
+def token_create(request):
+    return _token_popup(request, ApiToken(user=request.user))
+
+
+@login_required
+def token_edit(request, pk):
+    return _token_popup(request, get_object_or_404(request.user.api_tokens, pk=pk))
+
+
+@login_required
+@require_POST
+def token_delete(request, pk):
+    row = get_object_or_404(request.user.api_tokens, pk=pk)
+    log_activity(request.user, ActivityLog.Verb.EDITED, "api_token_deleted", name=row.name)
+    row.delete()
+    ok(request, _("%(name)s deleted") % {"name": row.name})
+    return _profile_back(request, "tokens")

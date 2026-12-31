@@ -76,7 +76,7 @@ A backup **Made by a newer version** can be downloaded and deleted; update JAI T
 ## Create a backup { #create }
 
 Click :app-lucide-archive: **Create backup**.
-The page shows "Creating" until it is done, then the toast "Backup taken", and the new backup tops the list with **Source** **Manual**.
+The page shows "Creating" until it is done, then the toast "Backup created", and the new backup tops the list with **Source** **Manual**.
 
 Take one before any big change, such as a large import or a bulk edit.
 Only one backup or restore runs at a time; if one is already running, the toast says "Another backup is running".
@@ -108,6 +108,7 @@ The uploaded copy is stored encrypted with this installation's key.
 
 Restoring replaces the whole database and every uploaded file with the backup's.
 Everything done since the backup was taken is undone: records, history, accounts, passwords and settings.
+[API tokens](../profile.md#api-tokens) deleted or disabled since then work again, so delete those you don't want.
 
 1. Click :app-lucide-restore: on the backup's row.
 2. Check the details in the **Restore** dialog, "Do you want to restore this backup?".

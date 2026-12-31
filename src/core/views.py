@@ -28,7 +28,7 @@ from . import alerts, choices
 from . import backups as store
 from . import errors, mail, media, plurals, setup
 from .forms import SCHEDULES, SystemSettingsForm
-from .http import hx_redirect
+from .http import api_errors, hx_redirect, is_api
 from .models import ActivityLog, SystemSettings
 from .toasts import fail, ok
 
@@ -298,7 +298,7 @@ def backup_create(request):
         fail(request, _("Backup failed: %(why)s") % {"why": exc})
         return _to_backups()
     _log(request, ActivityLog.Verb.CREATED, "backup_taken", made.name)
-    ok(request, _("Backup taken"))
+    ok(request, _("Backup created"))
     return _to_backups()
 
 
@@ -453,6 +453,8 @@ def backup_delete(request, name):
 
 # No database and no login: an error page that queries can fail for the reason it is explaining.
 def error_page(request, code, reason=None, joke=None):
+    if is_api(request):
+        return api_errors([(None, errors.phrase(code, reason))], code)
     return render(request, "error.html", {"code": code, "phrase": errors.phrase(code, reason),
                                           "error_joke": joke or errors.for_code(code)}, status=code)
 

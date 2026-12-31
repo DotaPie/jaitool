@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: JAI Tool\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 22:50+0000\n"
+"POT-Creation-Date: 2026-12-31 07:37+0000\n"
 "Language-Team: Slovak\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
@@ -65,6 +65,22 @@ msgstr "Zopakujte nové heslo."
 #: accounts/forms.py
 msgid "Enter the new password above as well."
 msgstr "Nové heslo zadajte aj vyššie."
+
+#: accounts/forms.py
+msgid "Same as my account"
+msgstr "Rovnaké ako môj účet"
+
+#: accounts/forms.py
+msgid "Pick today or a later day."
+msgstr "Vyberte dnešný alebo neskorší deň."
+
+#: accounts/middleware.py
+msgid "The API is switched off in System settings."
+msgstr "API je vypnuté v systémových nastaveniach."
+
+#: accounts/middleware.py
+msgid "Send a valid API token as Authorization: Bearer <token>."
+msgstr "Pošlite platný API token v hlavičke Authorization: Bearer <token>."
 
 #: accounts/models.py
 msgid "first name"
@@ -162,7 +178,8 @@ msgstr "Oblé"
 msgid "Overview"
 msgstr "Prehľad"
 
-#: accounts/models.py inventory/views.py
+#: accounts/models.py inventory/views.py templates/accounts/_api_token_modal.html
+#: templates/accounts/_api_token_rows.html
 msgid "Edit"
 msgstr "Upraviť"
 
@@ -298,7 +315,8 @@ msgstr "používatelia"
 msgid "Another account already uses that email address."
 msgstr "Iný účet už používa túto e-mailovú adresu."
 
-#: accounts/models.py inventory/forms.py inventory/views.py templates/inventory/_user_table.html
+#: accounts/models.py inventory/forms.py inventory/views.py templates/accounts/_api_token_rows.html
+#: templates/inventory/_user_table.html
 msgid "Disabled"
 msgstr "Zakázaný"
 
@@ -312,6 +330,18 @@ msgstr "Administrátor"
 #: templates/inventory/assembly_form.html templates/inventory/item_form.html
 msgid "User"
 msgstr "Používateľ"
+
+#: accounts/models.py inventory/models.py
+msgid "name"
+msgstr "názov"
+
+#: accounts/models.py
+msgid "enabled"
+msgstr "povolený"
+
+#: accounts/models.py
+msgid "expires on"
+msgstr "platí do"
 
 #: accounts/passwords.py
 msgid "Your JAI Tool account"
@@ -461,6 +491,20 @@ msgstr "Dvojfaktorové overenie zapnuté"
 #: accounts/views.py
 msgid "Two-factor authentication off"
 msgstr "Dvojfaktorové overenie vypnuté"
+
+#: accounts/views.py inventory/views.py
+#, python-format
+msgid "%(name)s saved"
+msgstr "Uložené: %(name)s"
+
+#: accounts/views.py core/views.py inventory/views.py
+msgid "Nothing changed"
+msgstr "Nič sa nezmenilo"
+
+#: accounts/views.py inventory/views.py
+#, python-format
+msgid "%(name)s deleted"
+msgstr "Zmazané: %(name)s"
 
 #: core/activity.py
 #, python-format
@@ -843,8 +887,33 @@ msgstr "Dvojfaktorové overenie resetované."
 
 #: core/activity.py
 #, python-format
-msgid "Took a database backup, %(name)s."
-msgstr "Vytvorená záloha databázy %(name)s."
+msgid "Created the API token %(name)s."
+msgstr "Vytvorený API token %(name)s."
+
+#: core/activity.py
+#, python-format
+msgid "Edited the API token %(name)s."
+msgstr "Upravený API token %(name)s."
+
+#: core/activity.py
+#, python-format
+msgid "Enabled the API token %(name)s."
+msgstr "Povolený API token %(name)s."
+
+#: core/activity.py
+#, python-format
+msgid "Disabled the API token %(name)s."
+msgstr "Zakázaný API token %(name)s."
+
+#: core/activity.py
+#, python-format
+msgid "Deleted the API token %(name)s."
+msgstr "Zmazaný API token %(name)s."
+
+#: core/activity.py
+#, python-format
+msgid "Created the backup %(name)s."
+msgstr "Vytvorená záloha %(name)s."
 
 #: core/activity.py
 #, python-format
@@ -1359,7 +1428,7 @@ msgstr "dop."
 msgid "PM"
 msgstr "odp."
 
-#: core/dates.py
+#: core/dates.py inventory/api.py
 #, python-format
 msgid "Enter a date as %(format)s."
 msgstr "Zadajte dátum vo formáte %(format)s."
@@ -1682,6 +1751,10 @@ msgstr "Povinné"
 #: core/models.py
 msgid "two-factor authentication"
 msgstr "dvojfaktorové overenie"
+
+#: core/models.py
+msgid "API"
+msgstr "API"
 
 #: core/models.py
 msgid "weeks"
@@ -2011,10 +2084,6 @@ msgstr[2] "Každých %(n)s mesiacov o %(time)s"
 msgid "Settings saved"
 msgstr "Nastavenia uložené"
 
-#: core/views.py inventory/views.py
-msgid "Nothing changed"
-msgstr "Nič sa nezmenilo"
-
 #: core/views.py
 #, python-format
 msgid "%(group)s (admin only)"
@@ -2089,7 +2158,7 @@ msgid "Backup failed: %(why)s"
 msgstr "Záloha zlyhala: %(why)s"
 
 #: core/views.py
-msgid "Backup taken"
+msgid "Backup created"
 msgstr "Záloha vytvorená"
 
 #: core/views.py
@@ -2154,6 +2223,76 @@ msgstr "Mazanie zlyhalo: %(why)s"
 msgid "Backup deleted"
 msgstr "Záloha zmazaná"
 
+#: inventory/api.py inventory/views.py
+msgid "This row clashes with a record that already exists."
+msgstr "Tento riadok koliduje s existujúcim záznamom."
+
+#: inventory/api.py
+msgid "The body is not valid JSON."
+msgstr "Telo požiadavky nie je platný JSON."
+
+#: inventory/api.py
+msgid "Send a JSON object."
+msgstr "Pošlite objekt JSON."
+
+#: inventory/api.py
+msgid "Send a JSON list."
+msgstr "Pošlite zoznam JSON."
+
+#: inventory/api.py
+msgid "Enter text, a number, true or false."
+msgstr "Zadajte text, číslo, true alebo false."
+
+#: inventory/api.py
+msgid "Unknown field."
+msgstr "Neznáme pole."
+
+#: inventory/api.py
+msgid "Unknown filter."
+msgstr "Neznámy filter."
+
+#: inventory/api.py inventory/views.py
+#, python-format
+msgid "Enter one of: %(opts)s."
+msgstr "Zadajte jednu z možností: %(opts)s."
+
+#: inventory/api.py inventory/views.py templates/inventory/_item_table.html templates/inventory/_table_tools.html
+msgid "Part of an assembly"
+msgstr "Súčasť zostavy"
+
+#: inventory/api.py
+msgid "Change it with a POST to adjust/."
+msgstr "Zmeňte ho cez POST na adjust/."
+
+#: inventory/api.py
+msgid "This field cannot be changed."
+msgstr "Toto pole sa nedá zmeniť."
+
+#: inventory/api.py inventory/views.py
+msgid "A field with this label already exists."
+msgstr "Pole s týmto označením už existuje."
+
+#: inventory/api.py
+#, python-format
+msgid "This removes values from %(n)d record. Add ?confirm=true to go on."
+msgid_plural "This removes values from %(n)d records. Add ?confirm=true to go on."
+msgstr[0] "Toto odstráni hodnoty z %(n)d záznamu. Pokračujte pridaním ?confirm=true."
+msgstr[1] "Toto odstráni hodnoty z %(n)d záznamov. Pokračujte pridaním ?confirm=true."
+msgstr[2] "Toto odstráni hodnoty z %(n)d záznamov. Pokračujte pridaním ?confirm=true."
+
+#: inventory/api.py
+#, python-format
+msgid "Fill only one of: %(names)s."
+msgstr "Vyplňte len jedno z: %(names)s."
+
+#: inventory/api.py inventory/views.py
+msgid "Nothing to create"
+msgstr "Nie je čo vytvoriť"
+
+#: inventory/api.py
+msgid "Send one file as multipart/form-data, in a field named file."
+msgstr "Pošlite jeden súbor ako multipart/form-data v poli s názvom file."
+
 #: inventory/columns.py inventory/views.py templates/inventory/_bulk_edit_modal.html
 #: templates/inventory/_row_actions.html templates/inventory/_status_filter.html
 msgid "Custom fields"
@@ -2180,7 +2319,7 @@ msgstr "Termín vrátenia"
 msgid "Assigned by"
 msgstr "Priradil"
 
-#: inventory/columns.py inventory/views.py
+#: inventory/columns.py inventory/views.py templates/accounts/_api_token_rows.html
 msgid "Created on"
 msgstr "Vytvorené dňa"
 
@@ -2203,10 +2342,10 @@ msgid "Status"
 msgstr "Stav"
 
 #: inventory/columns.py inventory/views.py templates/_backup_facts.html templates/_backup_table.html
-#: templates/inventory/_bulk_edit_modal.html templates/inventory/_invoice_bulk_edit_modal.html
-#: templates/inventory/_maintenance_bulk_edit_modal.html templates/inventory/assembly_blueprint_form.html
-#: templates/inventory/assembly_form.html templates/inventory/entity_files.html
-#: templates/inventory/item_blueprint_form.html templates/inventory/item_form.html
+#: templates/accounts/_api_token_modal.html templates/inventory/_bulk_edit_modal.html
+#: templates/inventory/_invoice_bulk_edit_modal.html templates/inventory/_maintenance_bulk_edit_modal.html
+#: templates/inventory/assembly_blueprint_form.html templates/inventory/assembly_form.html
+#: templates/inventory/entity_files.html templates/inventory/item_blueprint_form.html templates/inventory/item_form.html
 #: templates/inventory/maintenance_form.html
 msgid "Name"
 msgstr "Názov"
@@ -2682,10 +2821,6 @@ msgstr "Nad kódom"
 #: inventory/labels.py
 msgid "Below the code"
 msgstr "Pod kódom"
-
-#: inventory/models.py
-msgid "name"
-msgstr "názov"
 
 #: inventory/models.py
 msgid "category"
@@ -3383,7 +3518,7 @@ msgid "Restore deleted"
 msgstr "Obnoviť zmazané"
 
 #: inventory/views.py
-msgid "No backup has been taken yet."
+msgid "No backup has been created yet."
 msgstr "Zatiaľ nebola vytvorená žiadna záloha."
 
 #: inventory/views.py
@@ -3622,7 +3757,7 @@ msgstr "Pridať položky"
 msgid "Add blueprints"
 msgstr "Pridať šablóny"
 
-#: inventory/views.py templates/inventory/_row_actions.html
+#: inventory/views.py templates/accounts/_api_token_modal.html templates/inventory/_row_actions.html
 msgid "Permissions"
 msgstr "Oprávnenia"
 
@@ -3678,10 +3813,6 @@ msgstr "Súbory"
 msgid "No address or coordinates"
 msgstr "Bez adresy a súradníc"
 
-#: inventory/views.py templates/inventory/_item_table.html templates/inventory/_table_tools.html
-msgid "Part of an assembly"
-msgstr "Súčasť zostavy"
-
 #: inventory/views.py templates/inventory/_item_table.html
 msgid "Some of it is in an assembly"
 msgstr "Časť je v zostave"
@@ -3695,11 +3826,6 @@ msgstr "Používa sa"
 #: inventory/views.py templates/inventory/_location_table.html
 msgid "Default location"
 msgstr "Predvolená lokalita"
-
-#: inventory/views.py
-#, python-format
-msgid "%(name)s saved"
-msgstr "Uložené: %(name)s"
 
 #: inventory/views.py templates/_schedule_field.html
 msgid "Time"
@@ -3726,16 +3852,16 @@ msgid "Custom fields saved"
 msgstr "Vlastné polia uložené"
 
 #: inventory/views.py
-msgid "Invalid supplier data"
-msgstr "Neplatné údaje o dodávateľoch"
-
-#: inventory/views.py
 msgid "Suppliers & pricing"
 msgstr "Dodávatelia a ceny"
 
 #: inventory/views.py
 msgid "Suppliers & pricing saved"
 msgstr "Dodávatelia a ceny uložené"
+
+#: inventory/views.py
+msgid "Invalid supplier data"
+msgstr "Neplatné údaje o dodávateľoch"
 
 #: inventory/views.py
 #, python-format
@@ -3749,11 +3875,6 @@ msgid_plural "%(n)d images added"
 msgstr[0] "%(n)d obrázok pridaný"
 msgstr[1] "%(n)d obrázky pridané"
 msgstr[2] "%(n)d obrázkov pridaných"
-
-#: inventory/views.py
-#, python-format
-msgid "%(name)s deleted"
-msgstr "Zmazané: %(name)s"
 
 #: inventory/views.py
 #, python-format
@@ -4100,11 +4221,6 @@ msgid "%(bp)s has no such field. Leave it blank on this row."
 msgstr "%(bp)s takéto pole nemá. V tomto riadku ho nechajte prázdne."
 
 #: inventory/views.py
-#, python-format
-msgid "Enter one of: %(opts)s."
-msgstr "Zadajte jednu z možností: %(opts)s."
-
-#: inventory/views.py
 msgid "Another row of this blueprint already uses this value."
 msgstr "Iný riadok tejto šablóny už používa túto hodnotu."
 
@@ -4145,10 +4261,6 @@ msgstr "Import nemôže zmeniť kód dodávateľa, ktorého šablóna už má. N
 #: inventory/views.py
 msgid "This supplier already has a price at this quantity."
 msgstr "Tento dodávateľ už má cenu pri tomto množstve."
-
-#: inventory/views.py
-msgid "A field with this label already exists."
-msgstr "Pole s týmto označením už existuje."
 
 #: inventory/views.py
 msgid "Only a radio or dropdown field has options."
@@ -4352,10 +4464,6 @@ msgstr "Neznámy stĺpec. Šablóna obsahuje stĺpce, ktoré tento import berie.
 #: inventory/views.py
 msgid "This column is required."
 msgstr "Tento stĺpec je povinný."
-
-#: inventory/views.py
-msgid "This row clashes with a record that already exists."
-msgstr "Tento riadok koliduje s existujúcim záznamom."
 
 #: inventory/views.py
 #, python-format
@@ -5016,10 +5124,6 @@ msgid "%(name)s is calculated"
 msgstr "%(name)s sa počíta automaticky"
 
 #: inventory/views.py
-msgid "Nothing to create"
-msgstr "Nie je čo vytvoriť"
-
-#: inventory/views.py
 msgid "No file attached"
 msgstr "Žiadny priložený súbor"
 
@@ -5294,10 +5398,11 @@ msgstr "Môžete sa porozhliadnuť, ale nič sa nedá uložiť. Administrátor h
 msgid "Back"
 msgstr "Späť"
 
-#: templates/_backup_delete_modal.html templates/_backup_table.html templates/inventory/_assembly_bulk_delete_modal.html
-#: templates/inventory/_assembly_delete_modal.html templates/inventory/_delete_modal.html
-#: templates/inventory/_files_table.html templates/inventory/_gallery_grid.html templates/inventory/_op_delete.html
-#: templates/inventory/_row_delete_modal.html templates/inventory/_user_delete_modal.html
+#: templates/_backup_delete_modal.html templates/_backup_table.html templates/accounts/_api_token_rows.html
+#: templates/inventory/_assembly_bulk_delete_modal.html templates/inventory/_assembly_delete_modal.html
+#: templates/inventory/_delete_modal.html templates/inventory/_files_table.html templates/inventory/_gallery_grid.html
+#: templates/inventory/_op_delete.html templates/inventory/_row_delete_modal.html
+#: templates/inventory/_user_delete_modal.html
 msgid "Delete"
 msgstr "Zmazať"
 
@@ -5307,19 +5412,19 @@ msgstr "Chcete zmazať túto zálohu?"
 
 #: templates/_backup_delete_modal.html templates/_backup_download_modal.html templates/_backup_reencrypt_body.html
 #: templates/_backup_restore_modal.html templates/_email_send_modal.html templates/_schedule_field.html
-#: templates/accounts/profile.html templates/inventory/_assembly_bulk_delete_modal.html
-#: templates/inventory/_assembly_contents_modal.html templates/inventory/_assembly_copy_modal.html
-#: templates/inventory/_assembly_delete_modal.html templates/inventory/_assembly_fill_modals.html
-#: templates/inventory/_assign_modal.html templates/inventory/_blueprint_costing.html
-#: templates/inventory/_bulk_edit_modal.html templates/inventory/_csv_import_body.html
-#: templates/inventory/_custom_fields_builder.html templates/inventory/_custom_fields_modal.html
-#: templates/inventory/_delete_modal.html templates/inventory/_image_modal.html
-#: templates/inventory/_invoice_bulk_edit_modal.html templates/inventory/_invoice_lines_table.html
-#: templates/inventory/_label_print_modal.html templates/inventory/_maintenance_bulk_edit_modal.html
-#: templates/inventory/_restore_modal.html templates/inventory/_row_delete_modal.html
-#: templates/inventory/_unsaved_modal.html templates/inventory/_user_delete_modal.html
-#: templates/inventory/user_actions.html templates/phone/_assembly_region.html templates/phone/_invoice_extras.html
-#: templates/phone/_invoice_region.html
+#: templates/accounts/_api_token_modal.html templates/accounts/profile.html
+#: templates/inventory/_assembly_bulk_delete_modal.html templates/inventory/_assembly_contents_modal.html
+#: templates/inventory/_assembly_copy_modal.html templates/inventory/_assembly_delete_modal.html
+#: templates/inventory/_assembly_fill_modals.html templates/inventory/_assign_modal.html
+#: templates/inventory/_blueprint_costing.html templates/inventory/_bulk_edit_modal.html
+#: templates/inventory/_csv_import_body.html templates/inventory/_custom_fields_builder.html
+#: templates/inventory/_custom_fields_modal.html templates/inventory/_delete_modal.html
+#: templates/inventory/_image_modal.html templates/inventory/_invoice_bulk_edit_modal.html
+#: templates/inventory/_invoice_lines_table.html templates/inventory/_label_print_modal.html
+#: templates/inventory/_maintenance_bulk_edit_modal.html templates/inventory/_restore_modal.html
+#: templates/inventory/_row_delete_modal.html templates/inventory/_unsaved_modal.html
+#: templates/inventory/_user_delete_modal.html templates/inventory/user_actions.html
+#: templates/phone/_assembly_region.html templates/phone/_invoice_extras.html templates/phone/_invoice_region.html
 msgid "Cancel"
 msgstr "Zrušiť"
 
@@ -5437,7 +5542,8 @@ msgstr "Dokumentácia k tejto stránke"
 msgid "Scan the code with your phone's camera."
 msgstr "Naskenujte kód fotoaparátom telefónu."
 
-#: templates/_phone_qr_modal.html templates/inventory/entity_gallery.html templates/phone/_scan.html
+#: templates/_phone_qr_modal.html templates/accounts/_api_token_modal.html templates/inventory/entity_gallery.html
+#: templates/phone/_scan.html
 msgid "Close"
 msgstr "Zavrieť"
 
@@ -5473,9 +5579,9 @@ msgstr "Spúšťať každých"
 msgid "On days"
 msgstr "V dňoch"
 
-#: templates/_schedule_field.html templates/inventory/_custom_fields_builder.html
-#: templates/inventory/_custom_fields_modal.html templates/inventory/_form_actions.html
-#: templates/inventory/_image_modal.html templates/inventory/_unsaved_modal.html
+#: templates/_schedule_field.html templates/accounts/_api_token_modal.html
+#: templates/inventory/_custom_fields_builder.html templates/inventory/_custom_fields_modal.html
+#: templates/inventory/_form_actions.html templates/inventory/_image_modal.html templates/inventory/_unsaved_modal.html
 msgid "Save"
 msgstr "Uložiť"
 
@@ -5567,6 +5673,53 @@ msgstr "Viac"
 msgid "Slide to confirm"
 msgstr "Potvrďte posunutím"
 
+#: templates/accounts/_api_token_modal.html templates/accounts/profile.html
+msgid "Create API token"
+msgstr "Vytvoriť API token"
+
+#: templates/accounts/_api_token_modal.html
+msgid "Copy the token now, it is not shown again."
+msgstr "Skopírujte si token teraz, znova sa nezobrazí."
+
+#: templates/accounts/_api_token_modal.html
+msgid "Token"
+msgstr "Token"
+
+#: templates/accounts/_api_token_modal.html
+msgid "Copy token"
+msgstr "Kopírovať token"
+
+#: templates/accounts/_api_token_modal.html templates/accounts/profile.html templates/inventory/_password_link.html
+#: templates/phone/login_code.html templates/registration/login_code.html
+msgid "Copied"
+msgstr "Skopírované"
+
+#: templates/accounts/_api_token_modal.html
+#, python-format
+msgid "The changes apply to %(name)s at once, token stays the same."
+msgstr "Zmeny platia pre %(name)s okamžite, token zostáva rovnaký."
+
+#: templates/accounts/_api_token_modal.html
+msgid "Create a new API token and adjust its permissions."
+msgstr "Vytvorte nový API token a upravte jeho oprávnenia."
+
+#: templates/accounts/_api_token_modal.html templates/accounts/_api_token_rows.html
+msgid "Expires on"
+msgstr "Platí do"
+
+#: templates/accounts/_api_token_modal.html templates/accounts/_api_token_rows.html
+msgid "Enabled"
+msgstr "Povolený"
+
+#: templates/accounts/_api_token_rows.html
+msgid "Expired"
+msgstr "Vypršaný"
+
+#: templates/accounts/_api_token_rows.html templates/inventory/_delete_modal.html templates/inventory/_op_delete.html
+#, python-brace-format
+msgid "Do you want to delete {name}?"
+msgstr "Chcete zmazať {name}?"
+
 #: templates/accounts/profile.html templates/inventory/_entity_tabs.html templates/overview.html
 #: templates/system_settings.html
 msgid "Sections"
@@ -5579,6 +5732,10 @@ msgstr "Tabuľky"
 #: templates/accounts/profile.html
 msgid "Email summary"
 msgstr "E-mailový súhrn"
+
+#: templates/accounts/profile.html
+msgid "API tokens"
+msgstr "API tokeny"
 
 #: templates/accounts/profile.html templates/inventory/assembly_form.html templates/inventory/entity_form.html
 #: templates/inventory/item_form.html
@@ -5640,11 +5797,6 @@ msgstr "Kód"
 #: templates/accounts/profile.html templates/phone/login_code.html templates/registration/login_code.html
 msgid "Copy key"
 msgstr "Kopírovať kľúč"
-
-#: templates/accounts/profile.html templates/inventory/_password_link.html templates/phone/login_code.html
-#: templates/registration/login_code.html
-msgid "Copied"
-msgstr "Skopírované"
 
 #: templates/accounts/profile.html
 msgid "Type a code from your authenticator app to remove two-factor authentication."
@@ -6163,16 +6315,6 @@ msgstr "Upraviť možnosti ako zoznam"
 msgid "Options, comma-separated"
 msgstr "Možnosti oddelené čiarkou"
 
-#: templates/inventory/_custom_fields_builder.html templates/inventory/item_blueprint_suppliers.html
-#: templates/inventory/maintenance_checklist.html
-msgid "Move up"
-msgstr "Posunúť vyššie"
-
-#: templates/inventory/_custom_fields_builder.html templates/inventory/item_blueprint_suppliers.html
-#: templates/inventory/maintenance_checklist.html
-msgid "Move down"
-msgstr "Posunúť nižšie"
-
 #: templates/inventory/_custom_fields_builder.html
 msgid "Remove field"
 msgstr "Odstrániť pole"
@@ -6188,11 +6330,6 @@ msgstr "Jedna možnosť na riadok."
 #: templates/inventory/_custom_fields_builder.html
 msgid "Options"
 msgstr "Možnosti"
-
-#: templates/inventory/_delete_modal.html templates/inventory/_op_delete.html
-#, python-brace-format
-msgid "Do you want to delete {name}?"
-msgstr "Chcete zmazať {name}?"
 
 #: templates/inventory/_empty_row.html
 msgid "Nothing to show here."
@@ -6380,6 +6517,22 @@ msgstr "Čiary na strihanie"
 #: templates/inventory/_label_print_modal.html
 msgid "Download PDF"
 msgstr "Stiahnuť PDF"
+
+#: templates/inventory/_move_buttons.html
+msgid "Already at the top"
+msgstr "Už je na začiatku"
+
+#: templates/inventory/_move_buttons.html
+msgid "Move up"
+msgstr "Posunúť vyššie"
+
+#: templates/inventory/_move_buttons.html
+msgid "Already at the bottom"
+msgstr "Už je na konci"
+
+#: templates/inventory/_move_buttons.html
+msgid "Move down"
+msgstr "Posunúť nižšie"
 
 #: templates/inventory/_pager.html
 msgid "Rows per page"
@@ -6656,6 +6809,10 @@ msgid "Remove price tier"
 msgstr "Odstrániť cenovú hladinu"
 
 #: templates/inventory/item_blueprint_suppliers.html
+msgid "Every supplier has a price for quantity 1"
+msgstr "Každý dodávateľ má cenu pre množstvo 1"
+
+#: templates/inventory/item_blueprint_suppliers.html
 msgid "Add price tier"
 msgstr "Pridať cenovú hladinu"
 
@@ -6926,6 +7083,10 @@ msgstr "Inštalačný token"
 #: templates/system_settings.html
 msgid "Attention & Ongoing"
 msgstr "Pozornosť a Prebiehajúce"
+
+#: templates/system_settings.html
+msgid "Enable API"
+msgstr "Zapnúť API"
 
 #: templates/system_settings.html
 msgid "Send summary"
