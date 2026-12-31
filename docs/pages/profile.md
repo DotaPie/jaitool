@@ -121,6 +121,4 @@ Click :app-lucide-pencil: to change a token's name, end date or permissions; the
 To stop a program for a while, switch off **Enabled** there; switched back on, the same token works again.
 To stop it for good, click :app-lucide-trash: on its token.
 
-!!! warning
-    Treat a token like your password.
-    Whoever has it can do everything it allows, without a password or a two-factor code.
+A token works without a password or a two-factor code.

@@ -4,82 +4,65 @@ icon: app/lucide/lock
 
 # Rules
 
-What holds for every request.
-
 ## Permissions { #permissions }
 
-A token has the [permissions](../inventory/users.md#permissions) of the account that created it, at any moment: change them, and the token follows.
-You can give a token lower ones for any area in [User settings](../profile.md#api-tokens), such as **View only** on everything for a program that only reads.
-It never gets more than its account has.
+A token has the current [permissions](../inventory/users.md#permissions) of its account, or lower ones set per area in [User settings](../profile.md#api-tokens).
 
-| To | The token needs |
+| Action | Permission |
 |---|---|
-| Read | **View only** on the area |
-| Create and change | **Create/Edit** on the area |
-| Delete a record | **Create/Edit/Delete** on the area |
-| Create items for an assembly or from an invoice | **Create/Edit** on **Items** as well |
-| List deleted records | An admin's account |
-| Restore a deleted record | An admin's account, and **Create/Edit/Delete** on the area |
+| Read | **View only** |
+| Create, edit | **Create/Edit** |
+| Delete a record | **Create/Edit/Delete** |
+| Create items for an assembly or from an invoice | Also **Create/Edit** on **Items** |
+| List deleted records | Admin |
+| Restore a deleted record | Admin, and **Create/Edit/Delete** |
 
-User accounts, system settings, backups and label design have no API.
+User accounts, system settings, backups and label design are not available through the API.
 
 ## Values { #values }
 
-| Value | How to write it |
+| Type | Format |
 |---|---|
-| Text | `"Sensor A"` |
-| Number | `5` or `2.5`, with a point |
-| Yes or no | `true` or `false` |
-| Date | `"2027-02-01"`: year, month, day, whatever date format the app shows |
-| Nothing | `null`. It empties a field, and an empty field reads as `null`. |
-| Several values | A list, such as `["supplier", "customer"]` |
-| Another record | Its name, such as `"item_blueprint_name": "Sensor"`. A record without a name of its own goes by the one the app shows, such as `Invoice #12`. |
-| A user | Their email address |
+| Date | `"2027-02-01"`, whatever date format the app uses |
+| Yes or no | `true`, `false` |
+| Number | `2.5` |
+| Empty | `null` |
+| Several values | `["supplier", "customer"]` |
+| Another record | Its name, such as `"Sensor"`, or the one the app shows for an unnamed record, such as `"Invoice #12"` |
+| User | Email address |
 
-A field you leave out keeps its value when you change a record, and gets its default when you create one.
-A field that doesn't exist is refused, so a typing mistake never passes unnoticed.
+A field left out of a `PATCH` keeps its value; left out of a `POST`, it gets its default.
+Unknown fields are refused.
 
 ## Errors { #errors }
 
-A refused request changes nothing, and says why:
+A refused request changes nothing.
+`field` is `null` when the error is not about one field, and messages are in the account's language.
 
 ```json
 {"errors": [{"field": "name", "message": "Another item already uses this name."}]}
 ```
 
-`field` is `null` when the reason is not about one field.
-The messages are in the account's language.
-
-Every answer also has a number, its status:
-
-| Status | Meaning | What to do |
-|---|---|---|
-| 200 | Done. | |
-| 201 | Created. | |
-| 204 | Done, and there is nothing to show, as after deleting. | |
-| 400 | Refused by a rule, or the request can't be read. | Read the message. |
-| 401 | The token is missing, wrong, expired, disabled or deleted, or its account is disabled. | Check it in [User settings](../profile.md#api-tokens). |
-| 403 | The account or the token may not do this, or the API is switched off. | Raise the permission, or ask an admin. |
-| 404 | There is no such record or address. | Check the number and the spelling. |
-| 405 | The address doesn't take this method. | Look it up in the [Reference](reference.md). |
-
-To see the status with `curl`, add `-i`.
+| Status | Meaning |
+|---|---|
+| 200 | OK |
+| 201 | Created |
+| 204 | Done, no body |
+| 400 | Refused by a rule, or not readable |
+| 401 | Token missing, wrong, expired, disabled or deleted, or its account is disabled |
+| 403 | No permission, or the API is off |
+| 404 | No such record or endpoint |
+| 405 | Method not supported by the endpoint |
 
 ## Limits { #limits }
 
-- One request handles one record; for more, send one for each.
-- A list gives 200 records at a time at most.
-- A file can have up to 50 MB, and can't be an `.exe`, `.bat` or `.msi`.
-- The addresses under `/api/v1/` stay as they are; a change that would break a program gets a new number.
+- One record per request
+- 200 records per page
+- 50 MB per file; no `.exe`, `.bat` or `.msi`
 
-## Behind Cloudflare or a similar service { #cloudflare }
+Breaking changes get a new version number instead of `v1`.
 
-A program can't pass a "Verify you are human" page.
-If your JAI Tool is behind one, let requests to `/api/` through without it; the token still protects them.
+## Cloudflare { #cloudflare }
 
-## Keep it safe { #safe }
-
-- A token is like a password: whoever has it can do everything it allows.
-- Give each program its own token, so you can stop one without the others.
-- Give it only the permissions it needs.
-- Set **Expires on** for a program you only want to try.
+Programs can't pass a "Verify you are human" page.
+Behind Cloudflare or a similar service, exclude `/api/` from the verification.

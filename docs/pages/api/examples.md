@@ -4,21 +4,10 @@ icon: app/lucide/copy
 
 # Examples
 
-Everyday jobs, each with the command and its answer.
-They use `TOKEN` and `API` as you set them in [Your first request](start.md#first).
+`TOKEN` and `API` are set as in [First request](start.md#first).
+Responses are shortened.
 
-- Replace the names and numbers with your own.
-- The address comes first in each command, and the part with your token is the same at every end.
-- The answers are shortened to the fields that matter here.
-- A picked tab, Windows or Linux, stays picked on the whole page.
-
-!!! warning
-    Apart from the first section, these change your real data.
-    To practise, create something you can delete again, such as an item named "Test".
-
-## Find something { #find }
-
-`q` searches as the search box above the table does:
+## Search { #search }
 
 === "Windows (cmd)"
 
@@ -38,8 +27,25 @@ They use `TOKEN` and `API` as you set them in [Your first request](start.md#firs
 ]}
 ```
 
-The `id` is the number you use from now on.
-To see everything about one record, open its address:
+With a [filter](reference.md#list), here the items assigned to a user:
+
+=== "Windows (cmd)"
+
+    ```bat
+    curl "%API%/items/?assigned_to=bob@example.com" -H "Authorization: Bearer %TOKEN%"
+    ```
+
+=== "Linux, macOS"
+
+    ```bash
+    curl "$API/items/?assigned_to=bob@example.com" -H "Authorization: Bearer $TOKEN"
+    ```
+
+```json
+{"count": 0, "page": 1, "pages": 1, "results": []}
+```
+
+One record:
 
 === "Windows (cmd)"
 
@@ -59,30 +65,7 @@ To see everything about one record, open its address:
  "cf_serial": "SN-1041", "created_by": "ann@example.com"}
 ```
 
-You can also filter, such as every item one person has:
-
-=== "Windows (cmd)"
-
-    ```bat
-    curl "%API%/items/?assigned_to=bob@example.com" -H "Authorization: Bearer %TOKEN%"
-    ```
-
-=== "Linux, macOS"
-
-    ```bash
-    curl "$API/items/?assigned_to=bob@example.com" -H "Authorization: Bearer $TOKEN"
-    ```
-
-```json
-{"count": 0, "page": 1, "pages": 1, "results": []}
-```
-
-All filters are in the [Reference](reference.md).
-
 ## Create an item { #create }
-
-`-d` carries what you send, and makes the request a `POST`.
-An item needs only its blueprint; the other fields are optional:
 
 === "Windows (cmd)"
 
@@ -100,13 +83,10 @@ An item needs only its blueprint; the other fields are optional:
 {"id": 143, "name": "Sensor #143", "assigned_to": "Main Warehouse", "cf_serial": "SN-1042"}
 ```
 
-!!! note "Quotes on Windows"
-    In cmd, the quotes inside `-d "..."` each need a backslash before them, as above.
-    For longer data, save it in a file and send that instead: `-d @item.json`.
+`-d` sends a `POST`.
+It also takes a file: `-d @item.json`.
 
-## Change an item { #change }
-
-`-X PATCH` changes only the fields you send; everything else stays:
+## Edit an item { #edit }
 
 === "Windows (cmd)"
 
@@ -124,12 +104,9 @@ An item needs only its blueprint; the other fields are optional:
 {"id": 143, "name": "Sensor #143", "note": "Calibrated in March", "cf_serial": "SN-1042"}
 ```
 
-To empty a field, send `null`: `{"note": null}`.
+## Assign an item { #assign }
 
-## Move or lend an item { #move }
-
-Change `assigned_to` to a location's name, or to a user's email address.
-Lending adds the day it is due back:
+To a user, with a due date:
 
 === "Windows (cmd)"
 
@@ -147,7 +124,7 @@ Lending adds the day it is due back:
 {"id": 143, "assigned_to": "bob@example.com", "due_date": "2027-02-01"}
 ```
 
-And back to the warehouse, which also clears the due date:
+To a warehouse location, which clears the due date:
 
 === "Windows (cmd)"
 
@@ -165,10 +142,9 @@ And back to the warehouse, which also clears the due date:
 {"id": 143, "assigned_to": "Main Warehouse", "due_date": null}
 ```
 
-## Take from a lot, or add to it { #lot }
+## Adjust a lot { #adjust }
 
-Send the difference, not the new total: a minus takes, a plain number adds.
-Two programs can then never overwrite each other's count.
+`amount` is the difference: negative removes, positive adds.
 
 === "Windows (cmd)"
 
@@ -188,8 +164,7 @@ Two programs can then never overwrite each other's count.
 
 ## Pictures and files { #pictures }
 
-A picture or file is sent with `-F` instead of `-d`, one at a time.
-Add a picture to an item's **Gallery**, from the folder you are in:
+Uploads are sent as a form, one file per request.
 
 === "Windows (cmd)"
 
@@ -208,31 +183,8 @@ Add a picture to an item's **Gallery**, from the folder you are in:
  "address": "https://inventory.example.com/api/v1/items/142/gallery/1/"}
 ```
 
-`address` is where the picture can be downloaded.
-A command line can't show a picture, so `-o` saves it to a file.
-`-L` is for a JAI Tool that keeps its pictures in S3 or Azure, and does no harm elsewhere:
-
-=== "Windows (cmd)"
-
-    ```bat
-    curl "%API%/items/142/gallery/1/" -L -o copy.jpg -H "Authorization: Bearer %TOKEN%"
-    start copy.jpg
-    ```
-
-=== "Linux, macOS"
-
-    ```bash
-    curl "$API/items/142/gallery/1/" -L -o copy.jpg -H "Authorization: Bearer $TOKEN"
-    ```
-
-The other two places work the same way:
-
-| Send it to | What happens |
-|---|---|
-| `items/142/thumbnail/` | **Replaces** the item's thumbnail. |
-| `items/142/files/` | Adds it to **Files**. `-F note="Original"` adds a note. |
-
-This works for every kind of record, such as an invoice's PDF:
+`thumbnail/` instead of `gallery/` replaces the thumbnail.
+`files/` adds a file, with an optional `note`:
 
 === "Windows (cmd)"
 
@@ -250,9 +202,25 @@ This works for every kind of record, such as an invoice's PDF:
 {"id": 1, "name": "invoice.pdf", "note": "Original"}
 ```
 
-## Fill an assembly { #assembly }
+Download:
 
-First, what does it still need?
+=== "Windows (cmd)"
+
+    ```bat
+    curl "%API%/items/142/gallery/1/" -L -o copy.jpg -H "Authorization: Bearer %TOKEN%"
+    ```
+
+=== "Linux, macOS"
+
+    ```bash
+    curl "$API/items/142/gallery/1/" -L -o copy.jpg -H "Authorization: Bearer $TOKEN"
+    ```
+
+With files stored in S3 or Azure, a download answers with a redirect, which `-L` follows.
+
+## Assemblies { #assemblies }
+
+List the missing items:
 
 === "Windows (cmd)"
 
@@ -271,7 +239,7 @@ First, what does it still need?
  {"item_blueprint_name": "Screw", "quantity": 10, "unit": "pcs", "in_stock": 195}]
 ```
 
-Put a sensor in, then ten screws from a lot:
+Add an individual item and part of a lot:
 
 === "Windows (cmd)"
 
@@ -287,14 +255,12 @@ Put a sensor in, then ten screws from a lot:
     curl "$API/assemblies/12/items/" -d '{"item_name": "Screw box", "quantity": 10}' -H "Authorization: Bearer $TOKEN"
     ```
 
-The answer lists what is in it now:
-
 ```json
 [{"id": 87, "name": "Screw box", "quantity": 10},
  {"id": 142, "name": "Sensor A", "quantity": 1}]
 ```
 
-Nothing is missing any more, so it can be completed:
+Set the status:
 
 === "Windows (cmd)"
 
@@ -312,9 +278,9 @@ Nothing is missing any more, so it can be completed:
 {"id": 12, "name": "Station 1", "status": "completed"}
 ```
 
-## Enter a purchase { #purchase }
+## Invoices { #invoices }
 
-Create the invoice:
+Create a purchase:
 
 === "Windows (cmd)"
 
@@ -332,7 +298,7 @@ Create the invoice:
 {"id": 7, "name": "INV-2027-01", "type": "purchase", "supplier_name": "Acme", "total": 0}
 ```
 
-Add two new sensors to it, then shipping and VAT:
+Add new stock, then shipping and VAT:
 
 === "Windows (cmd)"
 
@@ -354,8 +320,7 @@ Add two new sensors to it, then shipping and VAT:
  {"id": 57, "name": "VAT 20 %", "total": 9}]
 ```
 
-`pending` means the two sensors are bought, but not in the inventory yet.
-When they arrive, create them, as **Create pending items** does in the app:
+Create the pending items:
 
 === "Windows (cmd)"
 
@@ -373,9 +338,9 @@ When they arrive, create them, as **Create pending items** does in the app:
 [{"id": 55, "name": "Sensor", "stock": "created"}, {"id": 56}, {"id": 57}]
 ```
 
-## Tick off a checklist { #checklist }
+## Checklists { #checklist }
 
-A checklist is saved whole, with `PUT`. Read it first:
+`PUT` replaces the whole checklist; tasks left out are removed.
 
 === "Windows (cmd)"
 
@@ -393,8 +358,6 @@ A checklist is saved whole, with `PUT`. Read it first:
 [{"text": "Clean the filter", "done": false},
  {"text": "Check the battery", "done": false}]
 ```
-
-Then send all of it back with your change. A task you leave out is removed:
 
 === "Windows (cmd)"
 
@@ -415,6 +378,8 @@ Then send all of it back with your change. A task you leave out is removed:
 
 ## Delete and restore { #delete }
 
+A successful delete returns 204 and no body.
+
 === "Windows (cmd)"
 
     ```bat
@@ -427,8 +392,7 @@ Then send all of it back with your change. A task you leave out is removed:
     curl -X DELETE "$API/items/143/" -H "Authorization: Bearer $TOKEN"
     ```
 
-Nothing comes back when it worked.
-The item is now in [Restore deleted](../inventory/trash.md), and an admin's token can bring it back:
+Restoring is for admins only:
 
 === "Windows (cmd)"
 
@@ -445,26 +409,3 @@ The item is now in [Restore deleted](../inventory/trash.md), and an admin's toke
 ```json
 {"id": 143, "name": "Sensor #143"}
 ```
-
-## When something is refused { #refused }
-
-A refused request changes nothing and says why.
-Here the name is already in use:
-
-=== "Windows (cmd)"
-
-    ```bat
-    curl -X PATCH "%API%/items/143/" -d "{\"name\": \"Screw box\"}" -H "Authorization: Bearer %TOKEN%"
-    ```
-
-=== "Linux, macOS"
-
-    ```bash
-    curl -X PATCH "$API/items/143/" -d '{"name": "Screw box"}' -H "Authorization: Bearer $TOKEN"
-    ```
-
-```json
-{"errors": [{"field": "name", "message": "Another item already uses this name."}]}
-```
-
-What the error codes mean is on [Rules](rules.md#errors).

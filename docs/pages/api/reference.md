@@ -4,322 +4,307 @@ icon: app/lucide/list
 
 # Reference
 
-Every address of the API, what it does, and the fields it takes.
-Addresses are written without the first part: `items/` means `https://inventory.example.com/api/v1/items/`.
-How to send a request is on [Examples](examples.md).
+Endpoints are relative to the base URL, such as `https://inventory.example.com/api/v1/`.
+`GET` on the base URL returns the endpoints, fields and filters the token can use, custom fields included.
 
-Your own API also tells all of this, custom fields included: `GET` on `https://inventory.example.com/api/v1/` lists what your token may use.
-
-## Every record { #records }
-
-These work the same for all nine kinds of records.
-`items` stands for any of them: `items`, `item-blueprints`, `assemblies`, `assembly-blueprints`, `invoices`, `maintenance`, `categories`, `partners`, `locations`.
-
-| Method and address | What it does |
+| Method | Use |
 |---|---|
-| `GET items/` | Lists the records, the newest first. |
-| `POST items/` | Creates one. |
-| `GET items/143/` | Reads one. |
-| `PATCH items/143/` | Changes the fields you send. |
-| `DELETE items/143/` | Deletes one. It goes to [Restore deleted](../inventory/trash.md). |
-| `POST items/143/restore/` | Brings a deleted one back. Admins only. |
-| `GET items/143/thumbnail/` | Downloads the thumbnail. |
-| `POST items/143/thumbnail/` | Replaces the thumbnail. |
-| `DELETE items/143/thumbnail/` | Removes the thumbnail. |
-| `GET items/143/gallery/` | Lists the pictures in the [Gallery](../basics/records.md#gallery). |
-| `POST items/143/gallery/` | Adds a picture. |
-| `GET items/143/gallery/5/` | Downloads picture 5. |
-| `DELETE items/143/gallery/5/` | Deletes picture 5. |
-| `GET items/143/files/` | Lists the [Files](../basics/records.md#files). |
-| `POST items/143/files/` | Adds a file, with a `note` if you like. |
-| `GET items/143/files/8/` | Downloads file 8. |
-| `DELETE items/143/files/8/` | Deletes file 8. |
+| `GET` | Read |
+| `POST` | Create, or run an action |
+| `PATCH` | Change the fields sent |
+| `PUT` | Replace a whole list; entries left out are removed |
+| `DELETE` | Delete |
 
-Pictures and files are sent as a form with one `file`, not as JSON; see [Pictures and files](examples.md#pictures).
+## All records { #records }
 
-Every record you read also tells:
+The same for `items`, `item-blueprints`, `assemblies`, `assembly-blueprints`, `invoices`, `maintenance`, `categories`, `partners` and `locations`.
 
-| Field | What it is |
+| Endpoint | Description |
 |---|---|
-| `id` | Its number, as in its address. |
-| `url` | Its page in the app. |
-| `thumbnail` | The address of its thumbnail, or `null`. |
-| `created_on`, `created_by`, `edited_on`, `edited_by` | When, and by whom. |
+| `GET items/` | List, newest first |
+| `POST items/` | Create |
+| `GET items/143/` | Read |
+| `PATCH items/143/` | Edit |
+| `DELETE items/143/` | Delete; the record goes to [Restore deleted](../inventory/trash.md) |
+| `POST items/143/restore/` | Restore (admins only) |
+| `GET items/143/thumbnail/` | Download the thumbnail |
+| `POST items/143/thumbnail/` | Replace the thumbnail |
+| `DELETE items/143/thumbnail/` | Remove the thumbnail |
+| `GET items/143/gallery/` | List the [Gallery](../basics/records.md#gallery) |
+| `POST items/143/gallery/` | Add a picture |
+| `GET items/143/gallery/5/` | Download a picture |
+| `DELETE items/143/gallery/5/` | Delete a picture |
+| `GET items/143/files/` | List the [Files](../basics/records.md#files) |
+| `POST items/143/files/` | Add a file, with an optional `note` |
+| `GET items/143/files/8/` | Download a file |
+| `DELETE items/143/files/8/` | Delete a file |
 
-### Listing { #list }
+Uploads are sent as a form with the field `file`; see [Pictures and files](examples.md#pictures).
 
-A list answers with one page at a time.
-Add these after a `?`, joined by `&`, such as `items/?q=sensor&size=100`:
+Every record also returns `id`, `url` (its page in the app), `thumbnail`, `created_on`, `created_by`, `edited_on` and `edited_by`.
 
-| Parameter | What it does |
+### Query parameters { #list }
+
+| Parameter | Description |
 |---|---|
-| `q` | Searches as the search box above the table does. |
-| `page` | Which page, from 1. |
-| `size` | How many records on a page: 50 by default, 200 at most. |
-| `name` | Only the record with this exact name. |
-| `cf_...` | Only records with this exact value in a custom field, such as `cf_serial=SN-1041`. |
-| `deleted=true` | The deleted records instead. Admins only, and no other filter goes with it. |
+| `q` | Search, as in the search box above the table |
+| `page` | Page number, from 1 |
+| `size` | Records per page: 50 by default, 200 at most |
+| `name` | Exact name |
+| `cf_...` | Exact value of a custom field, such as `cf_serial=SN-1041` |
+| `deleted=true` | Deleted records instead (admins only, without other filters) |
 
-Each kind also has **filters** of its own, listed below.
-Upper and lower case don't matter, and several filters all have to match.
-A filter that doesn't exist is refused, so a typing mistake never looks like "nothing found".
+Each kind of record has further filters, listed below.
+Filters ignore case, and all of them have to match.
+Unknown filters are refused.
 
 ## Items { #items }
 
-Individual items and lots together; the blueprint decides which one it is.
-See [Items](../inventory/items/index.md).
+[Items](../inventory/items/index.md), individual and lots.
 
-| Method and address | What it does |
+| Endpoint | Description |
 |---|---|
-| `POST items/87/adjust/` | Adds to a lot or takes from it: `{"amount": -5}`. |
+| `POST items/87/adjust/` | Add to a lot or remove from it: `{"amount": -5}` |
 
-| Field | What goes in | |
+| Field | Value | |
 |---|---|---|
-| `item_blueprint_name` | The blueprint's name. It can't change later. | **required** |
-| `name` | Left out, it gets one such as "Sensor #143". | |
-| `quantity` | Lots only. Later it changes with `adjust/`. | **required for a lot** |
-| `assigned_to` | A location's name or a user's email address; for a lot, a warehouse location. Left out, the default warehouse. | |
-| `due_date` | The day it is due back. Only with a user or a location that is not a warehouse. | individual only |
-| `customer_name` | A partner with the role customer. | individual only |
+| `item_blueprint_name` | Item blueprint, fixed after creation | **required** |
+| `name` | Default: blueprint and ID, such as "Sensor #143" | |
+| `quantity` | Lots only; changed later with `adjust/` | **required for lots** |
+| `assigned_to` | Location, or a user's email address; for lots a warehouse location. Default: the default warehouse location | |
+| `due_date` | Only with a user or a non-warehouse location | individual only |
+| `customer_name` | Partner with the role customer | individual only |
 | `faulty`, `reserved`, `retired` | `true` or `false` | individual only |
 | `note` | Text | |
-| `cf_...` | The custom fields of its blueprint. | |
+| `cf_...` | Custom fields of the blueprint | |
 
-It also tells its `kind` (`individual` or `lot`), a lot's `unit`, the `assembly_name` it is in, and the `sale_name` it was sold on.
+Also returned: `kind`, `unit`, `assembly_name`, `sale_name`.
 
-An item in an assembly is where its assembly is, so move the assembly instead.
+The location, due date and customer of an item in an assembly are the assembly's and can't be changed on the item.
 
 **Filters:** `kind`, `item_blueprint_name`, `category_name`, `customer_name`, `assigned_to`, `assembly_name`, `faulty`, `reserved`, `retired`
 
 ## Item blueprints { #item-blueprints }
 
-See [Item blueprints](../inventory/item-blueprints/index.md).
+[Item blueprints](../inventory/item-blueprints/index.md), individual and lots.
 
-| Method and address | What it does |
+| Endpoint | Description |
 |---|---|
-| `GET item-blueprints/12/suppliers/` | Reads the [Suppliers & Pricing](../inventory/item-blueprints/index.md#suppliers) tab. |
-| `PUT item-blueprints/12/suppliers/` | Saves the whole tab. |
-| `GET item-blueprints/12/custom-fields/` | Reads the [custom fields](#custom-fields) its items have. |
-| `PUT item-blueprints/12/custom-fields/` | Saves all of them. |
+| `GET item-blueprints/12/suppliers/` | Read [Suppliers & Pricing](../inventory/item-blueprints/index.md#suppliers) |
+| `PUT item-blueprints/12/suppliers/` | Replace it |
+| `GET item-blueprints/12/custom-fields/` | Read the [custom fields](#custom-fields) of its items |
+| `PUT item-blueprints/12/custom-fields/` | Replace them |
 
-| Field | What goes in | |
+| Field | Value | |
 |---|---|---|
-| `kind` | `individual` or `lot`. It can't change later. | **required** |
+| `kind` | `individual` or `lot`, fixed after creation | **required** |
 | `name` | Text | **required** |
-| `category_name` | A category's name. | |
-| `manufacturer_name` | A partner with the role manufacturer. | |
-| `unit` | What a lot is counted in, such as `pcs`, `m` or `kg`. Left out, `pcs`. | lot only |
-| `min_stock` | A number, or `null` for no low stock alarm. | |
+| `category_name` | Category | |
+| `manufacturer_name` | Partner with the role manufacturer | |
+| `unit` | Such as `pcs`, `m` or `kg`. Default: `pcs` | lot only |
+| `min_stock` | Number; `null` switches the low stock alarm off | |
 | `note` | Text | |
 
-It also tells `total`, how much of it there is, and `in_stock`, how much of that is free to use.
+Also returned: `total`, and `in_stock`, the part of it that is free to use.
 
 **Filters:** `kind`, `category_name`, `manufacturer_name`
 
 ### Suppliers and prices { #suppliers }
 
 The preferred supplier comes first.
-A supplier or price you leave out is removed, so read the list, change it, and send all of it back:
+Only `supplier_name` is required.
 
 ```json
 [{"supplier_name": "Acme", "lead_time_days": 5, "supplier_code": "AC-1",
   "prices": [{"min_qty": 1, "unit_price": 0.08}, {"min_qty": 100, "unit_price": 0.05}]}]
 ```
 
-Only `supplier_name` is required.
-
 ## Assemblies { #assemblies }
 
-See [Assemblies](../inventory/assemblies.md).
+[Assemblies](../inventory/assemblies.md).
 
-| Method and address | What it does |
+| Endpoint | Description |
 |---|---|
-| `GET assemblies/12/items/` | Lists what is in it. |
-| `POST assemblies/12/items/` | Puts an existing item in: `item_name`, and `quantity` for a lot. |
-| `DELETE assemblies/12/items/143/` | Takes item 143 out again. |
-| `GET assemblies/12/missing/` | Lists what its blueprint still asks for, and how much of that is in stock. |
-| `POST assemblies/12/missing/` | Creates new items in it: `item_blueprint_name`, `quantity`, and `warehouse_location_name` if you like. |
-| `DELETE assemblies/12/?contents=true` | Deletes it **with** its items. Without `contents`, they return to the warehouse. |
-| `POST assemblies/12/restore/?contents=true` | Brings both back. |
+| `GET assemblies/12/items/` | List its items |
+| `POST assemblies/12/items/` | Add an existing item: `item_name`, and `quantity` for a lot |
+| `DELETE assemblies/12/items/143/` | Remove item 143 from it |
+| `GET assemblies/12/missing/` | List the missing items and their stock |
+| `POST assemblies/12/missing/` | Create missing items: `item_blueprint_name`, `quantity`, optional `warehouse_location_name` |
+| `DELETE assemblies/12/?contents=true` | Delete it with its items; without `contents`, they return to the warehouse |
+| `POST assemblies/12/restore/?contents=true` | Restore it with its items |
 
-| Field | What goes in | |
+| Field | Value | |
 |---|---|---|
-| `assembly_blueprint_name` | The blueprint's name. It can't change later. | **required** |
-| `name` | Left out, it gets one such as "Station #12". | |
-| `status` | `not_started`, `in_progress`, `halted`, or `completed` once nothing is missing. | only with `PATCH` |
-| `assigned_to` | A location's name or a user's email address. Left out, the default warehouse. | |
-| `due_date` | The day it is due back. Only with a user or a location that is not a warehouse. | |
-| `customer_name` | A partner with the role customer. | |
-| `manufacturer_name` | A partner with the role manufacturer. | |
+| `assembly_blueprint_name` | Assembly blueprint, fixed after creation | **required** |
+| `name` | Default: blueprint and ID, such as "Station #12" | |
+| `status` | `not_started`, `in_progress`, `halted`, or `completed` once nothing is missing | `PATCH` only |
+| `assigned_to` | Location, or a user's email address. Default: the default warehouse location | |
+| `due_date` | Only with a user or a non-warehouse location | |
+| `customer_name` | Partner with the role customer | |
+| `manufacturer_name` | Partner with the role manufacturer | |
 | `note` | Text | |
-| `cf_...` | The custom fields of its blueprint. | |
+| `cf_...` | Custom fields of the blueprint | |
 
-It also tells the `sale_name` it was sold on.
+Also returned: `sale_name`.
 
 **Filters:** `assembly_blueprint_name`, `status`, `assigned_to`, `customer_name`, `manufacturer_name`
 
 ## Assembly blueprints { #assembly-blueprints }
 
-See [Assembly blueprints](../inventory/assembly-blueprints.md).
+[Assembly blueprints](../inventory/assembly-blueprints.md).
 
-| Method and address | What it does |
+| Endpoint | Description |
 |---|---|
-| `GET assembly-blueprints/3/blueprints/` | Lists what it is built from, each with the `id` of its row. |
-| `POST assembly-blueprints/3/blueprints/` | Adds one: `item_blueprint_name` and `amount`. |
-| `PATCH assembly-blueprints/3/blueprints/21/` | Changes the `amount` in row 21. |
-| `DELETE assembly-blueprints/3/blueprints/21/` | Removes row 21. |
-| `GET assembly-blueprints/3/custom-fields/` | Reads the [custom fields](#custom-fields) its assemblies have. |
-| `PUT assembly-blueprints/3/custom-fields/` | Saves all of them. |
+| `GET assembly-blueprints/3/blueprints/` | List its item blueprints, each with a row `id` |
+| `POST assembly-blueprints/3/blueprints/` | Add one: `item_blueprint_name`, `amount` |
+| `PATCH assembly-blueprints/3/blueprints/21/` | Change the `amount` of row 21 |
+| `DELETE assembly-blueprints/3/blueprints/21/` | Remove row 21 |
+| `GET assembly-blueprints/3/custom-fields/` | Read the [custom fields](#custom-fields) of its assemblies |
+| `PUT assembly-blueprints/3/custom-fields/` | Replace them |
 
-| Field | What goes in | |
+| Field | Value | |
 |---|---|---|
 | `name` | Text | **required** |
-| `min_buildable` | A whole number, or `null` for no alarm. | |
+| `min_buildable` | Whole number; `null` switches the alarm off | |
 | `note` | Text | |
-
-**Filters:** only those every list has.
 
 ## Invoices { #invoices }
 
-See [Invoices](../inventory/invoices.md).
+[Invoices](../inventory/invoices.md), purchases and sales.
 
-| Method and address | What it does |
+| Endpoint | Description |
 |---|---|
-| `GET invoices/7/lines/` | Lists its lines, each with its `id`. |
-| `POST invoices/7/lines/` | Adds a line; see [below](#lines). |
-| `PATCH invoices/7/lines/55/` | Changes the `unit_price` of line 55, and its `quantity` while no stock depends on it. |
-| `DELETE invoices/7/lines/55/` | Removes line 55. Stock it created or linked stays. |
-| `POST invoices/7/create-items/` | Creates the items of every pending line. |
-| `GET invoices/custom-fields/` | Reads the [custom fields](#custom-fields) invoices have. |
-| `PUT invoices/custom-fields/` | Saves all of them. |
+| `GET invoices/7/lines/` | List its [lines](#lines) |
+| `POST invoices/7/lines/` | Add a line |
+| `PATCH invoices/7/lines/55/` | Change `unit_price`, and `quantity` while no stock depends on it |
+| `DELETE invoices/7/lines/55/` | Remove a line; stock it created or linked stays |
+| `POST invoices/7/create-items/` | Create the pending items |
+| `GET invoices/custom-fields/` | Read the [custom fields](#custom-fields) of invoices |
+| `PUT invoices/custom-fields/` | Replace them |
 
-| Field | What goes in | |
+| Field | Value | |
 |---|---|---|
-| `name` | The invoice number. Left out, it gets one such as "Invoice #7". | |
-| `type` | `purchase` or `sale`. Left out, `purchase`. It can't change later. | |
-| `supplier_name` | A partner with the role supplier. | **required for a purchase** |
-| `customer_name` | A partner with the role customer. | **required for a sale** |
-| `assigned_to` | Where sold stock goes: a user's email address, or a location that is not a warehouse. | sale only |
-| `date` | Left out, today. | |
-| `payment` | `unpaid` or `paid`. Left out, `unpaid`. | |
-| `delivery` | `ordered`, `transit` or `delivered`. Left out, `ordered`. | |
+| `name` | Default: "Invoice" and the ID, such as "Invoice #7" | |
+| `type` | `purchase` (default) or `sale`, fixed after creation | |
+| `supplier_name` | Partner with the role supplier | **required for purchases** |
+| `customer_name` | Partner with the role customer | **required for sales** |
+| `assigned_to` | Where sold stock goes: a user's email address or a non-warehouse location | sale only |
+| `date` | Default: today | |
+| `payment` | `unpaid` (default) or `paid` | |
+| `delivery` | `ordered` (default), `transit` or `delivered` | |
 | `note` | Text | |
-| `cf_...` | The custom fields of invoices. | |
+| `cf_...` | Custom fields of invoices | |
 
-It also tells its `total`, the sum of its lines.
+Also returned: `total`.
 
 **Filters:** `type`, `partner_name`, `payment`, `delivery`
 
 ### Lines { #lines }
 
-What you send says what kind of line it is:
+The fields sent decide the kind of line:
 
-| To | Send |
+| Line | Fields |
 |---|---|
-| Buy new stock | `item_blueprint_name`, `quantity`, `unit_price`, and `warehouse_location_name` if you like. `create-items/` then creates it. |
-| Link an individual item you have | `item_name`, `unit_price` |
-| Link part of a lot you have | `item_name`, `quantity`, `unit_price` |
-| Sell an assembly | `assembly_name`, `unit_price` |
-| Add something that is not stock | `description`, `quantity`, `unit_price` |
-| Add shipping, VAT or both | `shipping`, `vat`. `vat` is an amount such as `9`, or a rate such as `"20%"`. |
+| New stock, created by `create-items/` | `item_blueprint_name`, `quantity`, `unit_price`, optional `warehouse_location_name` |
+| Existing individual item | `item_name`, `unit_price` |
+| Existing lot | `item_name`, `quantity`, `unit_price` |
+| Assembly, on a sale | `assembly_name`, `unit_price` |
+| Non-stock | `description`, `quantity`, `unit_price` |
+| Shipping, VAT | `shipping`, `vat`, or both; `vat` is an amount, or a rate such as `"20%"` |
 
 ## Maintenance { #maintenance }
 
-See [Maintenance](../inventory/maintenance.md).
+[Maintenance](../inventory/maintenance.md).
 
-| Method and address | What it does |
+| Endpoint | Description |
 |---|---|
-| `GET maintenance/9/checklist/` | Reads the [Checklist](../inventory/maintenance.md#checklist). |
-| `PUT maintenance/9/checklist/` | Saves the whole checklist: `[{"text": "Clean the filter", "done": true}]`. |
-| `GET maintenance/custom-fields/` | Reads the [custom fields](#custom-fields) maintenance records have. |
-| `PUT maintenance/custom-fields/` | Saves all of them. |
+| `GET maintenance/9/checklist/` | Read the [checklist](../inventory/maintenance.md#checklist) |
+| `PUT maintenance/9/checklist/` | Replace it: `[{"text": "Clean the filter", "done": true}]` |
+| `GET maintenance/custom-fields/` | Read the [custom fields](#custom-fields) of maintenance records |
+| `PUT maintenance/custom-fields/` | Replace them |
 
-| Field | What goes in | |
+| Field | Value | |
 |---|---|---|
-| `serviced` | The name of an assembly or of an individual item. | **required** |
-| `maintainer` | A list of users' email addresses, a partner's name, or any other text. | **required** |
-| `name` | Left out, it gets one such as "Maintenance #9". | |
-| `status` | `planned`, `in_progress` or `done`. Left out, `planned`. | |
-| `completed_on` | The day it was done. | **required with** `done` |
+| `serviced` | Assembly or individual item | **required** |
+| `maintainer` | List of users' email addresses, a partner, or any other text | **required** |
+| `name` | Default: "Maintenance" and the ID, such as "Maintenance #9" | |
+| `status` | `planned` (default), `in_progress` or `done` | |
+| `completed_on` | Date | **required with** `done` |
 | `note` | Text | |
-| `cf_...` | The custom fields of maintenance records. | |
+| `cf_...` | Custom fields of maintenance records | |
 
 **Filters:** `serviced`, `status`
 
 ## Categories { #categories }
 
-See [Categories](../inventory/categories.md).
+[Categories](../inventory/categories.md).
 
-| Method and address | What it does |
+| Endpoint | Description |
 |---|---|
-| `GET categories/custom-fields/` | Reads the [custom fields](#custom-fields) categories have. |
-| `PUT categories/custom-fields/` | Saves all of them. |
+| `GET categories/custom-fields/` | Read the [custom fields](#custom-fields) of categories |
+| `PUT categories/custom-fields/` | Replace them |
 
-| Field | What goes in | |
+| Field | Value | |
 |---|---|---|
 | `name` | Text | **required** |
 | `note` | Text | |
-| `cf_...` | The custom fields of categories. | |
-
-**Filters:** only those every list has.
+| `cf_...` | Custom fields of categories | |
 
 ## Partners { #partners }
 
-See [Partners](../inventory/partners.md).
+[Partners](../inventory/partners.md).
 
-| Method and address | What it does |
+| Endpoint | Description |
 |---|---|
-| `GET partners/custom-fields/` | Reads the [custom fields](#custom-fields) partners have. |
-| `PUT partners/custom-fields/` | Saves all of them. |
+| `GET partners/custom-fields/` | Read the [custom fields](#custom-fields) of partners |
+| `PUT partners/custom-fields/` | Replace them |
 
-| Field | What goes in | |
+| Field | Value | |
 |---|---|---|
 | `name` | Text | **required** |
-| `role` | A list of `supplier`, `manufacturer` and `customer`, such as `["supplier", "customer"]`. Left out, `["supplier"]`. | |
+| `role` | List of `supplier`, `manufacturer` and `customer`. Default: `["supplier"]` | |
 | `note` | Text | |
-| `cf_...` | The custom fields of partners. | |
+| `cf_...` | Custom fields of partners | |
 
 **Filters:** `role`
 
 ## Locations { #locations }
 
-See [Locations](../inventory/locations.md).
+[Locations](../inventory/locations.md).
 
-| Method and address | What it does |
+| Endpoint | Description |
 |---|---|
-| `GET locations/custom-fields/` | Reads the [custom fields](#custom-fields) locations have. |
-| `PUT locations/custom-fields/` | Saves all of them. |
+| `GET locations/custom-fields/` | Read the [custom fields](#custom-fields) of locations |
+| `PUT locations/custom-fields/` | Replace them |
 
-| Field | What goes in | |
+| Field | Value | |
 |---|---|---|
 | `name` | Text | **required** |
-| `warehouse` | `true` or `false`. Left out, `true`. | |
+| `warehouse` | `true` (default) or `false` | |
 | `address` | Text | |
-| `latitude`, `longitude` | Numbers, such as `48.1486`. | |
+| `latitude`, `longitude` | Number | |
 | `note` | Text | |
-| `cf_...` | The custom fields of locations. | |
+| `cf_...` | Custom fields of locations | |
 
 **Filters:** `warehouse`
 
 ## Custom fields { #custom-fields }
 
-The addresses ending in `custom-fields/` hold the fields themselves, not their values: what the **Custom fields** tab of a blueprint, or **Edit custom fields** above a list, does in the app.
-The whole list is saved at once:
+The `custom-fields/` endpoints hold the field definitions.
 
 ```json
 [{"label": "Serial", "type": "text", "unique": true},
  {"label": "Colour", "type": "dropdown", "options": ["Red", "Blue"]}]
 ```
 
-| Field | What goes in | |
+| Field | Value | |
 |---|---|---|
-| `label` | The name people see. | **required** |
-| `type` | `text`, `checkbox`, `radio`, `dropdown` or `date`. Left out, `text`. | |
-| `options` | A list of choices. | `radio` and `dropdown` only |
-| `unique` | `true` if no two records may have the same value. | `text` only |
+| `label` | Text | **required** |
+| `type` | `text` (default), `checkbox`, `radio`, `dropdown` or `date` | |
+| `options` | List of choices | `radio` and `dropdown` only |
+| `unique` | `true` or `false` | `text` only |
 
-`GET` also tells each field's `key`.
-A record's value is then the field `cf_` and that key: the serial above is `cf_serial` on an item.
+`GET` also returns each field's `key`. On a record, the value is in `cf_` and the key, such as `cf_serial`.
 
-A field keeps its key, and its values, as long as you send the same `label` or `key`.
-If a `PUT` would remove values from records, it is refused until you add `?confirm=true` to the address.
+A field sent with the same `label` or `key` keeps its key and values.
+A `PUT` that would remove values from records needs `?confirm=true`.
