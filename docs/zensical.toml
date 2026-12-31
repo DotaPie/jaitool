@@ -56,7 +56,13 @@ nav = [
     { "User settings" = "profile.md" },
     { "Phone app" = "phone.md" },
   ] },
-  { "API" = "api.md" },
+  { "API" = [
+    "api/index.md",
+    { "Getting started" = "api/start.md" },
+    { "Examples" = "api/examples.md" },
+    { "Reference" = "api/reference.md" },
+    { "Rules" = "api/rules.md" },
+  ] },
 ]
 
 # A page's "status: admin" puts a small blue A after its name in the menu (drawn in assets/theme.css), with this as its tooltip.
@@ -75,6 +81,7 @@ favicon = "assets/favicon.svg"
 font = false
 features = [
   "content.code.copy",
+  "content.tabs.link",
   "navigation.footer",
   "navigation.indexes",
   "navigation.instant",

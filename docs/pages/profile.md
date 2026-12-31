@@ -100,7 +100,7 @@ Which events count as Attention is set by an admin in [Attention & Ongoing](syst
 ## API tokens { #api-tokens }
 
 This tab appears when an admin switched on **Enable API** in [System settings](system-settings.md#security).
-A token lets a program, such as an AI agent, use JAI Tool through the [API](api.md) as you: with your permissions or lower ones, never more.
+A token lets a program, such as an AI agent, use JAI Tool through the [API](api/index.md) as you: with your permissions or lower ones, never more.
 
 To create one:
 

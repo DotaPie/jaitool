@@ -322,6 +322,13 @@ class RequestTests(ApiTestCase):
                 self.assertEqual([found for found, _message in self._refused(method, path, data)], [field])
         self.assertEqual(BlueprintSupplier.objects.count(), 0)
 
+    # The docs' curl commands send no Content-Type, and curl then calls the JSON a form.
+    def test_json_sent_as_curl_sends_it_is_read(self):
+        name = "Nuts & bolts + 5% = x"
+        made = self._call("POST", "categories/", json.dumps({"name": name}), status=201,
+                          content_type="application/x-www-form-urlencoded")
+        self.assertEqual(made["name"], name)
+
     def test_the_last_slash_may_be_left_out(self):
         self._call("POST", "categories", {"name": "Nuts"}, status=201)
 
