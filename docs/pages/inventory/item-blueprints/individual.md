@@ -100,34 +100,33 @@ A name already in use is refused.
 
 ### Suppliers & Pricing { #import-prices }
 
-Adds suppliers and price tiers to existing blueprints, or updates them, as on the [Suppliers & Pricing](index.md#suppliers) tab.
+Adds suppliers and price tiers to existing blueprints, as on the [Suppliers & Pricing](index.md#suppliers) tab.
 One row is one price tier.
+It fills in the price of a tier that has none yet, but never changes a price, lead time or supplier code that is already there; do that on the tab.
 
 | CSV column | What to put in it |
 | --- | --- |
 | `item_blueprint_name` * | The name of an individual blueprint. |
 | `supplier_name` * | A partner name; the partner must have the Supplier role. A supplier new to the blueprint is added last in its order, and also gets a tier at 1. |
-| `lead_time_days` | A whole number. It belongs to the supplier, not the tier, so rows for one supplier must agree. Blank keeps it, or means 0 for a new supplier. |
-| `supplier_code` | It belongs to the supplier, not the tier, so rows for one supplier must agree. Blank keeps it. |
-| `min_qty` | The tier's quantity, 1 or more. Blank means 1. A tier the blueprint already has from this supplier at this quantity gets the new price. |
-| `unit_price` | The price of one unit. Blank keeps the tier's price, or leaves a new tier unpriced. |
+| `lead_time_days` | A whole number. It belongs to the supplier, not the tier: give it on a new supplier's first row, and repeat it or leave it blank on the others. Blank on the first row means 0. Leave it blank for a supplier the blueprint already has. |
+| `supplier_code` | It belongs to the supplier, not the tier, and is given the same way as `lead_time_days`. |
+| `min_qty` | The tier's quantity, 1 or more. Blank means 1. A quantity this supplier already has a price at is refused. |
+| `unit_price` | The price of one unit. Blank leaves the tier unpriced. |
 
 A file may not repeat a blueprint, supplier and `min_qty` combination.
 
 ### Custom fields { #import-fields }
 
-Adds custom fields to existing blueprints, or changes them.
+Adds custom fields to existing blueprints.
 One row is one field.
 **Template for** picks a field type, which decides the template's columns.
 
 | CSV column | What to put in it |
 | --- | --- |
 | `item_blueprint_name` * | The name of an individual blueprint. |
-| `label` * | The field's label. For a label the blueprint already has, the row changes that field, and blank cells keep its current settings. Fields the file leaves out are kept. |
+| `label` * | The field's label. One the blueprint already has is refused. |
 | `type` | text, checkbox, radio, dropdown or date. Blank means text. |
 | `options` | For radio and dropdown only: the options, separated by a vertical bar (&#124;). |
 | `unique` | true/false. For text only. |
 
 See [Custom fields](../custom-fields.md) for what each type does.
-
-When an import would change rows that already exist, the dialog asks you to confirm before anything is saved.

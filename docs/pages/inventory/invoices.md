@@ -453,5 +453,6 @@ A row that adds to a line the invoice already has must give that line's price.
 
 ### Custom fields
 
-Defines the fields every invoice has, as **Edit custom fields** does.
+Adds to the fields every invoice has, as **Edit custom fields** does.
+A label already in use is refused.
 See [Custom fields](custom-fields.md).

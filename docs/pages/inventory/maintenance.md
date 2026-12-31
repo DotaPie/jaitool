@@ -200,13 +200,13 @@ One row is one task of a record.
 | Column | What to put in it |
 |---|---|
 | `maintenance_name` * | The record's name, or "Maintenance #ID" for an unnamed one. |
-| `text` * | The task, up to 300 characters. Text the checklist already has, ignoring capitals, updates that task. |
-| `done` | `true` or `false`. Blank means `false` for a new task, and leaves an existing task as it is. |
+| `text` * | The task, up to 300 characters. Text the checklist already has, ignoring capitals, is refused. |
+| `done` | `true` or `false`. Blank means `false`. |
 
-A new task is added at the end of the checklist.
-Tasks the file doesn't mention are kept.
+Each task is added at the end of the checklist.
 
 ### Custom fields
 
-Defines the fields every maintenance record has, as **Edit custom fields** does.
+Adds to the fields every maintenance record has, as **Edit custom fields** does.
+A label already in use is refused.
 See [Custom fields](custom-fields.md).

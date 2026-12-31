@@ -230,7 +230,7 @@ To keep someone's history and assignments but stop them signing in, [disable](#d
 ## Import { #import }
 
 **Import** reads accounts from a CSV file; the general rules are in [Import from CSV](../basics/import.md).
-**Select template** offers three parts:
+**Select template** offers two parts:
 
 **Users** creates new accounts, one per row:
 
@@ -241,20 +241,10 @@ To keep someone's history and assignments but stop them signing in, [disable](#d
 | `last_name` | Required. |
 | `cf_...` | One column per custom field. |
 
-Imported accounts are always **User** with no permissions.
+Imported accounts are always **User** with no permissions; set those on each account's [Permissions](#permissions) tab.
 With email on, each new account is emailed a set password link; otherwise the link is on its [Actions](#actions) tab.
 
-**Permissions** sets the [Permissions](#permissions) tab of existing accounts, one row per account:
-
-| Column | What it takes |
-|---|---|
-| `email` | Required. An account already in the list. |
-| `admin` | `true` or `false`. Blank keeps the role. On a `true` row, leave every level blank: an admin has them all. |
-| `items`, `item_blueprints`, `assemblies`, `assembly_blueprints`, `invoices`, `maintenance`, `categories`, `partners`, `locations` | `none`, `view`, `edit` or `delete`. Blank keeps the level. |
-
-The same rules as on the tab apply: no changes to a disabled account, and no taking **Admin** from yourself or the last active admin.
-
-**Custom fields** defines the custom fields of accounts; see [Custom fields](custom-fields.md).
+**Custom fields** adds custom fields to accounts; see [Custom fields](custom-fields.md).
 
 ## Tips { #tips }
 

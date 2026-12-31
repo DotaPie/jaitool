@@ -252,17 +252,15 @@ Each row creates a new assembly blueprint; a name already in use is refused.
 
 ### Custom fields
 
-Each row defines one custom field on an assembly blueprint, as on the [Custom fields](#custom-fields) tab.
+Each row adds one custom field to an assembly blueprint, as on the [Custom fields](#custom-fields) tab.
 
 | Column | Takes |
 |---|---|
 | `assembly_blueprint_name` * | An assembly blueprint name. |
-| `label` * | The field's label. A label the blueprint already has changes that field. |
+| `label` * | The field's label. One the blueprint already has is refused. |
 | `type` | `text`, `checkbox`, `radio`, `dropdown` or `date`. |
 | `options` | For `radio` and `dropdown`: the options, separated by a vertical bar (&#124;). |
 | `unique` | `true` or `false`, for `text` fields only. |
-
-Fields the file leaves out are kept.
 
 ### Add blueprints
 
@@ -274,4 +272,4 @@ Each row puts an item blueprint on an assembly blueprint's **Added blueprints** 
 | `item_blueprint_name` * | An item blueprint name. |
 | `amount` * | The amount one build needs, more than zero. |
 
-An item blueprint already on the list gets the new amount; item blueprints the file leaves out are kept.
+An item blueprint already on the list is refused; change its amount on the tab.

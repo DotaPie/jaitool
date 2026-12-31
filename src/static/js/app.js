@@ -1864,7 +1864,6 @@ function csvDrop() {
   return mergeParts(dragTarget(), {
     name: "",
     busy: false,
-    armed: false,
     take(list) {
       var f = list && list[0];
       if (!f) { return; }
@@ -1872,9 +1871,6 @@ function csvDrop() {
       dt.items.add(f);
       this.$refs.file.files = dt.files;
       this.name = f.name;
-
-      // A new file disarms the update slider, or it would import a file nobody counted.
-      this.armed = false;
     },
     dropped(e) {
       this.dragDone();

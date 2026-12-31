@@ -1,5 +1,5 @@
 {% load i18n %}
-<div id="csv-import-body" x-init="armed = {{ warning|yesno:'true,false' }}">
+<div id="csv-import-body">
   <div class="bulk-body flush">
     {% if errors %}
     <div class="notice-danger">
@@ -28,13 +28,7 @@
   <div class="modal-actions">
     <button type="button" class="btn" data-dismiss>{% trans "Cancel" %}</button>
     <a class="btn" href="{{ template_url }}">{% include "icons/lucide/download.html" %}{% trans "Download template" %}</a>
-    <button type="submit" class="btn primary" :disabled="!name || busy || armed">{% include "icons/lucide/upload.html" %}{% trans "Import" %}</button>
+    <button type="submit" class="btn primary" :disabled="!name || busy">{% include "icons/lucide/upload.html" %}{% trans "Import" %}</button>
   </div>
-  {% if warning %}
-  <div x-show="armed">
-    {% include "_slide_confirm.html" with seed="csv-import" warning=warning shown=True %}
-    <input type="hidden" name="confirm" value="1" :disabled="!armed">
-  </div>
-  {% endif %}
 </div>
 {% include "_toasts_oob.html" %}

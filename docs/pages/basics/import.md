@@ -127,7 +127,7 @@ The key comes from the label the field had when it was created, and renaming the
 | **Radio**, **Dropdown** | Exactly one of the options the Note lists, or blank. |
 | **Date** | A date in the system's date format. |
 
-To create or change the fields themselves from a file, pick the **Custom fields** template; its columns are below.
+To add fields from a file, pick the **Custom fields** template; its columns are below.
 
 ## Errors { #errors }
 
@@ -144,16 +144,13 @@ Fix the file and import it again; nothing from the failed attempt was saved.
 
 Other rules:
 
-- The records templates only create records.
-  A name another record already uses is refused, such as "Another category already uses this name."; change existing records in the app, or with [Edit multiple](tables.md#edit).
+- An import only adds. It never changes or deletes what is already there.
+  A row for something that already exists is refused, such as "Another category already uses this name.", "A field with this label already exists." or "This supplier already has a price at this quantity."
+  Make changes in the app, one by one or with [Edit multiple](tables.md#edit).
+- A **Suppliers & Pricing** row fills in a price that is still empty; see [Individual blueprints](../inventory/item-blueprints/individual.md#import-prices).
+- An **Add items** row for stock that an invoice already lists adds its quantity to that line; see [Invoices](../inventory/invoices.md#import).
 - A file may not name the same record twice, such as two rows with one name: "Row 3 already has this name."
 - A blank cell takes the default the Note gives ("Blank means ...").
-
-Some other templates can also change existing data: **Suppliers & Pricing**, **Custom fields**, **Add blueprints**, the **Add items** templates of invoices, **Checklist** and **Permissions**.
-In these, a blank cell usually keeps the existing value; the Note says so per column.
-When a file would change existing rows, the dialog warns first, such as "This import will also update 3 existing rows.", and shows **Slide to confirm**.
-Drag the slider all the way to the right to import.
-Choosing another file cancels the warning.
 
 Every record an import creates gets a **Created** entry in its [History](records.md#history), as if made by hand.
 New accounts from the **User management** import are emailed a link to choose a password when email is set up; otherwise each account's link is on its **Actions** tab, see [User management](../inventory/users.md#password).
@@ -173,7 +170,7 @@ New accounts from the **User management** import are emailed a link to choose a 
 | **Categories** | **Categories**, **Custom fields** | The field type (**Custom fields**) |
 | **Partners** | **Partners**, **Custom fields** | The field type (**Custom fields**) |
 | **Locations** | **Locations**, **Custom fields** | The field type (**Custom fields**) |
-| **User management** (admins) | **Users**, **Permissions**, **Custom fields** | The field type (**Custom fields**) |
+| **User management** (admins) | **Users**, **Custom fields** | The field type (**Custom fields**) |
 
 The **Order list** and **Restore deleted** have no import.
 
@@ -209,17 +206,14 @@ The guide in the dialog has the full notes, and each section's page explains the
 | Partners | `name`\*, `role`, `note`, `cf_…` |
 | Locations | `name`\*, `warehouse`, `address`, `latitude`, `longitude`, `note`, `cf_…` |
 | Users | `email`\*, `first_name`\*, `last_name`\*, `cf_…` |
-| Users: **Permissions** | `email`\*, `admin`, `items`, `item_blueprints`, `assemblies`, `assembly_blueprints`, `invoices`, `maintenance`, `categories`, `partners`, `locations` |
 | Sections with their own fields: **Custom fields** | `label`\*, `type`, `options`, `unique` |
 
 In the **Custom fields** templates:
 
-- `type` is `text`, `checkbox`, `radio`, `dropdown` or `date`; blank means `text` for a new field.
+- `type` is `text`, `checkbox`, `radio`, `dropdown` or `date`; blank means `text`.
   With **Template for** on **Date**, its Note gives the date format the field's cells take, such as "Date in YYYY-MM-DD format".
 - `options` lists a **Radio** or **Dropdown** field's options separated by a vertical bar, such as `Red|Green|Blue`; an option cannot contain a comma.
 - `unique` is `true` or `false`, for **Text** fields only.
-- A row whose label the blueprint or section already has changes that field, and a blank cell keeps what the field has; fields the file leaves out are kept.
-
-In the **Permissions** template, each area column takes `none`, `view`, `edit` or `delete`, and `admin` takes `true` or `false`; see [User management](../inventory/users.md#import).
+- A label the blueprint or section already has is refused.
 
 Each section's page gives the details: [Individual items](../inventory/items/individual.md#import), [Lot items](../inventory/items/lots.md#import), [Assemblies](../inventory/assemblies.md#import), [Assembly blueprints](../inventory/assembly-blueprints.md#import), [Invoices](../inventory/invoices.md#import), [Maintenance](../inventory/maintenance.md#import), [Categories](../inventory/categories.md#import), [Partners](../inventory/partners.md#import), [Locations](../inventory/locations.md#import) and [User management](../inventory/users.md#import).

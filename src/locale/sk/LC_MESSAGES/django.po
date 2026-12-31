@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: JAI Tool\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 15:13+0000\n"
+"POT-Creation-Date: 2026-12-30 22:50+0000\n"
 "Language-Team: Slovak\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
@@ -3929,40 +3929,32 @@ msgid "A supplier new to the blueprint is added last in its order"
 msgstr "Dodávateľ nový pre šablónu sa pridá na koniec poradia"
 
 #: inventory/views.py
-msgid "A tier the blueprint already has from this supplier at this quantity gets the new price"
-msgstr "Cenová hladina, ktorú šablóna od tohto dodávateľa pri tomto množstve už má, dostane novú cenu"
+msgid "Not a quantity this supplier already has a price at"
+msgstr "Nie množstvo, pri ktorom už tento dodávateľ má cenu"
 
 #: inventory/views.py
 msgid "A supplier new to the blueprint also gets a tier at 1"
 msgstr "Dodávateľ nový pre šablónu dostane aj hladinu pri množstve 1"
 
 #: inventory/views.py
-msgid "Blank keeps the tier's price, or leaves a new tier unpriced"
-msgstr "Prázdne ponechá cenu hladiny alebo nechá novú hladinu bez ceny"
+msgid "Blank leaves the tier unpriced"
+msgstr "Prázdne nechá hladinu bez ceny"
 
 #: inventory/views.py
 msgid "The supplier's, not the tier's, so rows of one supplier must agree"
 msgstr "Patrí dodávateľovi, nie hladine, takže riadky jedného dodávateľa sa musia zhodovať"
 
 #: inventory/views.py
-msgid "Blank keeps it, or means 0 for a supplier new to the blueprint"
-msgstr "Prázdne ponechá hodnotu, pre dodávateľa nového v šablóne znamená 0"
+msgid "Leave it blank for a supplier the blueprint already has"
+msgstr "Pre dodávateľa, ktorého šablóna už má, nechajte prázdne"
 
 #: inventory/views.py
-msgid "Blank keeps it"
-msgstr "Prázdne ponechá hodnotu"
+msgid "Blank means 0 for a supplier new to the blueprint"
+msgstr "Prázdne znamená 0 pre dodávateľa nového pre šablónu"
 
 #: inventory/views.py
-msgid "A label the list already has changes that field, and a blank cell keeps its value"
-msgstr "Označenie, ktoré zoznam už má, zmení toto pole a prázdna bunka ponechá jeho hodnotu"
-
-#: inventory/views.py
-msgid "A label the blueprint already has changes that field, and a blank cell keeps its value"
-msgstr "Označenie, ktoré šablóna už má, zmení toto pole a prázdna bunka ponechá jeho hodnotu"
-
-#: inventory/views.py
-msgid "A field the file leaves out is kept"
-msgstr "Pole, ktoré v súbore chýba, zostane zachované"
+msgid "Not a label already in use"
+msgstr "Nie označenie, ktoré sa už používa"
 
 #: inventory/views.py
 msgid "Separated by |"
@@ -3974,12 +3966,8 @@ msgid "Date in %(format)s format"
 msgstr "Dátum vo formáte %(format)s"
 
 #: inventory/views.py
-msgid "A blueprint already added gets the new amount"
-msgstr "Už pridaná šablóna dostane nové množstvo"
-
-#: inventory/views.py
-msgid "A blueprint the file leaves out is kept"
-msgstr "Šablóna, ktorá v súbore chýba, zostane zachovaná"
+msgid "Not a blueprint already added"
+msgstr "Nie šablóna, ktorá je už pridaná"
 
 #: inventory/views.py
 msgid "How much of a lot, or 1 for an individual item"
@@ -3998,24 +3986,8 @@ msgid "At most what the assembly still misses"
 msgstr "Najviac toľko, koľko zostave ešte chýba"
 
 #: inventory/views.py
-msgid "Text already on the checklist updates that entry"
-msgstr "Text, ktorý už v zozname úloh je, aktualizuje túto položku zoznamu"
-
-#: inventory/views.py
-msgid "An entry the file leaves out is kept"
-msgstr "Položka zoznamu, ktorá v súbore chýba, zostane zachovaná"
-
-#: inventory/views.py
-msgid "Blank means false, or keeps an entry already there as it is"
-msgstr "Prázdne znamená false alebo ponechá existujúcu položku zoznamu tak, ako je"
-
-#: inventory/views.py
-msgid "An account already in the list"
-msgstr "Účet, ktorý už v zozname je"
-
-#: inventory/views.py
-msgid "On a true row, leave every level blank: an administrator has them all"
-msgstr "V riadku s true nechajte všetky úrovne prázdne: administrátor má všetky"
+msgid "Not a text already on the checklist"
+msgstr "Nie text, ktorý už v zozname úloh je"
 
 #: inventory/views.py
 msgid "Blank means <blueprint name> #<ID>"
@@ -4158,9 +4130,25 @@ msgid "Row %(row)d gives this supplier a different lead time."
 msgstr "Riadok %(row)d uvádza pre tohto dodávateľa inú dodaciu lehotu."
 
 #: inventory/views.py
+msgid "An import cannot change the lead time of a supplier the blueprint already has. Leave it blank."
+msgstr "Import nemôže zmeniť dodaciu lehotu dodávateľa, ktorého šablóna už má. Nechajte prázdne."
+
+#: inventory/views.py
 #, python-format
 msgid "Row %(row)d gives this supplier a different supplier code."
 msgstr "Riadok %(row)d uvádza pre tohto dodávateľa iný kód dodávateľa."
+
+#: inventory/views.py
+msgid "An import cannot change the supplier code of a supplier the blueprint already has. Leave it blank."
+msgstr "Import nemôže zmeniť kód dodávateľa, ktorého šablóna už má. Nechajte prázdne."
+
+#: inventory/views.py
+msgid "This supplier already has a price at this quantity."
+msgstr "Tento dodávateľ už má cenu pri tomto množstve."
+
+#: inventory/views.py
+msgid "A field with this label already exists."
+msgstr "Pole s týmto označením už existuje."
 
 #: inventory/views.py
 msgid "Only a radio or dropdown field has options."
@@ -4169,6 +4157,10 @@ msgstr "Možnosti má iba pole typu prepínač alebo rozbaľovací zoznam."
 #: inventory/views.py
 msgid "Only a text field can be unique."
 msgstr "Jedinečné môže byť iba textové pole."
+
+#: inventory/views.py
+msgid "This blueprint is already added."
+msgstr "Táto šablóna je už pridaná."
 
 #: inventory/views.py
 msgid "An individual item is one unit. Enter 1."
@@ -4310,8 +4302,8 @@ msgid "Enter shipping or VAT."
 msgstr "Zadajte dopravu alebo DPH."
 
 #: inventory/views.py
-msgid "An administrator already has every permission. Leave this blank, or set admin to false."
-msgstr "Administrátor už má všetky oprávnenia. Nechajte toto prázdne alebo nastavte admin na false."
+msgid "This text is already on the checklist."
+msgstr "Tento text už v zozname úloh je."
 
 #: inventory/views.py
 #, python-format
@@ -4373,14 +4365,6 @@ msgstr "E-mail neodoslaný: %(why)s"
 #: inventory/views.py
 msgid "Nothing imported"
 msgstr "Nič sa neimportovalo"
-
-#: inventory/views.py
-#, python-format
-msgid "This import will also update one existing row."
-msgid_plural "This import will also update %(n)d existing rows."
-msgstr[0] "Tento import aktualizuje aj jeden existujúci riadok."
-msgstr[1] "Tento import aktualizuje aj %(n)d existujúce riadky."
-msgstr[2] "Tento import aktualizuje aj %(n)d existujúcich riadkov."
 
 #: inventory/views.py
 #, python-format
@@ -4577,10 +4561,6 @@ msgstr "Dodávateľa možno do šablóny pridať iba raz."
 #: inventory/views.py
 msgid "Enter a quantity above 1."
 msgstr "Zadajte množstvo väčšie ako 1."
-
-#: inventory/views.py
-msgid "This supplier already has a price at this quantity."
-msgstr "Tento dodávateľ už má cenu pri tomto množstve."
 
 #: inventory/views.py
 msgid "Has a supplier"

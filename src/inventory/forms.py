@@ -575,26 +575,6 @@ class UserAccessForm(forms.Form):
                 label=label, choices=perms.Level.choices, coerce=int)
 
 
-class _CellChoiceField(forms.ChoiceField):
-    def to_python(self, value):
-        return super().to_python(value).strip().lower()
-
-
-# One CSV row per account: the Permissions tab as words. A blank cell keeps what the account has.
-class PermissionImportForm(forms.Form):
-    RUNGS = {"none": perms.Level.NONE, "view": perms.Level.VIEW, "edit": perms.Level.EDIT,
-             "delete": perms.Level.DELETE}
-
-    email = forms.ModelChoiceField(queryset=get_user_model().objects.all())
-    admin = _CellChoiceField(choices=[("true", "true"), ("false", "false")], required=False)
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        for area, label in perms.AREAS:
-            self.fields[area] = _CellChoiceField(label=label, choices=[(k, k) for k in self.RUNGS],
-                                                 required=False)
-
-
 class UserDisableForm(forms.Form):
     disabled = forms.BooleanField(label=_("Disabled"), required=False)
 

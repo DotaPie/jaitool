@@ -234,7 +234,7 @@ See [Custom fields](custom-fields.md).
 In the **Import** window, **Select template** picks what the file holds:
 
 - **Locations**: one new location per row.
-- **Custom fields**: the custom field definitions of the list (see [Custom fields](custom-fields.md)).
+- **Custom fields**: one new custom field of the list per row (see [Custom fields](custom-fields.md)).
 
 The **Locations** template has these columns:
 

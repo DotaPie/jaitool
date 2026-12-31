@@ -106,7 +106,7 @@ See [Custom fields](custom-fields.md).
 In the **Import** window, **Select template** picks what the file holds:
 
 - **Categories**: one new category per row.
-- **Custom fields**: the custom field definitions of the list (see [Custom fields](custom-fields.md)).
+- **Custom fields**: one new custom field of the list per row (see [Custom fields](custom-fields.md)).
 
 The **Categories** template has these columns:
 

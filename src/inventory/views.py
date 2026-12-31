@@ -109,7 +109,6 @@ from .forms import (
     MaintenanceForm,
     MissingItemForm,
     PartnerForm,
-    PermissionImportForm,
     PriceTierForm,
     SourcingForm,
     SupplierPriceForm,
@@ -3346,10 +3345,9 @@ _IMPORTS = {
     "location": {"form": LocationForm, "area": "locations", "route": "inventory:location_list",
                  "parts": {"rows": gettext_lazy("Locations"), "fields": gettext_lazy("Custom fields")}},
 
-    # No area: the list is admin-only. Admin and the rungs are the Permissions template's, as on the tabs.
+    # No area: the list is admin-only. Admin and the rungs are set on the Permissions tab.
     "user": {"form": UserCreateForm, "area": None, "route": "inventory:user_list", "skip": {"is_superuser"},
-             "parts": {"rows": gettext_lazy("Users"), "permissions": gettext_lazy("Permissions"),
-                       "fields": gettext_lazy("Custom fields")}},
+             "parts": {"rows": gettext_lazy("Users"), "fields": gettext_lazy("Custom fields")}},
 }
 
 # A CSV cannot carry a file, and a mode switch is never a column: the cell it governs says which.
@@ -3366,12 +3364,11 @@ _IMPORT_BLUEPRINTED = ("individual", "lot", "assembly")
 _BLUEPRINT_COLUMNS = {ItemBlueprint: "item_blueprint", AssemblyBlueprint: "assembly_blueprint"}
 _IMPORT_PARTS = {"prices": SupplierPriceForm, "fields": CustomFieldForm,
                  "materials": AssignedBlueprintForm, "members": AssignedItemForm, "missing": MissingItemForm,
-                 "checklist": ChecklistEntryForm, "permissions": PermissionImportForm,
-                 **dict.fromkeys(_LINE_TEMPLATES, InvoiceItemForm)}
+                 "checklist": ChecklistEntryForm, **dict.fromkeys(_LINE_TEMPLATES, InvoiceItemForm)}
 
 # The tab a part's rows land on, worded as its own save logs it.
 _IMPORT_LOGGED = {"prices": gettext_noop("Suppliers & pricing"), "fields": gettext_noop("Custom fields"),
-                  "checklist": gettext_noop("Checklist"), "permissions": gettext_noop("Permissions")}
+                  "checklist": gettext_noop("Checklist")}
 
 # (owner column, item column): a file may name an item once per owner.
 _IMPORT_OWNED = {"members": ("assembly_name", "item_name"),
@@ -3541,25 +3538,20 @@ def _import_rules(kind, what="", variant=""):
         return _line_rules(what)
     if what == "prices":
         return {"supplier_name": [_("A supplier new to the blueprint is added last in its order")],
-                "min_qty": [_("A tier the blueprint already has from this supplier at this quantity "
-                              "gets the new price"),
+                "min_qty": [_("Not a quantity this supplier already has a price at"),
                             _("A supplier new to the blueprint also gets a tier at 1")],
-                "unit_price": [_("Blank keeps the tier's price, or leaves a new tier unpriced")],
+                "unit_price": [_("Blank leaves the tier unpriced")],
                 "lead_time_days": [_("The supplier's, not the tier's, so rows of one supplier must agree"),
-                                   _("Blank keeps it, or means 0 for a supplier new to the blueprint")],
+                                   _("Leave it blank for a supplier the blueprint already has"),
+                                   _("Blank means 0 for a supplier new to the blueprint")],
                 "supplier_code": [_("The supplier's, not the tier's, so rows of one supplier must agree"),
-                                  _("Blank keeps it")]}
+                                  _("Leave it blank for a supplier the blueprint already has")]}
     if what == "fields":
-        return {"label": [_("A label the list already has changes that field, and a blank cell keeps its "
-                            "value") if kind in _SCHEMA_ENTITIES else
-                          _("A label the blueprint already has changes that field, and a blank cell "
-                            "keeps its value"),
-                          _("A field the file leaves out is kept")],
+        return {"label": [_("Not a label already in use")],
                 "options": [_("Separated by |")],
                 "type": [_("Date in %(format)s format") % {"format": dates.current()}] if variant == "date" else []}
     if what == "materials":
-        return {"item_blueprint_name": [_("A blueprint already added gets the new amount"),
-                                        _("A blueprint the file leaves out is kept")]}
+        return {"item_blueprint_name": [_("Not a blueprint already added")]}
     if what == "members":
         return {"quantity": [_("How much of a lot, or 1 for an individual item")]}
     if what == "missing":
@@ -3568,14 +3560,7 @@ def _import_rules(kind, what="", variant=""):
                              _("At most what the assembly still misses")],
                 "warehouse_location_name": [_WAREHOUSE_ONLY]}
     if what == "checklist":
-        return {"text": [_("Text already on the checklist updates that entry"),
-                         _("An entry the file leaves out is kept")],
-                "done": [_("Blank means false, or keeps an entry already there as it is")]}
-    if what == "permissions":
-        keep = _("Blank keeps it")
-        return {"email": [_("An account already in the list")],
-                "admin": [keep, _("On a true row, leave every level blank: an administrator has them all")],
-                **{area: [keep] for area, _label in perms.AREAS}}
+        return {"text": [_("Not a text already on the checklist")]}
     rules = {}
     if kind in _IMPORT_BLUEPRINTED:
         rules["name"] = [_("Blank means <blueprint name> #<ID>")]
@@ -3832,10 +3817,10 @@ def _import_row(kind, cells, columns, state):
     # The form reads "<blueprint> #<id>" as its page's prefilled guess, and would make a new row instead.
     owner = name_owner(model, name) if name and issubclass(model, GeneratedNameMixin) else None
     if owner is not None:
-        return [(model.NAME_FIELD, sentence(owner, "taken" if owner is model else "taken_by"))], None
+        return [(model.NAME_FIELD, sentence(owner, "taken" if owner is model else "taken_by"))]
     data, error = _import_modes(kind, cells)
     if error:
-        return [(None, error)], None
+        return [(None, error)]
     bad = {}
     for col in columns:
         if col["field"] is None:
@@ -3851,12 +3836,12 @@ def _import_row(kind, cells, columns, state):
     form = _import_refusals(_import_form(kind, data))
     errors = _import_errors(form, columns, bad)
     if errors:
-        return errors, None
+        return errors
     if kind in _IMPORT_BLUEPRINTED:
         obj = form.save(commit=False)
         obj.field_values, errors = _import_values(obj, cells)
         if errors:
-            return errors, None
+            return errors
 
         # No adopt_blueprint_image=False: a row has no picker to empty, so it takes the blueprint's.
         obj.save()
@@ -3867,14 +3852,14 @@ def _import_row(kind, cells, columns, state):
         _log_on_unit(obj, "unit_created")
     if kind == "user":
         state["accounts"].append(obj)
-    return [], "created"
+    return []
 
 
-def _import_part_row(kind, what, cells, columns, fill=True):
+def _import_part_row(kind, what, cells, columns):
     data, bad = {}, {}
     for col in columns:
         try:
-            value = _import_cell(col["field"], cells.get(col["name"]) or (col["blank"] if fill else ""))
+            value = _import_cell(col["field"], cells.get(col["name"]) or col["blank"])
         except ValueError as e:
             bad[col["name"]] = str(e)
             continue
@@ -3887,83 +3872,64 @@ def _import_part_row(kind, what, cells, columns, fill=True):
 def _price_row(kind, number, cells, columns, state):
     form, errors = _import_part_row(kind, "prices", cells, columns)
     if errors:
-        return errors, None
-    bp, supplier, lead, code = (form.cleaned_data[k]
-                                for k in ("blueprint", "supplier", "lead_time_days", "supplier_code"))
-    if lead is not None:
-        first, given = state["leads"].setdefault((bp.pk, supplier.pk), (number, lead))
-        if given != lead:
-            return [("lead_time_days", _("Row %(row)d gives this supplier a different lead time.")
-                     % {"row": first})], None
-    if code:
-        first, given = state["codes"].setdefault((bp.pk, supplier.pk), (number, code))
-        if given != code:
-            return [("supplier_code", _("Row %(row)d gives this supplier a different supplier code.")
-                     % {"row": first})], None
-    moved = False
-    min_qty, price = form.cleaned_data["min_qty"], form.cleaned_data["unit_price"]
+        return errors
+    bp, supplier, lead, code, min_qty, price = (form.cleaned_data[k] for k in (
+        "blueprint", "supplier", "lead_time_days", "supplier_code", "min_qty", "unit_price"))
     option = bp.supplier_options.filter(supplier=supplier).first()
     if option is None:
         last = bp.supplier_options.aggregate(m=Max("position"))["m"] or 0
         option = BlueprintSupplier.objects.create(blueprint=bp, supplier=supplier, lead_time_days=lead or 0,
                                                   supplier_code=code, position=last + 1)
-        if min_qty != 1:
-            PriceTier.objects.create(blueprint_supplier=option, min_qty=1, unit_price=None)
-    elif (lead is not None and option.lead_time_days != lead) or (code and option.supplier_code != code):
-        if lead is not None:
-            option.lead_time_days = lead
-        if code:
-            option.supplier_code = code
-        option.save()
-        moved = True
-    tier = option.price_tiers.filter(min_qty=min_qty).first()
-    if tier is None:
-        PriceTier.objects.create(blueprint_supplier=option, min_qty=min_qty, unit_price=price)
-        outcome = "updated" if moved else "created"
-    elif price is not None and tier.unit_price != price:
-        tier.unit_price = price
-        tier.save()
-        outcome = "updated"
+        PriceTier.objects.create(blueprint_supplier=option, min_qty=1)
+        state["suppliers"][option.pk] = number
     else:
-        outcome = "updated" if moved else "unchanged"
-    if outcome != "unchanged":
-        state["touched"][bp.pk] = bp
-    return [], outcome
+        first = state["suppliers"].get(option.pk)
+        if lead is not None and lead != option.lead_time_days:
+            errors.append(("lead_time_days", _("Row %(row)d gives this supplier a different lead time.")
+                           % {"row": first} if first else
+                           _("An import cannot change the lead time of a supplier the blueprint already has. "
+                             "Leave it blank.")))
+        if code and code != option.supplier_code:
+            errors.append(("supplier_code", _("Row %(row)d gives this supplier a different supplier code.")
+                           % {"row": first} if first else
+                           _("An import cannot change the supplier code of a supplier the blueprint already has. "
+                             "Leave it blank.")))
+    tier = (option.price_tiers.filter(min_qty=min_qty).first()
+            or PriceTier(blueprint_supplier=option, min_qty=min_qty))
+    if tier.unit_price is not None:
+        errors.append(("min_qty", _("This supplier already has a price at this quantity.")))
+    if errors:
+        return errors
+    tier.unit_price = price
+    tier.save()
+    state["touched"][bp.pk] = bp
+    return []
 
 
 # Not saved here: _import_file saves state["fields"] once per owner.
 def _field_row(kind, cells, columns, state):
-    form, errors = _import_part_row(kind, "fields", cells, columns, fill=False)
+    form, errors = _import_part_row(kind, "fields", cells, columns)
     if errors:
-        return errors, None
-    bp, label = form.cleaned_data.get("blueprint"), form.cleaned_data["label"]
+        return errors
+    bp = form.cleaned_data.get("blueprint")
+    new = {name: form.cleaned_data[name] for name in ("label", "type", "options", "unique")}
     owner = bp or FieldSchema.load(kind)
     schema = state["fields"].get(owner.pk, getattr(owner, _import_schema_attr(owner)) or [])
-    at = next((i for i, f in enumerate(schema) if (f.get("label") or "").lower() == label.lower()),
-              len(schema))
-    old = schema[at] if at < len(schema) else None
-    given = {name: form.cleaned_data[name] for name in ("type", "options", "unique")
-             if cells.get(name)}
-    new = {**(old or {}), **given, "label": label}
-    ftype = new.get("type") or "text"
+    if any((f.get("label") or "").lower() == new["label"].lower() for f in schema):
+        return [("label", _("A field with this label already exists."))]
 
-    # Refused only when the file gives it: one kept from the stored field is dropped as the tab does.
+    # Refused here, as parse_definitions drops either one without a word.
     errors = [(name, msg) for name, msg, fits in (
-        ("options", _("Only a radio or dropdown field has options."), ftype in custom_fields.HAS_OPTIONS),
-        ("unique", _("Only a text field can be unique."), ftype == "text")) if given.get(name) and not fits]
+        ("options", _("Only a radio or dropdown field has options."), new["type"] in custom_fields.HAS_OPTIONS),
+        ("unique", _("Only a text field can be unique."), new["type"] == "text")) if new[name] and not fits]
     if errors:
-        return errors, None
-    schema, error = custom_fields.parse_definitions(json.dumps([*schema[:at], new, *schema[at + 1:]]))
+        return errors
+    schema, error = custom_fields.parse_definitions(json.dumps([*schema, new]))
     if error:
-        return [("options", error)], None
-    if old is not None and (custom_fields.definition_signature([old])
-                            == custom_fields.definition_signature([schema[at]])):
-        return [], "unchanged"
+        return [("options", error)]
     state["fields"][owner.pk] = schema
     state["touched"][owner.pk] = owner
-    filled = (_SCHEMA_BLUEPRINTS[bp._meta.model_name][1].objects.filter(blueprint=bp) if bp
-              else _SCHEMA_ENTITIES[kind][0].objects.all())
-    return [], ("updated" if old is not None or filled.exists() else "created")
+    return []
 
 
 def _import_schema_attr(owner):
@@ -3973,65 +3939,60 @@ def _import_schema_attr(owner):
 def _material_row(kind, cells, columns):
     form, errors = _import_part_row(kind, "materials", cells, columns)
     if errors:
-        return errors, None
+        return errors
     blueprint, item_bp, amount = (form.cleaned_data[k] for k in ("assembly_blueprint", "item_blueprint", "amount"))
-    line = blueprint.materials.filter(item_blueprint=item_bp).first()
-    if line is not None:
-        if line.qty == amount:
-            return [], "unchanged"
-        line.qty = amount
-        line.save()
-        return [], "updated"
+    if blueprint.materials.filter(item_blueprint=item_bp).exists():
+        return [("item_blueprint_name", _("This blueprint is already added."))]
     last = blueprint.materials.aggregate(m=Max("position"))["m"] or 0
     BlueprintMaterial.objects.create(assembly_blueprint=blueprint, item_blueprint=item_bp, qty=amount,
                                      position=last + 1)
     log_activity(blueprint, Verb.EDITED, "asks_for_added", target=item_bp, n=item_bp.name)
-    return [], "created"
+    return []
 
 
 def _member_row(kind, cells, columns):
     form, errors = _import_part_row(kind, "members", cells, columns)
     if errors:
-        return errors, None
+        return errors
     assembly, item, n = (form.cleaned_data[k] for k in ("assembly", "item", "quantity"))
     if item.is_individual and n != 1:
-        return [("quantity", _("An individual item is one unit. Enter 1."))], None
+        return [("quantity", _("An individual item is one unit. Enter 1."))]
     refusal, _done = _add_member(assembly, item, str(n))
-    return ([(None, refusal)], None) if refusal else ([], "created")
+    return [(None, refusal)] if refusal else []
 
 
 def _missing_row(kind, cells, columns):
     form, errors = _import_part_row(kind, "missing", cells, columns)
     if errors:
-        return errors, None
+        return errors
     assembly, bp, n, location = (form.cleaned_data[k] for k in (
         "assembly", "item_blueprint", "quantity", "warehouse_location"))
 
     # Security: creating stock takes Items, as Auto create missing items does.
     user = get_current_user()
     if user is None or not user.can_edit("items"):
-        return [("item_blueprint_name", _("Creating new items needs Create/Edit on Items."))], None
+        return [("item_blueprint_name", _("Creating new items needs Create/Edit on Items."))]
     demand = _material_shortfall(assembly, bp)
     if demand is None:
         return [("item_blueprint_name", _("This assembly's blueprint does not ask for %(name)s. Add it to the "
-                                "blueprint first.") % {"name": bp.name})], None
+                                "blueprint first.") % {"name": bp.name})]
     need, have, short = demand
     unit = "" if bp.is_individual else " %s" % bp.unit
     if bp.fractional(n):
-        return [("quantity", _("Enter a whole number."))], None
+        return [("quantity", _("Enter a whole number."))]
     if short <= 0:
         return [(None, _("%(name)s is already in: the build needs %(need)s%(unit)s and has %(have)s%(unit)s.")
-                 % {"name": bp.name, "need": qty(need), "have": qty(have), "unit": unit})], None
+                 % {"name": bp.name, "need": qty(need), "have": qty(have), "unit": unit})]
     if n > short:
         return [("quantity", _("The build needs only %(short)s%(unit)s more of %(name)s.")
-                 % {"short": qty(short), "unit": unit, "name": bp.name})], None
+                 % {"short": qty(short), "unit": unit, "name": bp.name})]
     location = location or _invoice_default_location(warehouse_only=True)
     if bp.is_individual:
         for _i in range(int(n)):
             _create_member(bp, assembly, location)
     else:
         _create_lot_stock(bp, assembly, n, location)
-    return [], "created"
+    return []
 
 
 # ---------------------------------------------------------------------------
@@ -4103,14 +4064,14 @@ def _line_rules(template):
 def _line_row(kind, template, number, cells, columns, state):
     form, errors = _import_part_row(kind, template, cells, columns)
     if errors:
-        return errors, None
+        return errors
     invoice, name, assembly_name, text, bp, n, paid, location = (form.cleaned_data[k] for k in (
         "invoice", "item_name", "assembly_name", "description", "blueprint", "quantity", "unit_price",
         "warehouse_location"))
     _label, tab, reads = _LINE_TEMPLATES[template]
     sale = invoice.is_sale
     if tab in _STOCK_TABS and tab not in _add_tabs(invoice):
-        return [("invoice_name", "%s: %s." % (invoice.display_name, _off_tab(invoice)))], None
+        return [("invoice_name", "%s: %s." % (invoice.display_name, _off_tab(invoice)))]
     needed = {"item_name": _("Enter the name of the item to link."),
               "assembly_name": _("Enter the name of the assembly to sell."),
               "description": _("Describe the item."),
@@ -4119,47 +4080,47 @@ def _line_row(kind, template, number, cells, columns, state):
               "unit_price": _("Enter the unit price.")}
     missing = [(c, needed[c]) for c, must in reads.items() if must and not cells.get(c)]
     if missing:
-        return missing, None
+        return missing
     why = _sale_perm(get_current_user(), tab) if sale and tab in _STOCK_TABS else ""
     if why:
-        return [(None, why)], None
+        return [(None, why)]
     if sale and tab in (InvoiceLine.Kind.EXISTING, _ASSEMBLY_TAB) and _sale_place(invoice) is None:
-        return [("invoice_name", _no_place(invoice))], None
+        return [("invoice_name", _no_place(invoice))]
     picked, pile, line_kind, abp = (), None, tab, None
     if tab == InvoiceLine.Kind.NEW:
         if bp.fractional(n):
-            return [("quantity", _("Enter a whole number."))], None
+            return [("quantity", _("Enter a whole number."))]
     elif tab == _ASSEMBLY_TAB:
         found = Assembly.objects.select_related("blueprint").filter(name__iexact=assembly_name).first()
         if found is None:
-            return [("assembly_name", _('There is no assembly "%(value)s".') % {"value": assembly_name})], None
+            return [("assembly_name", _('There is no assembly "%(value)s".') % {"value": assembly_name})]
         if not _sale_assemblies("").filter(pk=found.pk).exists():
             return [("assembly_name", (_("%(a)s is already sold.") if found.sale_line_id
-                                       else _("%(a)s is not completed.")) % {"a": found.display_name})], None
+                                       else _("%(a)s is not completed.")) % {"a": found.display_name})]
         abp, line_kind, picked, n = found.blueprint, InvoiceLine.Kind.EXISTING, [found.pk], Decimal("1")
     elif tab in (InvoiceLine.Kind.EXISTING, _LOT_TAB):
         item = Item.objects.select_related("blueprint").filter(name__iexact=name).first()
         if item is None:
-            return [("item_name", _('There is no item "%(value)s".') % {"value": name})], None
+            return [("item_name", _('There is no item "%(value)s".') % {"value": name})]
         if item.is_individual == (tab == _LOT_TAB):
             other = _LINE_TEMPLATES["existing" if item.is_individual else "lot"][0]
             return [("item_name", (_('%(item)s is an individual item. Use the "%(template)s" template.')
                                    if item.is_individual else
                                    _('%(item)s is a lot. Use the "%(template)s" template.'))
-                     % {"item": item.display_name, "template": other})], None
+                     % {"item": item.display_name, "template": other})]
         bp, line_kind = item.blueprint, InvoiceLine.Kind.EXISTING
         if tab == _LOT_TAB:
             pile = (_sale_lots("") if sale else _lot_piles()).filter(pk=item.pk).first()
             if bp.fractional(n):
-                return [("quantity", _("Enter a whole number."))], None
+                return [("quantity", _("Enter a whole number."))]
             if sale and (pile is None or n > pile.stock):
-                return [("quantity", _("Only %(q)s on hand") % {"q": qty(pile.stock if pile else 0)})], None
+                return [("quantity", _("Only %(q)s on hand") % {"q": qty(pile.stock if pile else 0)})]
             if not sale and n > pile.room:
-                return [("quantity", _lot_room_left(pile))], None
+                return [("quantity", _lot_room_left(pile))]
         elif sale and not _sale_candidates("").filter(pk=item.pk).exists():
-            return [("item_name", _unsellable(item))], None
+            return [("item_name", _unsellable(item))]
         elif not sale and not _line_candidates(invoice, "").filter(pk=item.pk).exists():
-            return [("item_name", _("%(item)s is already on an invoice.") % {"item": item.display_name})], None
+            return [("item_name", _("%(item)s is already on an invoice.") % {"item": item.display_name})]
         else:
             picked, n = [item.pk], Decimal("1")
     into = _merge_target(invoice, line_kind, bp, pile, location, abp)
@@ -4173,28 +4134,26 @@ def _line_row(kind, template, number, cells, columns, state):
         else:
             msg = _("%(what)s is already on this invoice at %(price)s. A row adding to it must give the "
                     "same price.") % {"what": into.label, "price": price(into.unit_price)}
-        return [("unit_price", msg)], None
-    line, merged = _save_line(invoice, line_kind, bp, n, text=text, picked=picked,
-                              paid=paid, pile=pile, location=location, abp=abp)
-    if not merged:
-        state["made"].add(line.pk)
+        return [("unit_price", msg)]
+    line = _save_line(invoice, line_kind, bp, n, text=text, picked=picked,
+                      paid=paid, pile=pile, location=location, abp=abp)[0]
     state["priced"].setdefault(line.pk, number)
-    return [], "created" if line.pk in state["made"] else "updated"
+    return []
 
 
 # An invoice holds one shipping line and one VAT line, as the Add shipping and Add VAT buttons allow.
 def _vat_shipping_row(kind, cells, columns):
     form, errors = _import_part_row(kind, "vat_shipping", cells, columns)
     if errors:
-        return errors, None
+        return errors
     invoice, shipping, vat = (form.cleaned_data[k] for k in ("invoice", "shipping", "vat"))
     if shipping is None and vat is None:
-        return [(None, _("Enter shipping or VAT."))], None
+        return [(None, _("Enter shipping or VAT."))]
     taken = [(column, _line_taken(line_kind)) for column, line_kind, given in (
         ("shipping", InvoiceLine.Kind.SHIPPING, shipping), ("vat", InvoiceLine.Kind.VAT, vat))
         if given is not None and invoice.lines.filter(kind=line_kind).exists()]
     if taken:
-        return taken, None
+        return taken
     if shipping is not None:
         _save_line(invoice, InvoiceLine.Kind.SHIPPING, None, Decimal("1"), paid=shipping)
 
@@ -4202,69 +4161,32 @@ def _vat_shipping_row(kind, cells, columns):
     if vat is not None:
         amount, rate = vat
         _save_line(invoice, InvoiceLine.Kind.VAT, None, Decimal("1"), paid=amount, vat_rate=rate)
-    return [], "created"
+    return []
 
 
 # ---------------------------------------------------------------------------
-# Permission and checklist rows
+# Checklist rows
 # ---------------------------------------------------------------------------
-
-# The Permissions tab's guards, re-checked per row, so a file gets no further than the tab would.
-def _permission_row(kind, cells, columns, state):
-    form, errors = _import_part_row(kind, "permissions", cells, columns, fill=False)
-    if errors:
-        return errors, None
-    target, said = form.cleaned_data["email"], form.cleaned_data["admin"]
-    admin = said == "true" if said else target.is_superuser
-    rungs = {area: PermissionImportForm.RUNGS[form.cleaned_data[area]]
-             for area, _label in perms.AREAS if form.cleaned_data[area]}
-    if admin and rungs:
-        return [(area, _("An administrator already has every permission. Leave this blank, or set admin "
-                         "to false.")) for area in rungs], None
-    changed = {perms.FIELD[area]: level for area, level in rungs.items()
-               if getattr(target, perms.FIELD[area]) != level}
-    if admin != target.is_superuser:
-        changed["is_superuser"] = admin
-    if not changed:
-        return [], "unchanged"
-    actor = get_current_user()
-    grant = _user_block(actor, target, "grant")
-    if grant:
-        return [(None, " ".join(grant))], None
-    demote = _user_block(actor, target, "demote") if target.is_superuser and not admin else None
-    if demote:
-        return [("admin", " ".join(demote))], None
-    for name, value in changed.items():
-        setattr(target, name, value)
-    state["touched"][target.pk] = target
-    return [], "updated"
-
 
 # Not saved here: _import_file saves state["checklists"] once per record.
 def _checklist_row(kind, cells, columns, state):
-    form, errors = _import_part_row(kind, "checklist", cells, columns, fill=False)
+    form, errors = _import_part_row(kind, "checklist", cells, columns)
     if errors:
-        return errors, None
+        return errors
     record, text, done = (form.cleaned_data[k] for k in ("maintenance", "text", "done"))
-    rows = state["checklists"].setdefault(record.pk, [dict(r) for r in record.checklist or []])
-    entry = next((r for r in rows if r["text"].lower() == text.lower()), None)
-    if entry is None:
-        rows.append({"text": text, "done": done})
-        outcome = "created"
-    elif not cells.get("done") or entry["done"] == done:
-        return [], "unchanged"
-    else:
-        entry["done"] = done
-        outcome = "updated"
+    rows = state["checklists"].setdefault(record.pk, list(record.checklist or []))
+    if any(r["text"].lower() == text.lower() for r in rows):
+        return [("text", _("This text is already on the checklist."))]
+    rows.append({"text": text, "done": done})
     state["touched"][record.pk] = record
-    return [], outcome
+    return []
 
 
 # ---------------------------------------------------------------------------
 # Running an import
 # ---------------------------------------------------------------------------
 
-# A record named twice is refused: the repeat would quietly update what its first appearance wrote.
+# A record named twice is refused with its first row's number, or it would read as one that already existed.
 def _import_key(kind, what, cells):
     if what == "prices":
         try:
@@ -4302,12 +4224,11 @@ def _import_key(kind, what, cells):
     return (cells.get(key) or "").lower() or None, key, repeat
 
 
-def _import_file(kind, upload, what, columns, confirmed):
-    counts = {"created": 0, "updated": 0, "unchanged": 0}
+def _import_file(kind, upload, what, columns):
     try:
         header, rows = csv_import.read(upload)
     except csv_import.CsvError as e:
-        return [(None, None, str(e))], counts, []
+        return [(None, None, str(e))], 0, []
     names = {c["name"] for c in columns}
     errors = [(1, name, _("Unknown column. The template lists the columns this import takes."))
               for name in header if name not in names]
@@ -4315,10 +4236,9 @@ def _import_file(kind, upload, what, columns, confirmed):
                if c["required"] and c["field"] is not None and c["name"] not in header]
     errors += [(1, name, _("This column is required.")) for name in missing]
     if errors:
-        return errors, counts, []
+        return errors, 0, []
     seen = {}
-    state = {"leads": {}, "codes": {}, "touched": {}, "fields": {}, "checklists": {}, "priced": {},
-             "made": set(), "accounts": []}
+    state = {"suppliers": {}, "touched": {}, "fields": {}, "checklists": {}, "priced": {}, "accounts": []}
 
     # All or nothing: every row is tried, so one pass reports every problem, and any problem rolls back.
     with transaction.atomic():
@@ -4333,51 +4253,41 @@ def _import_file(kind, upload, what, columns, confirmed):
                 # A savepoint per row, so a constraint the forms do not check fails the row, not the file.
                 with transaction.atomic():
                     if what == "prices":
-                        found, outcome = _price_row(kind, number, cells, columns, state)
+                        found = _price_row(kind, number, cells, columns, state)
                     elif what == "fields":
-                        found, outcome = _field_row(kind, cells, columns, state)
+                        found = _field_row(kind, cells, columns, state)
                     elif what == "materials":
-                        found, outcome = _material_row(kind, cells, columns)
+                        found = _material_row(kind, cells, columns)
                     elif what == "members":
-                        found, outcome = _member_row(kind, cells, columns)
+                        found = _member_row(kind, cells, columns)
                     elif what == "missing":
-                        found, outcome = _missing_row(kind, cells, columns)
+                        found = _missing_row(kind, cells, columns)
                     elif what == "vat_shipping":
-                        found, outcome = _vat_shipping_row(kind, cells, columns)
+                        found = _vat_shipping_row(kind, cells, columns)
                     elif what in _LINE_TEMPLATES:
-                        found, outcome = _line_row(kind, what, number, cells, columns, state)
+                        found = _line_row(kind, what, number, cells, columns, state)
                     elif what == "checklist":
-                        found, outcome = _checklist_row(kind, cells, columns, state)
-                    elif what == "permissions":
-                        found, outcome = _permission_row(kind, cells, columns, state)
+                        found = _checklist_row(kind, cells, columns, state)
                     else:
-                        found, outcome = _import_row(kind, cells, columns, state)
+                        found = _import_row(kind, cells, columns, state)
             except IntegrityError:
-                found, outcome = [(None, _("This row clashes with a record that already exists."))], None
+                found = [(None, _("This row clashes with a record that already exists."))]
             errors += [(number, col, msg) for col, msg in found]
-            if outcome:
-                counts[outcome] += 1
+        if errors:
+            transaction.set_rollback(True)
+            return errors, 0, []
 
         # One save and one history row per owner; a list's own schema logs none, as its page does not.
         for owner in state["touched"].values():
             if what == "fields":
-                before = getattr(owner, _import_schema_attr(owner)) or []
                 setattr(owner, _import_schema_attr(owner), state["fields"][owner.pk])
-                model = (_SCHEMA_BLUEPRINTS[owner._meta.model_name][1] if not isinstance(owner, FieldSchema)
-                         else _SCHEMA_ENTITIES[kind][0])
-                filled = getattr(model, "all_objects", model.objects).all()
-                if not isinstance(owner, FieldSchema):
-                    filled = filled.filter(blueprint=owner)
-                _clear_non_dates(filled, before, state["fields"][owner.pk])
             elif what == "checklist":
                 owner.checklist = state["checklists"][owner.pk]
             if what != "prices":
                 owner.save()
             if not isinstance(owner, FieldSchema):
                 log_activity(owner, Verb.EDITED, "edited", **_bulk_params([_IMPORT_LOGGED[what]], []))
-        if errors or (counts["updated"] and not confirmed):
-            transaction.set_rollback(True)
-    return errors, counts, state["accounts"]
+    return [], len(rows), state["accounts"]
 
 
 # As New user does, but one red toast for the whole file; every link is also on the account's Actions tab.
@@ -4416,29 +4326,21 @@ def import_csv(request, kind):
                         (_SECTIONS[kind][0], parts.get(what) if what != own else None,
                          blueprint.name if blueprint else None, variants.get(variant)) if label)
         return export.rows_response([[c["name"] for c in columns]], f"{stem}-template.csv")
-    errors, warning = [], ""
+    errors = []
     if request.method == "POST":
         every = (custom_fields.merge_definitions(
                      _import_blueprints(kind).values_list("custom_fields", flat=True))
                  if blueprinted else ())
-        confirmed = request.POST.get("confirm") == "1"
-        errors, counts, accounts = _import_file(kind, request.FILES.get("file"), what,
-                                                _import_columns(kind, every, what), confirmed)
+        errors, n, accounts = _import_file(kind, request.FILES.get("file"), what, _import_columns(kind, every, what))
         if errors:
             fail(request, _("Nothing imported"))
-        elif counts["updated"] and not confirmed:
-            warning = ngettext("This import will also update one existing row.",
-                               "This import will also update %(n)d existing rows.",
-                               counts["updated"]) % {"n": counts["updated"]}
         else:
-            n = counts["created"] + counts["updated"]
-            ok(request, ngettext("%(n)d row imported", "%(n)d rows imported", n) % {"n": n} if n
-               else _("Nothing changed"))
+            ok(request, ngettext("%(n)d row imported", "%(n)d rows imported", n) % {"n": n})
             if accounts:
                 _invite_imported(request, accounts)
             return _hx_redirect(request, spec["route"])
 
-    # A POST swaps the dialog's body alone, so the chosen file stays in its input for the slider.
+    # A POST swaps the dialog's body alone, so the chosen file stays in its input.
     return render(request, "inventory/_csv_import_body.html" if request.method == "POST"
                   else "inventory/_csv_import_modal.html", {
         "action": request.path,
@@ -4455,7 +4357,6 @@ def import_csv(request, kind):
         "columns": columns,
         "errors": errors[:_IMPORT_SHOWN],
         "more": max(0, len(errors) - _IMPORT_SHOWN),
-        "warning": warning,
     })
 
 

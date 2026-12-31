@@ -1013,7 +1013,6 @@ input[type="checkbox"].switch:disabled:checked { background: var(--primary); }
   to { transform: translateX(250%); }
 }
 .slide-confirm { margin-top: 14px; }
-.slide-confirm-warning { margin: 0 0 14px; color: var(--bad-text); font-size: 13px; }
 .slide-confirm-track {
   --slide: 0;
   position: relative; height: 44px; border-radius: 22px; overflow: hidden;

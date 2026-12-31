@@ -122,6 +122,6 @@ Check a few records after changing a field's type or options.
 | **Export filtered rows** | The custom field columns the table shows; checkboxes as `true` or `false`. See [Export](../basics/tables.md#export). |
 | **Edit multiple** | The fields, on **Invoices** and **Maintenance**, and on items and assemblies when every selected row uses the same blueprint. Unique fields only when one row is selected. See [Edit multiple](../basics/tables.md#edit). |
 | **History** | Edits name the fields that changed, by label. |
-| Import from CSV | A `cf_` column per field, and a **Custom fields** template to create or change the fields themselves. See [Import from CSV](../basics/import.md#custom-fields). |
+| Import from CSV | A `cf_` column per field, and a **Custom fields** template to add fields. See [Import from CSV](../basics/import.md#custom-fields). |
 
 QR labels do not show custom fields; they carry only the code and the ID.

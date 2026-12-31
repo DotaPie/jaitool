@@ -74,7 +74,7 @@ class ImportTestCase(TestCase):
     def setUp(self):
         self.client.force_login(self.admin)
 
-    def _import(self, kind, rows=None, what="", confirm=False, raw=None):
+    def _import(self, kind, rows=None, what="", raw=None):
         # A toast waits in the session until a full page shows it: drop earlier ones, so a check reads only this one's.
         session = self.client.session
         session.pop("_messages", None)
@@ -82,8 +82,6 @@ class ImportTestCase(TestCase):
         data = {"file": SimpleUploadedFile("import.csv", raw if raw is not None else _csv(rows), "text/csv")}
         if what:
             data["what"] = what
-        if confirm:
-            data["confirm"] = "1"
         return self.client.post(_route(kind), data)
 
     def _errors(self, resp):
@@ -92,8 +90,7 @@ class ImportTestCase(TestCase):
         return [(row, column, str(msg)) for row, column, msg in resp.context["errors"]]
 
     def assertImported(self, resp, n):
-        warning = resp.context.get("warning") if resp.context else ""
-        self.assertEqual(resp.status_code, 302, (self._errors(resp), warning, _toasts(resp)))
+        self.assertEqual(resp.status_code, 302, (self._errors(resp), _toasts(resp)))
         self.assertIn("%d row%s imported" % (n, "" if n == 1 else "s"), _toasts(resp))
 
     def assertRefused(self, resp, *errors):
@@ -246,47 +243,102 @@ class PartImportTests(ImportTestCase):
         self.assertImported(self._import("lot_blueprints", rows, what="prices"), 1)
         self.assertEqual(self._tiers(self.screw), (0, "", {Decimal("1"): None, Decimal("100"): Decimal("0.05")}))
 
-    def test_changing_a_price_waits_for_confirmation(self):
-        option = BlueprintSupplier.objects.create(blueprint=self.sensor, supplier=self.acme)
-        PriceTier.objects.create(blueprint_supplier=option, min_qty=1, unit_price=Decimal("2.50"))
-        rows = [["item_blueprint_name", "supplier_name", "unit_price"], ["Sensor", "Acme", "3"]]
-        resp = self._import("individual_blueprints", rows, what="prices")
-        self.assertEqual((resp.status_code, resp.context["warning"]),
-                         (200, "This import will also update one existing row."))
-        self.assertEqual(self._tiers(self.sensor)[2], {Decimal("1"): Decimal("2.5")})
-        self.assertImported(self._import("individual_blueprints", rows, what="prices", confirm=True), 1)
-        self.assertEqual(self._tiers(self.sensor)[2], {Decimal("1"): Decimal("3")})
+    def test_a_later_row_may_give_a_new_supplier_its_tier_at_one(self):
+        rows = [["item_blueprint_name", "supplier_name", "min_qty", "unit_price"],
+                ["Screw", "Acme", "100", "0.05"], ["Screw", "Acme", "1", "0.08"]]
+        self.assertImported(self._import("lot_blueprints", rows, what="prices"), 2)
+        self.assertEqual(self._tiers(self.screw)[2], {Decimal("1"): Decimal("0.08"), Decimal("100"): Decimal("0.05")})
 
-    # A field added where rows exist counts as an update to them, so it waits for confirmation.
+    def test_rows_of_a_new_supplier_must_agree(self):
+        rows = [["item_blueprint_name", "supplier_name", "lead_time_days", "supplier_code", "min_qty"],
+                ["Sensor", "Acme", "5", "AC-1", "1"], ["Sensor", "Acme", "", "", "10"], ["Sensor", "Acme", "7", "AC-2", "20"]]
+        self.assertRefused(self._import("individual_blueprints", rows, what="prices"),
+                           (4, "lead_time_days", "Row 2 gives this supplier a different lead time."),
+                           (4, "supplier_code", "Row 2 gives this supplier a different supplier code."))
+        self.assertFalse(BlueprintSupplier.objects.exists())
+
+    def test_prices_add_to_a_supplier_and_never_change_it(self):
+        option = BlueprintSupplier.objects.create(blueprint=self.sensor, supplier=self.acme, lead_time_days=5)
+        PriceTier.objects.create(blueprint_supplier=option, min_qty=1, unit_price=Decimal("2.50"))
+        header = ["item_blueprint_name", "supplier_name", "lead_time_days", "supplier_code", "min_qty", "unit_price"]
+        self.assertRefused(
+            self._import("individual_blueprints", [header, ["Sensor", "Acme", "", "", "", "3"]], what="prices"),
+            (2, "min_qty", "This supplier already has a price at this quantity."))
+        self.assertRefused(
+            self._import("individual_blueprints", [header, ["Sensor", "Acme", "7", "AC-1", "10", "2"]], what="prices"),
+            (2, "lead_time_days", "An import cannot change the lead time of a supplier the blueprint already has. "
+                                  "Leave it blank."),
+            (2, "supplier_code", "An import cannot change the supplier code of a supplier the blueprint already has. "
+                                 "Leave it blank."))
+        self.assertEqual(self._tiers(self.sensor), (5, "", {Decimal("1"): Decimal("2.5")}))
+
+        rows = [header, ["Sensor", "Acme", "", "", "10", "2"], ["Sensor", "Acme", "5", "", "20", "1.5"]]
+        self.assertImported(self._import("individual_blueprints", rows, what="prices"), 2)
+        self.assertEqual(self._tiers(self.sensor), (5, "", {Decimal("1"): Decimal("2.5"), Decimal("10"): Decimal("2"),
+                                                            Decimal("20"): Decimal("1.5")}))
+
+    def test_prices_fill_in_a_tier_without_one(self):
+        option = BlueprintSupplier.objects.create(blueprint=self.sensor, supplier=self.acme, lead_time_days=5)
+        for min_qty in (1, 10):
+            PriceTier.objects.create(blueprint_supplier=option, min_qty=min_qty)
+        header = ["item_blueprint_name", "supplier_name", "min_qty", "unit_price"]
+        rows = [header, ["Sensor", "Acme", "", "2.50"], ["Sensor", "Acme", "10", "2"]]
+        self.assertImported(self._import("individual_blueprints", rows, what="prices"), 2)
+        filled = (5, "", {Decimal("1"): Decimal("2.5"), Decimal("10"): Decimal("2")})
+        self.assertEqual(self._tiers(self.sensor), filled)
+        self.assertEqual(option.price_tiers.count(), 2)
+
+        for price in ("2.50", "3", ""):
+            self.assertRefused(
+                self._import("individual_blueprints", [header, ["Sensor", "Acme", "1", price]], what="prices"),
+                (2, "min_qty", "This supplier already has a price at this quantity."))
+        self.assertEqual(self._tiers(self.sensor), filled)
+
     def test_blueprint_custom_fields(self):
-        rows = [["item_blueprint_name", "label", "type", "options"], ["Sensor", "Colour", "dropdown", "Red|Blue"]]
-        self.assertEqual(self._import("individual_blueprints", rows, what="fields").context["warning"],
-                         "This import will also update one existing row.")
-        self.assertImported(self._import("individual_blueprints", rows, what="fields", confirm=True), 1)
+        rows = [["item_blueprint_name", "label", "type", "options"], ["Sensor", "Colour", "dropdown", "Red|Blue"],
+                ["Sensor", "Batch", "", ""]]
+        self.assertImported(self._import("individual_blueprints", rows, what="fields"), 2)
         self.sensor.refresh_from_db()
-        self.assertEqual(self.sensor.custom_fields, [SERIAL, {"key": "colour", "label": "Colour", "type": "dropdown",
-                                                              "options": ["Red", "Blue"], "unique": False}])
+        fields = [SERIAL, {"key": "colour", "label": "Colour", "type": "dropdown", "options": ["Red", "Blue"],
+                           "unique": False},
+                  {"key": "batch", "label": "Batch", "type": "text", "options": [], "unique": False}]
+        self.assertEqual(self.sensor.custom_fields, fields)
+
+        rows = [["item_blueprint_name", "label", "type"], ["Sensor", "serial", "date"]]
+        self.assertRefused(self._import("individual_blueprints", rows, what="fields"),
+                           (2, "label", "A field with this label already exists."))
+        self.sensor.refresh_from_db()
+        self.assertEqual(self.sensor.custom_fields, fields)
 
         rows = [["item_blueprint_name", "label", "type"], ["Screw", "Batch date", "date"]]
-        self.assertImported(self._import("lot_blueprints", rows, what="fields", confirm=True), 1)
+        self.assertImported(self._import("lot_blueprints", rows, what="fields"), 1)
         self.screw.refresh_from_db()
         self.assertEqual([(f["key"], f["type"]) for f in self.screw.custom_fields], [("batch_date", "date")])
 
         rows = [["assembly_blueprint_name", "label", "type"], ["Kit", "Tested", "checkbox"]]
-        self.assertImported(self._import("assemblyblueprint", rows, what="fields", confirm=True), 1)
+        self.assertImported(self._import("assemblyblueprint", rows, what="fields"), 1)
         self.kit.refresh_from_db()
         self.assertEqual([(f["key"], f["type"]) for f in self.kit.custom_fields], [("tested", "checkbox")])
+
+    def test_a_custom_field_takes_only_what_its_type_reads(self):
+        rows = [["label", "type", "options", "unique"], ["Grade", "", "A|B", ""], ["Tested", "checkbox", "", "true"]]
+        self.assertRefused(self._import("category", rows, what="fields"),
+                           (2, "options", "Only a radio or dropdown field has options."),
+                           (3, "unique", "Only a text field can be unique."))
 
     def test_list_custom_fields(self):
         for kind in views._SCHEMA_ENTITIES:
             with self.subTest(kind=kind):
                 rows = [["label", "type", "options"], ["Grade", "radio", "A|B"]]
-                self.assertImported(self._import(kind, rows, what="fields", confirm=True), 1)
-                self.assertEqual(FieldSchema.load(kind).fields, [{"key": "grade", "label": "Grade", "type": "radio",
-                                                                  "options": ["A", "B"], "unique": False}])
+                fields = [{"key": "grade", "label": "Grade", "type": "radio", "options": ["A", "B"], "unique": False}]
+                self.assertImported(self._import(kind, rows, what="fields"), 1)
+                self.assertEqual(FieldSchema.load(kind).fields, fields)
+                self.assertRefused(self._import(kind, [["label", "type"], ["GRADE", "text"]], what="fields"),
+                                   (2, "label", "A field with this label already exists."))
+                self.assertEqual(FieldSchema.load(kind).fields, fields)
 
     def test_a_list_custom_field_takes_values_on_import(self):
-        self._import("category", [["label", "type", "options"], ["Grade", "radio", "A|B"]], what="fields", confirm=True)
+        self._import("category", [["label", "type", "options"], ["Grade", "radio", "A|B"]], what="fields")
         self.assertImported(self._import("category", [["name", "cf_grade"], ["Bolts", "B"]]), 1)
         self.assertEqual(Category.objects.get(name="Bolts").field_values["grade"], "B")
         resp = self._import("category", [["name", "cf_grade"], ["Nuts", "C"]])
@@ -299,10 +351,9 @@ class PartImportTests(ImportTestCase):
         self.assertEqual(BlueprintMaterial.objects.get(assembly_blueprint=self.kit, item_blueprint=washer).qty, 4)
 
         rows = [["assembly_blueprint_name", "item_blueprint_name", "amount"], ["Kit", "Screw", "20"]]
-        self.assertEqual(self._import("assemblyblueprint", rows, what="materials").context["warning"],
-                         "This import will also update one existing row.")
-        self.assertImported(self._import("assemblyblueprint", rows, what="materials", confirm=True), 1)
-        self.assertEqual(BlueprintMaterial.objects.get(assembly_blueprint=self.kit, item_blueprint=self.screw).qty, 20)
+        self.assertRefused(self._import("assemblyblueprint", rows, what="materials"),
+                           (2, "item_blueprint_name", "This blueprint is already added."))
+        self.assertEqual(BlueprintMaterial.objects.get(assembly_blueprint=self.kit, item_blueprint=self.screw).qty, 10)
 
     def test_members(self):
         rows = [["assembly_name", "item_name", "quantity"], ["Kit 1", "Sensor A", "1"], ["Kit 1", "Screw lot", "10"]]
@@ -350,6 +401,15 @@ class PartImportTests(ImportTestCase):
         self.assertImported(self._import("invoice", rows, what="lot"), 1)
         line = self._lines(lot_item=self.screw_lot).get()
         self.assertEqual((line.qty, line.unit_price), (30, Decimal("0.1")))
+
+    def test_a_row_adds_to_a_line_at_its_price_only(self):
+        header = ["invoice_name", "item_name", "quantity", "unit_price"]
+        self.assertImported(self._import("invoice", [header, ["INV-1", "Screw lot", "30", "2"]], what="lot"), 1)
+        self.assertImported(self._import("invoice", [header, ["INV-1", "Screw lot", "20", "2"]], what="lot"), 1)
+        resp = self._import("invoice", [header, ["INV-1", "Screw lot", "10", "3"]], what="lot")
+        self.assertEqual([(row, column) for row, column, _msg in self._errors(resp)], [(2, "unit_price")])
+        line = self._lines(lot_item=self.screw_lot).get()
+        self.assertEqual((line.qty, line.unit_price), (50, 2))
 
     def test_a_sale_links_stock_that_exists_and_sends_it_to_its_place(self):
         sale = Invoice.objects.create(name="SALE-1", type=Invoice.Type.SALE, partner=self.customer,
@@ -462,26 +522,10 @@ class PartImportTests(ImportTestCase):
                                                   {"text": "Clean filter", "done": False}])
 
         rows = [["maintenance_name", "text", "done"], ["Service 1", "clean filter", "true"]]
-        self.assertImported(self._import("maintenance", rows, what="checklist", confirm=True), 1)
+        self.assertRefused(self._import("maintenance", rows, what="checklist"),
+                           (2, "text", "This text is already on the checklist."))
         self.service.refresh_from_db()
-        self.assertEqual(self.service.checklist[1], {"text": "Clean filter", "done": True})
-
-    def test_permissions(self):
-        rows = [["email", "items", "invoices"], ["alice@example.com", "edit", "view"]]
-        self.assertEqual(self._import("user", rows, what="permissions").context["warning"],
-                         "This import will also update one existing row.")
-        self.alice.refresh_from_db()
-        self.assertEqual(self.alice.level("items"), Level.NONE)
-        self.assertImported(self._import("user", rows, what="permissions", confirm=True), 1)
-        self.alice.refresh_from_db()
-        self.assertEqual((self.alice.level("items"), self.alice.level("invoices")), (Level.EDIT, Level.VIEW))
-
-    def test_an_admin_row_takes_no_levels(self):
-        rows = [["email", "admin", "items"], ["alice@example.com", "true", "edit"]]
-        resp = self._import("user", rows, what="permissions", confirm=True)
-        self.assertEqual([(row, column) for row, column, _msg in self._errors(resp)], [(2, "items")])
-        self.alice.refresh_from_db()
-        self.assertFalse(self.alice.is_superuser)
+        self.assertEqual(self.service.checklist[1], {"text": "Clean filter", "done": False})
 
 
 class ImportRuleTests(ImportTestCase):

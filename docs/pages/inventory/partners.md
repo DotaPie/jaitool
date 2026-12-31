@@ -174,7 +174,7 @@ See [Custom fields](custom-fields.md).
 In the **Import** window, **Select template** picks what the file holds:
 
 - **Partners**: one new partner per row.
-- **Custom fields**: the custom field definitions of the list (see [Custom fields](custom-fields.md)).
+- **Custom fields**: one new custom field of the list per row (see [Custom fields](custom-fields.md)).
 
 The **Partners** template has these columns:
 
