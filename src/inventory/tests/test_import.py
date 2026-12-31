@@ -232,14 +232,6 @@ class RecordImportTests(ImportTestCase):
         self.assertEqual(set(three.maintainer_users.all()), {self.alice, self.admin})
         self.assertEqual((four.maintainer, four.maintainer_other), ("other", "Local electrician"))
 
-    def test_users(self):
-        rows = [["email", "first_name", "last_name"], ["carol@example.com", "Carol", "C"]]
-        self.assertImported(self._import("user", rows), 1)
-        carol = User.objects.get(email="carol@example.com")
-        self.assertFalse(carol.is_superuser)
-        self.assertFalse(carol.has_usable_password())
-        self.assertEqual(carol.level("items"), Level.NONE)
-
 
 class PartImportTests(ImportTestCase):
     def _tiers(self, blueprint):
@@ -342,7 +334,7 @@ class PartImportTests(ImportTestCase):
                            (3, "unique", "Only a text field can be unique."))
 
     def test_list_custom_fields(self):
-        for kind in views._SCHEMA_ENTITIES:
+        for kind in ("category", "partner", "location", "invoice", "maintenance"):
             with self.subTest(kind=kind):
                 rows = [["label", "type", "options"], ["Grade", "radio", "A|B"]]
                 fields = [{"key": "grade", "label": "Grade", "type": "radio", "options": ["A", "B"], "unique": False}]

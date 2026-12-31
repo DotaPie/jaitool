@@ -45,6 +45,27 @@ With a [filter](reference.md#list), here the items assigned to a user:
 {"count": 0, "page": 1, "pages": 1, "results": []}
 ```
 
+[Sorted](reference.md#list), here the overdue items, the longest overdue first:
+
+=== "Windows (cmd)"
+
+    ```bat
+    curl "%API%/items/?overdue=true&sort=due_date" -H "Authorization: Bearer %TOKEN%"
+    ```
+
+=== "Linux, macOS"
+
+    ```bash
+    curl "$API/items/?overdue=true&sort=due_date" -H "Authorization: Bearer $TOKEN"
+    ```
+
+```json
+{"count": 2, "page": 1, "pages": 1, "results": [
+  {"id": 131, "name": "Sensor #131", "assigned_to": "bob@example.com", "due_date": "2026-11-28"},
+  {"id": 118, "name": "Sensor #118", "assigned_to": "Site A", "due_date": "2026-12-15"}
+]}
+```
+
 One record:
 
 === "Windows (cmd)"
@@ -183,7 +204,7 @@ Uploads are sent as a form, one file per request.
  "address": "https://inventory.example.com/api/v1/items/142/gallery/1/"}
 ```
 
-`thumbnail/` instead of `gallery/` replaces the thumbnail.
+`thumbnail/` instead of `gallery/` replaces the thumbnail, and `categories/default-thumbnail/` a list's [default thumbnail](reference.md#default-thumbnail).
 `files/` adds a file, with an optional `note`:
 
 === "Windows (cmd)"

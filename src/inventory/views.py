@@ -3364,10 +3364,6 @@ _IMPORTS = {
                 "parts": {"rows": gettext_lazy("Partners"), "fields": gettext_lazy("Custom fields")}},
     "location": {"form": LocationForm, "area": "locations", "route": "inventory:location_list",
                  "parts": {"rows": gettext_lazy("Locations"), "fields": gettext_lazy("Custom fields")}},
-
-    # No area: the list is admin-only. Admin and the rungs are set on the Permissions tab.
-    "user": {"form": UserCreateForm, "area": None, "route": "inventory:user_list", "skip": {"is_superuser"},
-             "parts": {"rows": gettext_lazy("Users"), "fields": gettext_lazy("Custom fields")}},
 }
 
 # A CSV cannot carry a file, and a mode switch is never a column: the cell it governs says which.
@@ -3397,17 +3393,10 @@ _IMPORT_OWNED = {"members": ("assembly_name", "item_name"),
 _IMPORT_SHOWN = 100
 
 
-def _can_add_rows(user, spec):
-    if spec["area"] is None:
-        return user.is_active and user.is_superuser
-    return user.can_add(spec["area"])
-
-
 # Every import route is named after its list's, and so is a default thumbnail's.
 def _import_button(request, kind):
     spec = _IMPORTS[kind]
-    off = "" if _can_add_rows(request.user, spec) else (
-        perms.needs(perms.Level.EDIT, spec["area"]) if spec["area"] else perms.why(perms.Level.EDIT))
+    off = "" if request.user.can_add(spec["area"]) else perms.needs(perms.Level.EDIT, spec["area"])
     ctx = {"csv_import_url": reverse(spec["route"].replace("_list", "_import")), "csv_import_off": off}
     if kind in DEFAULT_THUMBNAIL_LISTS:
         ctx["thumbnail_url"] = reverse(spec["route"].replace("_list", "_thumbnail"))
@@ -3589,10 +3578,6 @@ def _import_rules(kind, what="", variant=""):
     rules = {}
     if kind in _IMPORT_BLUEPRINTED:
         rules["name"] = [_("Blank means <blueprint name> #<ID>")]
-    if kind == "user":
-        rules["email"] = [_("A new account is emailed a link to choose a password") if mail.enabled() else
-                          _("A new account's set up password link is on its Actions tab")]
-        return rules
     if kind == "maintenance":
         rules["completed_on"] = [_("Required with status done, and only then")]
     if kind == "invoice":
@@ -3658,8 +3643,6 @@ def _import_modes(kind, cells):
     data = {}
     if _IMPORTS[kind]["form"] is ItemBlueprintForm:
         data["tracking"] = _import_tracking(kind)
-    if kind == "user":
-        data["is_superuser"] = "False"
 
     # MaintenanceForm.clean drops the date of a record that is not done, which a file must not do quietly.
     if kind == "maintenance" and cells.get("completed_on") and cells.get("status") != Maintenance.Status.DONE:
@@ -4250,17 +4233,14 @@ def _import_key(kind, what, cells):
     # Non-stock items may read alike, a lot or a blueprint may come in parts; a repeated individual item is refused.
     if what in _LINE_TEMPLATES or what == "missing":
         return None, None, ""
-    key =_IMPORTS[kind]["form"]._meta.model.NAME_FIELD
-    repeat = (_("Row %(row)d already has this email address.") if key == "email"
-              else _("Row %(row)d already has this name."))
-    return (cells.get(key) or "").lower() or None, key, repeat
+    return (cells.get("name") or "").lower() or None, "name", _("Row %(row)d already has this name.")
 
 
 def _import_file(kind, upload, what, columns):
     try:
         header, rows = csv_import.read(upload)
     except csv_import.CsvError as e:
-        return [(None, None, str(e))], 0, []
+        return [(None, None, str(e))], 0
     names = {c["name"] for c in columns}
     errors = [(1, name, _("Unknown column. The template lists the columns this import takes."))
               for name in header if name not in names]
@@ -4268,7 +4248,7 @@ def _import_file(kind, upload, what, columns):
                if c["required"] and c["field"] is not None and c["name"] not in header]
     errors += [(1, name, _("This column is required.")) for name in missing]
     if errors:
-        return errors, 0, []
+        return errors, 0
     seen = {}
     state = {"suppliers": {}, "touched": {}, "fields": {}, "checklists": {}, "priced": {}, "made": []}
 
@@ -4307,7 +4287,7 @@ def _import_file(kind, upload, what, columns):
             errors += [(number, col, msg) for col, msg in found]
         if errors:
             transaction.set_rollback(True)
-            return errors, 0, []
+            return errors, 0
 
         # One save and one history row per owner; a list's own schema logs none, as its page does not.
         for owner in state["touched"].values():
@@ -4319,27 +4299,13 @@ def _import_file(kind, upload, what, columns):
                 owner.save()
             if not isinstance(owner, FieldSchema):
                 log_activity(owner, Verb.EDITED, "edited", **_bulk_params([_IMPORT_LOGGED[what]], []))
-    return [], len(rows), state["made"] if kind == "user" else []
-
-
-# As New user does, but one red toast for the whole file; every link is also on the account's Actions tab.
-def _invite_imported(request, accounts):
-    if not mail.enabled():
-        return
-    error = ""
-    for target in accounts:
-        try:
-            passwords.send(target, passwords.CREATED)
-        except mail.MailError as exc:
-            error = str(exc)
-    if error:
-        fail(request, _("Email not sent: %(why)s") % {"why": error})
+    return [], len(rows)
 
 
 @login_required
 def import_csv(request, kind):
     spec = _IMPORTS[kind]
-    if not _can_add_rows(request.user, spec):
+    if not request.user.can_add(spec["area"]):
         return perms.refuse(request, perms.Level.EDIT)
     parts = spec.get("parts", {})
     own = next(iter(parts), "")
@@ -4363,13 +4329,11 @@ def import_csv(request, kind):
         every = (custom_fields.merge_definitions(
                      _import_blueprints(kind).values_list("custom_fields", flat=True))
                  if blueprinted else ())
-        errors, n, accounts = _import_file(kind, request.FILES.get("file"), what, _import_columns(kind, every, what))
+        errors, n = _import_file(kind, request.FILES.get("file"), what, _import_columns(kind, every, what))
         if errors:
             fail(request, _("Nothing imported"))
         else:
             ok(request, ngettext("%(n)d row imported", "%(n)d rows imported", n) % {"n": n})
-            if accounts:
-                _invite_imported(request, accounts)
             return _hx_redirect(request, spec["route"])
 
     # A POST swaps the dialog's body alone, so the chosen file stays in its input.
@@ -4396,18 +4360,22 @@ def import_csv(request, kind):
 # Default thumbnails
 # ---------------------------------------------------------------------------
 
-# Keyed and gated as the list's Import button is, which it sits beside.
+def _default_thumbnail_form(kind, data=None, files=None):
+    obj = DefaultThumbnail.objects.filter(key=kind).first() or DefaultThumbnail(key=kind)
+    return DefaultThumbnailForm(data, files, instance=obj)
+
+
+# Accounts have no area: their list is an admin's.
 @login_required
 def default_thumbnail(request, kind):
-    spec = _IMPORTS[kind]
-    if not _can_add_rows(request.user, spec):
+    area = perms.AREA_BY_MODEL.get(kind)
+    if not (request.user.can_add(area) if area else request.user.is_superuser):
         return perms.refuse(request, perms.Level.EDIT)
-    obj = DefaultThumbnail.objects.filter(key=kind).first() or DefaultThumbnail(key=kind)
-    form = DefaultThumbnailForm(request.POST or None, request.FILES or None, instance=obj)
+    form = _default_thumbnail_form(kind, request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
-        obj = form.save()
+        form.save()
         ok(request, _("Default thumbnail saved"))
-        return _hx_redirect(request, spec["route"])
+        return _hx_redirect(request, _SCHEMA_ENTITIES[kind][1])
     if request.method == "POST":
         fail(request, _("Check the form"))
     return render(request, "inventory/_default_thumbnail_modal.html", {"form": form, "action": request.path})
@@ -9413,7 +9381,7 @@ def _order_rows(needs, checked):
         both = len(parts) > 1
         out.append({
             "blueprint": bp, "selected": sel, "stock": free[bp.pk], "on_order": ordered[bp.pk],
-            "to_order": to_order,
+            "to_order": to_order, "split": {k: split[k] for k in parts},
             "unit": "" if bp.is_individual else bp.unit,
             "supplier": sel.supplier.name if sel else "",
             "code": sel.supplier_code if sel else "",
@@ -10392,8 +10360,8 @@ def user_list(request):
     ctx = {"page_obj": page, "q": q,
            "bar": _info_bar(request, _user_bar(counted, locked, paused), User.objects.count(),
                             page.paginator.count, options),
-           "status_options": options,
-           **cols, **filter_ctx, **_section("user"), **_import_button(request, "user")}
+           "status_options": options, "thumbnail_url": reverse("inventory:user_thumbnail"),
+           **cols, **filter_ctx, **_section("user")}
     return render(request, "inventory/_user_table.html" if request.htmx
                   else "inventory/user_list.html", ctx)
 

@@ -60,7 +60,7 @@ Each row ends with these actions:
 - :app-lucide-trash: **Delete** deletes the account (see [Delete](#delete)).
   It is greyed out for your own account and for the last active admin.
 
-The toolbar also has **Import** (see [Import](#import)), **Edit custom fields** (adds your own fields to every account, see [Custom fields](custom-fields.md)), **Edit default thumbnail** (the picture shown for accounts without a photo, see [Records](../basics/records.md)) and :app-lucide-plus: **New user**.
+The toolbar also has **Edit custom fields** (adds your own fields to every account, see [Custom fields](custom-fields.md)), **Edit default thumbnail** (the picture shown for accounts without a photo, see [Records](../basics/records.md)) and :app-lucide-plus: **New user**.
 
 ## Creating a user { #new }
 
@@ -226,25 +226,6 @@ History entries the person made keep their email address.
 
 You can't delete your own account or the last active admin.
 To keep someone's history and assignments but stop them signing in, [disable](#disable) the account instead.
-
-## Import { #import }
-
-**Import** reads accounts from a CSV file; the general rules are in [Import from CSV](../basics/import.md).
-**Select template** offers two parts:
-
-**Users** creates new accounts, one per row:
-
-| Column | What it takes |
-|---|---|
-| `email` | Required, unique. A row whose email is already in use is refused. |
-| `first_name` | Required. |
-| `last_name` | Required. |
-| `cf_...` | One column per custom field. |
-
-Imported accounts are always **User** with no permissions; set those on each account's [Permissions](#permissions) tab.
-With email on, each new account is emailed a set password link; otherwise the link is on its [Actions](#actions) tab.
-
-**Custom fields** adds custom fields to accounts; see [Custom fields](custom-fields.md).
 
 ## Tips { #tips }
 

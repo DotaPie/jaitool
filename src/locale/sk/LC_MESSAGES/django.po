@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: JAI Tool\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 07:37+0000\n"
+"POT-Creation-Date: 2026-12-31 20:16+0000\n"
 "Language-Team: Slovak\n"
 "Language: sk\n"
 "MIME-Version: 1.0\n"
@@ -2247,14 +2247,14 @@ msgstr "Zadajte text, číslo, true alebo false."
 msgid "Unknown field."
 msgstr "Neznáme pole."
 
-#: inventory/api.py
-msgid "Unknown filter."
-msgstr "Neznámy filter."
-
 #: inventory/api.py inventory/views.py
 #, python-format
 msgid "Enter one of: %(opts)s."
 msgstr "Zadajte jednu z možností: %(opts)s."
+
+#: inventory/api.py
+msgid "Unknown filter."
+msgstr "Neznámy filter."
 
 #: inventory/api.py inventory/views.py templates/inventory/_item_table.html templates/inventory/_table_tools.html
 msgid "Part of an assembly"
@@ -4115,14 +4115,6 @@ msgid "Blank means <blueprint name> #<ID>"
 msgstr "Prázdne znamená <názov šablóny> #<ID>"
 
 #: inventory/views.py
-msgid "A new account is emailed a link to choose a password"
-msgstr "Novému účtu príde e-mailom odkaz na nastavenie hesla"
-
-#: inventory/views.py
-msgid "A new account's set up password link is on its Actions tab"
-msgstr "Odkaz na nastavenie hesla nového účtu je na jeho karte Akcie"
-
-#: inventory/views.py
 msgid "Required with status done, and only then"
 msgstr "Povinné so stavom done, a iba vtedy"
 
@@ -4449,11 +4441,6 @@ msgstr "Riadok %(row)d už má túto údržbu a text."
 
 #: inventory/views.py
 #, python-format
-msgid "Row %(row)d already has this email address."
-msgstr "Riadok %(row)d už má túto e-mailovú adresu."
-
-#: inventory/views.py
-#, python-format
 msgid "Row %(row)d already has this name."
 msgstr "Riadok %(row)d už má tento názov."
 
@@ -4464,11 +4451,6 @@ msgstr "Neznámy stĺpec. Šablóna obsahuje stĺpce, ktoré tento import berie.
 #: inventory/views.py
 msgid "This column is required."
 msgstr "Tento stĺpec je povinný."
-
-#: inventory/views.py
-#, python-format
-msgid "Email not sent: %(why)s"
-msgstr "E-mail neodoslaný: %(why)s"
 
 #: inventory/views.py
 msgid "Nothing imported"
@@ -5277,6 +5259,11 @@ msgstr "Administrátori"
 #, python-format
 msgid "%(n)d min"
 msgstr "%(n)d min"
+
+#: inventory/views.py
+#, python-format
+msgid "Email not sent: %(why)s"
+msgstr "E-mail neodoslaný: %(why)s"
 
 #: inventory/views.py templates/inventory/_user_table.html
 msgid "New user"

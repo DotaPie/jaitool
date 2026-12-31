@@ -6,7 +6,7 @@ icon: app/lucide/upload
 
 Most sections can add many records at once from a CSV file, a spreadsheet saved as CSV.
 Click **Import** (:app-lucide-upload:) in the section's table toolbar.
-You need **Create/Edit** in the section's area; the import of **User management** is for admins only.
+You need **Create/Edit** in the section's area.
 Without the rung the button is greyed out.
 
 This page explains what every import shares.
@@ -116,7 +116,7 @@ Some columns take more than one kind of record:
 Each [custom field](../inventory/custom-fields.md) is a column named `cf_` followed by the field's key, such as `cf_serial_number` for a field labelled "Serial number".
 The key comes from the label the field had when it was created, and renaming the field keeps it, so take the names from the template.
 
-- In **Categories**, **Partners**, **Locations**, **Invoices**, **Maintenance** and **User management**, the section's fields are in the records template.
+- In **Categories**, **Partners**, **Locations**, **Invoices** and **Maintenance**, the section's fields are in the records template.
 - In **Individual items**, **Lot items** and **Assemblies**, the template lists the fields of the blueprint picked in **Template for**.
   A value in a field the row's blueprint does not have is refused: "*blueprint* has no such field. Leave it blank on this row."
 
@@ -153,7 +153,6 @@ Other rules:
 - A blank cell takes the default the Note gives ("Blank means ...").
 
 Every record an import creates gets a **Created** entry in its [History](records.md#history), as if made by hand.
-New accounts from the **User management** import are emailed a link to choose a password when email is set up; otherwise each account's link is on its **Actions** tab, see [User management](../inventory/users.md#password).
 
 ## Sections with an import { #sections }
 
@@ -170,9 +169,8 @@ New accounts from the **User management** import are emailed a link to choose a 
 | **Categories** | **Categories**, **Custom fields** | The field type (**Custom fields**) |
 | **Partners** | **Partners**, **Custom fields** | The field type (**Custom fields**) |
 | **Locations** | **Locations**, **Custom fields** | The field type (**Custom fields**) |
-| **User management** (admins) | **Users**, **Custom fields** | The field type (**Custom fields**) |
 
-The **Order list** and **Restore deleted** have no import.
+The **Order list**, **User management** and **Restore deleted** have no import.
 
 ## Columns of each import { #columns }
 
@@ -205,7 +203,6 @@ The guide in the dialog has the full notes, and each section's page explains the
 | Categories | `name`\*, `note`, `cf_…` |
 | Partners | `name`\*, `role`, `note`, `cf_…` |
 | Locations | `name`\*, `warehouse`, `address`, `latitude`, `longitude`, `note`, `cf_…` |
-| Users | `email`\*, `first_name`\*, `last_name`\*, `cf_…` |
 | Sections with their own fields: **Custom fields** | `label`\*, `type`, `options`, `unique` |
 
 In the **Custom fields** templates:
@@ -216,4 +213,4 @@ In the **Custom fields** templates:
 - `unique` is `true` or `false`, for **Text** fields only.
 - A label the blueprint or section already has is refused.
 
-Each section's page gives the details: [Individual items](../inventory/items/individual.md#import), [Lot items](../inventory/items/lots.md#import), [Assemblies](../inventory/assemblies.md#import), [Assembly blueprints](../inventory/assembly-blueprints.md#import), [Invoices](../inventory/invoices.md#import), [Maintenance](../inventory/maintenance.md#import), [Categories](../inventory/categories.md#import), [Partners](../inventory/partners.md#import), [Locations](../inventory/locations.md#import) and [User management](../inventory/users.md#import).
+Each section's page gives the details: [Individual items](../inventory/items/individual.md#import), [Lot items](../inventory/items/lots.md#import), [Assemblies](../inventory/assemblies.md#import), [Assembly blueprints](../inventory/assembly-blueprints.md#import), [Invoices](../inventory/invoices.md#import), [Maintenance](../inventory/maintenance.md#import), [Categories](../inventory/categories.md#import), [Partners](../inventory/partners.md#import) and [Locations](../inventory/locations.md#import).

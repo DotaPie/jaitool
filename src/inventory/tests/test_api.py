@@ -5,6 +5,7 @@
 import datetime
 import io
 import json
+from decimal import Decimal
 from unittest import mock
 
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -17,11 +18,11 @@ from PIL import Image
 
 from accounts.models import ApiToken, User
 from accounts.perms import Level
-from core.activity import render_activity
+from core.activity import log_activity, render_activity
 from core.models import ActivityLog, Attachment, FieldSchema, GalleryImage, SystemSettings
 from inventory import api
-from inventory.models import (Assembly, BlueprintSupplier, Category, Invoice, Item, ItemBlueprint, Maintenance,
-                              PriceTier)
+from inventory.models import (Assembly, AssemblyBlueprint, BlueprintSupplier, Category, Invoice, Item, ItemBlueprint,
+                              Maintenance, PriceTier)
 
 from .test_import import SERIAL, ImportTestCase, LocalMediaMixin
 
@@ -280,6 +281,30 @@ class PermissionTests(ApiTestCase):
         self._call("DELETE", f"assemblies/{self.kit_1.pk}/?contents=true", token=token, status=403)
         self._call("DELETE", f"assemblies/{self.kit_1.pk}/", token=token, status=204)
 
+    def test_reading_the_history_of_everything_is_an_admins(self):
+        self._call("PATCH", f"categories/{self.category.pk}/", {"note": "x"})
+        self._call("PATCH", f"items/{self.sensor_a.pk}/", {"note": "x"})
+        token = self._as(categories=Level.DELETE, items=Level.DELETE)
+        self._call("GET", "history/", token=token, status=403)
+        self._call("GET", f"categories/{self.category.pk}/history/", token=token)
+        self._call("GET", f"partners/{self.acme.pk}/history/", token=token, status=403)
+        self.assertNotIn("history", self._call("GET", "", token=token))
+
+        # Security: an area an admin's token is kept out of stays out of it here too.
+        token = _token(self.admin, permissions={"items": Level.NONE})
+        self.assertEqual([r["entity"] for r in self._call("GET", "history/", token=token)["results"]], ["categories"])
+        self.assertEqual([r["entity"] for r in self._call("GET", "history/")["results"]], ["items", "categories"])
+
+    def test_the_order_list_takes_item_blueprints(self):
+        self._call("GET", "order-list/", token=self._as(items=Level.DELETE), status=403)
+        self._call("GET", "order-list/", token=self._as(item_blueprints=Level.VIEW))
+
+    def test_a_default_thumbnail_is_changed_under_create_edit(self):
+        token = self._as(categories=Level.VIEW)
+        self._call("GET", "categories/default-thumbnail/", token=token, status=404)
+        self._call("DELETE", "categories/default-thumbnail/", token=token, status=403)
+        self._call("DELETE", "categories/default-thumbnail/", token=self._as(categories=Level.EDIT), status=204)
+
     # A page may refuse with an answer alone, which must not read as done.
     def test_a_page_that_refuses_without_a_word_is_a_refusal_here(self):
         with mock.patch.dict(api._DELETES, {"category": lambda request, pk: HttpResponse(status=403)}):
@@ -344,8 +369,8 @@ class RequestTests(ApiTestCase):
                 continue
             obj = {"item": self.sensor_a, "itemblueprint": self.sensor, "assembly": self.kit_1,
                    "assemblyblueprint": self.kit, "invoice": self.invoice, "maintenance": self.service,
-                   "category": self.category, "partner": self.acme, "location": self.warehouse}[model]
-            resp = self.client.get("/api/v1/" + route.replace("<int:pk>", str(obj.pk)),
+                   "category": self.category, "partner": self.acme, "location": self.warehouse}.get(model)
+            resp = self.client.get("/api/v1/" + (route.replace("<int:pk>", str(obj.pk)) if obj else route),
                                    headers={"Authorization": f"Bearer {self.token}"})
             if resp.status_code != 200:
                 wrong.append(f"{route} {resp.status_code}")
@@ -376,9 +401,105 @@ class ListTests(ApiTestCase):
         page = self._call("GET", "items/?size=2&page=2")
         self.assertEqual((page["count"], page["pages"], [r["name"] for r in page["results"]]), (3, 2, ["Sensor A"]))
 
+    def test_the_pages_own_filter_boxes(self):
+        past = timezone.localdate() - datetime.timedelta(days=1)
+        Item.objects.create(blueprint=self.sensor, name="Late", assigned_user=self.alice, due_date=past)
+        Item.objects.create(blueprint=self.sensor, name="Fitted", assembly=self.kit_1)
+        self.assertEqual(self._names("items/?overdue=true"), ["Late"])
+        self.assertEqual(self._names("items/?overdue=false&kind=individual"), ["Fitted", "Sensor A"])
+        self.assertEqual(self._names("items/?in_assembly=true"), ["Fitted"])
+        self.assertEqual(self._names("items/?in_assembly=false&kind=individual"), ["Late", "Sensor A"])
+
+        Assembly.objects.create(blueprint=self.kit, name="Kit 2", assigned_location=self.site, due_date=past)
+        self.assertEqual(self._names("assemblies/?overdue=true"), ["Kit 2"])
+        self.assertEqual(self._names("assemblies/?overdue=false"), ["Kit 1"])
+
+        # Two sensors are free stock, as the one in an assembly is not.
+        BlueprintSupplier.objects.create(blueprint=self.sensor, supplier=self.acme)
+        for least, key in ((None, "no_min"), (3, "below_min"), (1, "in_stock")):
+            with self.subTest(key=key):
+                ItemBlueprint.objects.filter(pk=self.sensor.pk).update(min_stock=least)
+                self.assertIn("Sensor", self._names(f"item-blueprints/?stock={key}"))
+                self.assertNotIn("Sensor", self._names("item-blueprints/?stock=out_of_stock"))
+        self.assertEqual(self._names("item-blueprints/?has_supplier=true"), ["Sensor"])
+        self.assertEqual(self._names("item-blueprints/?has_supplier=false"), ["Screw"])
+
+        self.assertEqual(self._names("assembly-blueprints/?available_to_build=no_min"), ["Kit"])
+        AssemblyBlueprint.objects.filter(pk=self.kit.pk).update(min_buildable=50)
+        self.assertEqual(self._names("assembly-blueprints/?available_to_build=below_min"), ["Kit"])
+        self.assertEqual(self._names("assembly-blueprints/?available_to_build=no_min"), [])
+
+        self.assertEqual(self._names("invoices/?has_file=true"), [])
+        Attachment.objects.create(entity_type="invoice", entity_id=self.invoice.pk, file="a.pdf", original_name="a.pdf")
+        self.assertEqual(self._names("invoices/?has_file=true"), ["INV-1"])
+        self.assertEqual(self._names("invoices/?has_file=false"), [])
+
+        self.assertEqual(self._names("maintenance/?checklist=no_checklist"), ["Service 1"])
+        for done, key in ((False, "open_tasks"), (True, "all_done")):
+            with self.subTest(key=key):
+                Maintenance.objects.filter(pk=self.service.pk).update(checklist=[{"text": "Oil", "done": done}])
+                self.assertEqual(self._names(f"maintenance/?checklist={key}"), ["Service 1"])
+                self.assertEqual(self._names("maintenance/?checklist=no_checklist"), [])
+
+    def test_dates_are_limited_by_whole_days(self):
+        noon = timezone.make_aware(datetime.datetime(2026, 5, 10, 12))
+        Category.objects.create(name="Nuts")
+        Category.objects.filter(pk=self.category.pk).update(created_at=noon, updated_at=noon)
+        for query, found in (("created_on_to=2026-05-10", ["Parts"]), ("created_on_to=2026-05-09", []),
+                             ("created_on_from=2026-05-10", ["Nuts", "Parts"]), ("created_on_from=2026-05-11", ["Nuts"]),
+                             ("created_on_from=2026-05-01&created_on_to=2026-05-31", ["Parts"]),
+                             ("edited_on_to=2026-05-10", ["Parts"])):
+            with self.subTest(query=query):
+                self.assertEqual(self._names(f"categories/?{query}"), found)
+
+        Invoice.objects.filter(pk=self.invoice.pk).update(date=datetime.date(2026, 5, 10))
+        self.assertEqual(self._names("invoices/?date_from=2026-05-10&date_to=2026-05-10"), ["INV-1"])
+        self.assertEqual(self._names("invoices/?date_from=2026-05-11"), [])
+        Maintenance.objects.filter(pk=self.service.pk).update(completed_on=datetime.date(2026, 5, 10))
+        self.assertEqual(self._names("maintenance/?completed_on_to=2026-05-10"), ["Service 1"])
+        today = timezone.localdate()
+        self.assertEqual(self._names(f"items/?assigned_on_from={today}"), ["Screw lot", "Sensor A"])
+        self.assertEqual(self._names(f"assemblies/?assigned_on_to={today - datetime.timedelta(days=1)}"), [])
+        for query in ("created_on_from=10.05.2026", "created_on_to=", "date_from=2026-05-10"):
+            with self.subTest(query=query):
+                self._call("GET", f"categories/?{query}", status=400)
+
+    def test_sorting(self):
+        site_kit = Assembly.objects.create(blueprint=self.kit, name="Kit 2", assigned_location=self.site,
+                                           due_date=datetime.date(2027, 1, 1))
+        Item.objects.create(blueprint=self.sensor, name="Alarm", assigned_user=self.alice, due_date=datetime.date(2027, 2, 1))
+        Item.objects.create(blueprint=self.sensor, name="Bell", assembly=site_kit)
+        self.assertEqual(self._names("items/?sort=name"), ["Alarm", "Bell", "Screw lot", "Sensor A"])
+        self.assertEqual(self._names("items/?sort=-name&kind=individual"), ["Sensor A", "Bell", "Alarm"])
+
+        # A member's due date is its assembly's, and rows without one go last either way.
+        self.assertEqual(self._names("items/?sort=due_date"), ["Bell", "Alarm", "Screw lot", "Sensor A"])
+        self.assertEqual(self._names("items/?sort=-due_date"), ["Alarm", "Bell", "Screw lot", "Sensor A"])
+        self.assertEqual(self._names("item-blueprints/?sort=-in_stock"), ["Screw", "Sensor"])
+
+        Invoice.objects.create(partner=self.acme)
+        self.assertEqual(self._names("invoices/?sort=name")[0], "INV-1")
+        self._call("POST", f"invoices/{self.invoice.pk}/lines/", {"description": "Glue", "quantity": 1, "unit_price": 3},
+                   status=201)
+        self.assertEqual(self._names("invoices/?sort=-total")[0], "INV-1")
+
+        found = self._refused("GET", "items/?sort=colour&kind=box")
+        self.assertEqual([field for field, _m in found], ["sort", "kind"])
+        self.assertIn("due_date", found[0][1])
+
+    # Each name the index tells must be one the list takes.
+    def test_every_told_sort_and_date_is_taken(self):
+        for path, told in self._call("GET", "")["lists"].items():
+            for query in [f"sort={name}" for name in told["sort"]] + [f"sort=-{name}" for name in told["sort"]] + [
+                    f"{name}=2026-05-10" for name in told["query"] if name.endswith(("_from", "_to"))]:
+                with self.subTest(path=path, query=query):
+                    self._call("GET", f"{path}/?{query}")
+
     def test_a_wrong_filter_is_refused_not_ignored(self):
         self.assertEqual([field for field, _m in self._refused("GET", "items/?colour=red&kind=box&faulty=maybe&cf_x=1")],
                          ["colour", "kind", "faulty", "cf_x"])
+        self.assertEqual([field for field, _m in self._refused("GET", "item-blueprints/?stock=low&has_supplier=maybe")],
+                         ["stock", "has_supplier"])
         for query in ("size=0", "size=1000", "page=x"):
             with self.subTest(query=query):
                 self._call("GET", f"items/?{query}", status=400)
@@ -407,7 +528,125 @@ class ListTests(ApiTestCase):
                     self._call("GET", path)
 
 
+class HistoryTests(ApiTestCase):
+    def test_a_records_history(self):
+        path = f"items/{self.sensor_a.pk}/"
+        self._call("PATCH", path, {"faulty": True})
+        self._call("PATCH", path, {"assigned_to": "Site A", "due_date": "2027-02-01"})
+        found = self._call("GET", path + "history/")
+        self.assertEqual((found["count"], found["page"], found["pages"]), (2, 1, 1))
+        self.assertEqual([(r["action"], r["description"], r["created_by"]) for r in found["results"]], [
+            ("assigned", "Sensor A was assigned to Site A from Main Warehouse, due 2027-02-01.", "admin@example.com"),
+            ("edited", "Marked as faulty.", "admin@example.com")])
+        self.assertEqual(set(found["results"][0]), {"id", "action", "description", "created_on", "created_by"})
+        self.assertEqual([r["action"] for r in self._call("GET", path + "history/?size=1&page=2")["results"]], ["edited"])
+
+        # The place it reached tells of it too.
+        self.assertEqual(self._call("GET", f"locations/{self.site.pk}/history/")["count"], 1)
+        self.assertEqual([f for f, _m in self._refused("GET", path + "history/?q=x")], ["q"])
+        self._call("GET", "items/999999/history/", status=404)
+
+    def test_the_history_of_everything(self):
+        made = self._call("POST", "categories/", {"name": "Nuts & <bolts>"}, status=201)
+        log_activity(SystemSettings.load(), ActivityLog.Verb.CREATED, "backup_taken", name="a.jtbak", actor=self.admin)
+        log_activity(self.alice, ActivityLog.Verb.SIGNED_IN, "signed_in", actor=self.alice)
+        found = [{k: r[k] for k in ("entity", "entity_id", "name", "action", "description", "created_by")}
+                 for r in self._call("GET", "history/")["results"]]
+        self.assertEqual(found, [
+            {"entity": "users", "entity_id": self.alice.pk, "name": "alice@example.com", "action": "signed_in",
+             "description": "Signed in.", "created_by": "alice@example.com"},
+            {"entity": "system", "entity_id": None, "name": None, "action": "created",
+             "description": "Created the backup a.jtbak.", "created_by": "admin@example.com"},
+
+            # Plain text, never the page's links or its escaping.
+            {"entity": "categories", "entity_id": made["id"], "name": "Nuts & <bolts>", "action": "created",
+             "description": "A category Nuts & <bolts> was created.", "created_by": "admin@example.com"}])
+
+    def test_it_reads_no_more_for_more_rows(self):
+        self._call("PATCH", f"items/{self.sensor_a.pk}/", {"note": "0"})
+        with CaptureQueriesContext(connection) as before:
+            self._call("GET", "history/")
+
+        # Counted now: the next request empties the log.
+        n = len(before)
+        for i in range(1, 4):
+            self._call("PATCH", f"items/{self.sensor_a.pk}/", {"note": str(i)})
+        with self.assertNumQueries(n):
+            self._call("GET", "history/")
+
+
+class PlanningTests(ApiTestCase):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        option = BlueprintSupplier.objects.create(blueprint=cls.sensor, supplier=cls.acme, lead_time_days=5,
+                                                  supplier_code="AC-1")
+        PriceTier.objects.create(blueprint_supplier=option, min_qty=1, unit_price=Decimal("2.5"))
+        PriceTier.objects.create(blueprint_supplier=option, min_qty=5, unit_price=Decimal("2"))
+
+    # One sensor is free, five are to stay in stock, and Kit 1 still misses one.
+    def test_the_order_list(self):
+        self.assertEqual(self._call("GET", "order-list/")["results"], [])
+        ItemBlueprint.objects.filter(pk=self.sensor.pk).update(min_stock=5)
+        ItemBlueprint.objects.filter(pk=self.screw.pk).update(min_stock=120)
+        found = self._call("GET", "order-list/")
+        self.assertEqual((found["count"], found["results"]), (2, [
+            {"item_blueprint_name": "Sensor", "kind": "individual", "unit": None, "in_stock": 1, "on_order": 0,
+             "to_order": 5, "source": {"min_stock": 4, "assemblies": 1}, "supplier_name": "Acme", "supplier_code": "AC-1",
+             "unit_price": 2, "total": 10, "lead_time_days": 5},
+            {"item_blueprint_name": "Screw", "kind": "lot", "unit": "pcs", "in_stock": 100, "on_order": 0,
+             "to_order": 30, "source": {"min_stock": 20, "assemblies": 10}, "supplier_name": None, "supplier_code": None,
+             "unit_price": None, "total": None, "lead_time_days": None}]))
+
+        def told(query):
+            return [(r["item_blueprint_name"], r["to_order"], r["source"], r["on_order"])
+                    for r in self._call("GET", f"order-list/?{query}")["results"]]
+
+        self.assertEqual(told("source=min_stock&size=1"), [("Sensor", 4, {"min_stock": 4}, 0)])
+        self.assertEqual(told("source=assemblies&size=1&page=2"), [("Screw", 10, {"assemblies": 10}, 0)])
+        self._call("POST", f"invoices/{self.invoice.pk}/lines/", {
+            "item_blueprint_name": "Sensor", "quantity": 2, "unit_price": 2.5}, status=201)
+        self.assertEqual(told("size=1"), [("Sensor", 3, {"min_stock": 2, "assemblies": 1}, 2)])
+        self.assertEqual([f for f, _m in self._refused("GET", "order-list/?source=shelf")], ["source"])
+        self.assertEqual([f for f, _m in self._refused("GET", "order-list/?kind=lot")], ["kind"])
+
+    def test_what_can_be_built_and_what_it_costs(self):
+        path = f"assembly-blueprints/{self.kit.pk}/available-to-build/"
+        ItemBlueprint.objects.filter(pk=self.screw.pk).update(min_stock=90)
+        found = self._call("GET", path + "?quantity=6")
+        self.assertEqual(found, {
+            "quantity": 6, "available_to_build": 1, "cost_per_build": 2.5, "total_cost": 12, "all_priced": False,
+            "lead_time_days": 5, "blueprints": [
+                {"item_blueprint_name": "Sensor", "unit": None, "needed": 6, "in_stock": 1, "missing": 5,
+                 "supplier_name": "Acme", "supplier_code": "AC-1", "unit_price": 2, "total": 12, "lead_time_days": 5},
+                {"item_blueprint_name": "Screw", "unit": "pcs", "needed": 60, "in_stock": 100, "missing": 50,
+                 "supplier_name": None, "supplier_code": None, "unit_price": None, "total": None,
+                 "lead_time_days": None}]})
+        self.assertEqual((self._call("GET", path)["quantity"], self._call("GET", path)["lead_time_days"]), (1, 0))
+
+        # Short of stock with no supplier to ask, the lead time is unknown and not 0.
+        BlueprintSupplier.objects.all().delete()
+        self.assertIsNone(self._call("GET", path + "?quantity=6")["lead_time_days"])
+        for query in ("quantity=0", "quantity=1.5", "quantity=100001", "n=5"):
+            with self.subTest(query=query):
+                self._call("GET", f"{path}?{query}", status=400)
+
+        empty = AssemblyBlueprint.objects.create(name="Empty")
+        found = self._call("GET", f"assembly-blueprints/{empty.pk}/available-to-build/")
+        self.assertEqual((found["available_to_build"], found["blueprints"]), (None, []))
+
+
 class RecordTests(ApiTestCase):
+    def test_who_assigned_it_and_when(self):
+        for path in (f"items/{self.sensor_a.pk}/", f"assemblies/{self.kit_1.pk}/"):
+            with self.subTest(path=path):
+                before = self._call("GET", path)
+                self.assertIsNone(before["assigned_by"])
+                self.assertEqual(self._call("PATCH", path, {"note": "x"})["assigned_on"], before["assigned_on"])
+                after = self._call("PATCH", path, {"assigned_to": "Site A"})
+                self.assertGreater(after["assigned_on"], before["assigned_on"])
+                self.assertEqual(after["assigned_by"], "admin@example.com")
+
     def test_an_item_is_created_read_and_changed(self):
         made = self._call("POST", "items/", {
             "item_blueprint_name": "Sensor", "name": "Sensor X", "faulty": True, "assigned_to": "alice@example.com",
@@ -765,6 +1004,22 @@ class FileTests(LocalMediaMixin, ApiTestCase):
         self.assertIsNotNone(self._call("GET", f"items/{self.sensor_a.pk}/")["thumbnail"])
         self._call("DELETE", path, status=204)
         self.assertIsNone(self._call("GET", f"items/{self.sensor_a.pk}/")["thumbnail"])
+
+    def test_a_default_thumbnail(self):
+        path, record = "categories/default-thumbnail/", f"categories/{self.category.pk}/"
+        self._call("GET", path, status=404)
+        self._send(path, "photo.png", b"not a picture", status=400)
+        shown = self._send(path, "photo.png", _png(), status=200)
+        self.assertEqual(Image.open(io.BytesIO(self._bytes(shown["thumbnail"])[0])).size, (30, 30))
+
+        # A record with no picture takes it, a new one starts with it, and both follow it away.
+        made = self._call("POST", "categories/", {"name": "Nuts"}, status=201)
+        self.assertIsNotNone(made["thumbnail"])
+        self.assertIsNotNone(self._call("GET", record)["thumbnail"])
+        self._call("DELETE", path, status=204)
+        self._call("GET", path, status=404)
+        self.assertIsNone(self._call("GET", record)["thumbnail"])
+        self._call("GET", "items/default-thumbnail/", status=404)
 
 
 class IndexTests(ApiTestCase):

@@ -15,7 +15,8 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import IntegrityError, transaction
-from django.db.models import Model, Q
+from django.db.models import F, Model, Q, TextField, Value
+from django.db.models.functions import Coalesce, NullIf
 from django.http import Http404, HttpResponse, JsonResponse
 from django.http.request import RawPostDataException
 from django.shortcuts import get_object_or_404
@@ -30,7 +31,7 @@ from core import csv_import, custom_fields, dates, errors, media
 from core.activity import entity_label
 from core.context_processors import DOCS_URL
 from core.http import api_errors
-from core.models import Attachment, FieldSchema, GalleryImage
+from core.models import ActivityLog, Attachment, DefaultThumbnail, FieldSchema, GalleryImage
 
 from . import views as pages
 from .forms import CustomFieldForm
@@ -108,6 +109,13 @@ def _body(request, shape=dict):
     return data
 
 
+def _day(text):
+    try:
+        return datetime.date.fromisoformat(text)
+    except ValueError:
+        raise ValueError(_("Enter a date as %(format)s.") % {"format": "YYYY-MM-DD"})
+
+
 # A JSON value as the text its CSV cell would hold, which the import's readers then take.
 def _cell(value, date=False):
     if value is None:
@@ -123,12 +131,7 @@ def _cell(value, date=False):
     if not isinstance(value, str) or "\x00" in value:
         raise ValueError(_("Enter text, a number, true or false."))
     text = value.strip()
-    if not (date and text):
-        return text
-    try:
-        return dates.show(datetime.date.fromisoformat(text))
-    except ValueError:
-        raise ValueError(_("Enter a date as %(format)s.") % {"format": "YYYY-MM-DD"})
+    return dates.show(_day(text)) if date and text else text
 
 
 def _cells(data, columns, fields=()):
@@ -217,6 +220,8 @@ def _rows(model):
     qs = base() if base else pages.entity_model(model).objects.all()
     if model == "itemblueprint":
         qs = qs.annotate(**pages._stock_annotations())
+    elif model in ("item", "assembly"):
+        qs = pages._with_assigned(qs)
     return qs.select_related(*_RELATED.get(model, ()), "created_by", "updated_by")
 
 
@@ -267,12 +272,17 @@ _READS = {
     "maintainer": _maintainer,
 }
 
+
+def _assigned(obj):
+    return {"assigned_on": obj.assigned_at, "assigned_by": obj.assigned_by_email}
+
+
 # What a record tells beside the fields it takes.
 _TELLS = {
     "item": lambda obj: {"kind": obj.blueprint.tracking, "unit": None if obj.is_individual else obj.blueprint.unit,
-                         "assembly_name": _label(obj.assembly), "sale_name": _sale_name(obj)},
+                         "assembly_name": _label(obj.assembly), "sale_name": _sale_name(obj), **_assigned(obj)},
     "itemblueprint": lambda obj: {"kind": obj.tracking, "in_stock": obj.stock, "total": obj.total},
-    "assembly": lambda obj: {"sale_name": _sale_name(obj)},
+    "assembly": lambda obj: {"sale_name": _sale_name(obj), **_assigned(obj)},
     "invoice": lambda obj: {"total": obj.sort_total},
 }
 
@@ -341,7 +351,15 @@ _SEARCH = {
     "location": lambda q: pages._text_search_q(q, ["name", "address", "note", "search_text"]),
 }
 
-# A list's filters: what the value may be (bool, any text for None, or one of), then where it is looked for.
+
+# A box of the page's own filter, so it means the same here. Without a key, the value sent is the box's.
+def _box(options, key=None):
+    return lambda value: next(o["q"] for o in options() if o["key"] == (key or value))
+
+
+_MIN_KEYS = ("in_stock", "below_min", "out_of_stock", "no_min")
+
+# A list's filters: what the value may be (bool, any text for None, or one of), then where it is looked for, or a _box.
 _FILTERS = {
     "item": {"kind": (ItemBlueprint.Tracking.values, "blueprint__tracking"),
              "item_blueprint_name": (None, "blueprint__name"),
@@ -350,16 +368,25 @@ _FILTERS = {
              "assigned_to": (None, "assigned_location__name", "assigned_user__email",
                              "assembly__assigned_location__name", "assembly__assigned_user__email"),
              "assembly_name": (None, "assembly__name"),
+             "in_assembly": (bool, _box(lambda: pages._item_state_options(False), "member")),
+             "overdue": (bool, _box(pages._overdue_options, "overdue")),
              "faulty": (bool, "faulty"), "reserved": (bool, "reserved"), "retired": (bool, "retired")},
     "itemblueprint": {"kind": (ItemBlueprint.Tracking.values, "tracking"), "category_name": (None, "category__name"),
-                      "manufacturer_name": (None, "manufacturer__name")},
+                      "manufacturer_name": (None, "manufacturer__name"),
+                      "stock": (_MIN_KEYS, _box(pages._item_blueprint_options)),
+                      "has_supplier": (bool, _box(pages._item_blueprint_options, "supplier"))},
     "assembly": {"assembly_blueprint_name": (None, "blueprint__name"), "customer_name": (None, "customer__name"),
                  "manufacturer_name": (None, "manufacturer__name"), "status": (Assembly.Status.values, "status"),
-                 "assigned_to": (None, "assigned_location__name", "assigned_user__email")},
+                 "assigned_to": (None, "assigned_location__name", "assigned_user__email"),
+                 "overdue": (bool, _box(pages._overdue_options, "overdue"))},
+    "assemblyblueprint": {
+        "available_to_build": (_MIN_KEYS, _box(lambda: pages._assembly_blueprint_options(pages._build_stock())))},
     "invoice": {"type": (Invoice.Type.values, "type"), "partner_name": (None, "partner__name"),
-                "payment": (Invoice.Payment.values, "payment"), "delivery": (Invoice.Delivery.values, "delivery")},
+                "payment": (Invoice.Payment.values, "payment"), "delivery": (Invoice.Delivery.values, "delivery"),
+                "has_file": (bool, "has_file")},
     "maintenance": {"serviced": (None, "serviced_assembly__name", "serviced_item__name"),
-                    "status": (Maintenance.Status.values, "status")},
+                    "status": (Maintenance.Status.values, "status"),
+                    "checklist": (("all_done", "open_tasks", "no_checklist"), _box(pages._maintenance_status_options))},
     "partner": {"role": ([key for key, _label in Partner.ROLES],)},
     "location": {"warehouse": (bool, "warehouse")},
 }
@@ -367,6 +394,37 @@ _FILTERS = {
 
 def _filters(model):
     return {"name": (None, "name"), **_FILTERS.get(model, {})}
+
+
+# A list's dates, each a filter with _from or _to after its name.
+_DATES = {"item": {"assigned_on": "assigned_at"}, "assembly": {"assigned_on": "assigned_at"}, "invoice": {"date": "date"},
+          "maintenance": {"completed_on": "completed_on"}}
+
+
+def _dates(model):
+    return {"created_on": "created_at", "edited_on": "updated_at", **_DATES.get(model, {})}
+
+
+# What sort takes beside the name and the dates. A member's due date is its assembly's, as the record tells it.
+_SORTS = {"item": {"due_date": Coalesce("due_date", "assembly__due_date"), "quantity": "quantity"},
+          "assembly": {"due_date": "due_date"}, "itemblueprint": {"in_stock": "stock", "total": "total"},
+          "invoice": {"total": "sort_total"}}
+
+
+def _sorts(model):
+    return {"name": NullIf("name", Value(""), output_field=TextField()), **_dates(model), **_SORTS.get(model, {})}
+
+
+# Rows without a value go last either way, so the first page always holds some.
+def _sorted(rows, model, text):
+    if not text:
+        return rows.order_by("-pk")
+    sorts, down = _sorts(model), text.startswith("-")
+    column = sorts.get(text.removeprefix("-"))
+    if column is None:
+        raise ValueError(_("Enter one of: %(opts)s.") % {"opts": ", ".join(sorts)})
+    term = F(column) if isinstance(column, str) else column
+    return rows.order_by(term.desc(nulls_last=True) if down else term.asc(nulls_last=True), "-pk")
 
 
 def _custom_condition(model, name, text):
@@ -392,15 +450,25 @@ def _custom_condition(model, name, text):
 def _condition(model, name, text):
     if name.startswith("cf_"):
         return _custom_condition(model, name, text)
+    column, _sep, end = name.rpartition("_")
+    if end in ("from", "to") and column in _dates(model):
+        day = _day(text).isoformat()
+        return pages._date_bounds(day if end == "from" else "", day if end == "to" else "",
+                                  _dates(model)[column])["condition"]
     if name not in _filters(model):
         raise ValueError(_("Unknown filter."))
     allowed, *paths = _filters(model)[name]
     if allowed is bool:
-        return Q(**{paths[0]: csv_import.boolean(text)})
+        on = csv_import.boolean(text)
+        if callable(paths[0]):
+            return paths[0](text) if on else ~paths[0](text)
+        return Q(**{paths[0]: on})
     if allowed is not None and text not in allowed:
         raise ValueError(_("Enter one of: %(opts)s.") % {"opts": ", ".join(allowed)})
     if name == "role":
         return Q(**{"is_" + text: True})
+    if callable(paths[0]):
+        return paths[0](text)
     return Q(*[(path + "__iexact", text) for path in paths], _connector=Q.OR)
 
 
@@ -409,22 +477,34 @@ def _whole(params, name, default, top):
     return _clean(forms.IntegerField(min_value=1, max_value=top), name, text)
 
 
+def _pages(params):
+    return _whole(params, "page", 1, 10 ** 6), _whole(params, "size", PAGE_SIZE, MAX_PAGE_SIZE)
+
+
+# Called once every parameter the address knows has been taken out.
+def _no_more(params):
+    if params:
+        raise Refused(*[(name, _("Unknown filter.")) for name in params])
+
+
 def _paged(rows, page, size, show):
-    count = rows.count()
+    count = len(rows) if isinstance(rows, list) else rows.count()
     return _answer({"count": count, "page": page, "pages": max(1, -(-count // size)),
                     "results": [show(obj) for obj in rows[(page - 1) * size:page * size]]})
 
 
 def _list(request, model):
     params = request.GET.dict()
-    page, size = _whole(params, "page", 1, 10 ** 6), _whole(params, "size", PAGE_SIZE, MAX_PAGE_SIZE)
+    page, size = _pages(params)
     if params.pop("deleted", "") == "true":
         return _deleted(request, model, params, page, size)
-    rows, wrong, shared = _rows(model), [], {}
+    rows, wrong, shared = _sorted(_rows(model), model, ""), [], {}
     for name, value in params.items():
         try:
             text = _cell(value)
-            if name != "q":
+            if name == "sort":
+                rows = _sorted(rows, model, text)
+            elif name != "q":
                 rows = rows.filter(_condition(model, name, text))
             elif text:
                 rows = rows.filter(_SEARCH[model](text))
@@ -432,18 +512,76 @@ def _list(request, model):
             wrong.append((name, e))
     if wrong:
         raise Refused(*wrong)
-    return _paged(rows.order_by("-pk"), page, size, lambda obj: _show(request, obj, shared))
+    return _paged(rows, page, size, lambda obj: _show(request, obj, shared))
 
 
 # Restore deleted is an admin's page, so what it lists is an admin's here too.
 def _deleted(request, model, params, page, size):
     if not request.user.is_superuser:
         raise Refused((None, perms.WHY_VIEW), status=403)
-    if params:
-        raise Refused(*[(name, _("Unknown filter.")) for name in params])
+    _no_more(params)
     rows = pages.entity_model(model).all_objects.filter(deleted_at__isnull=False).select_related("deleted_by")
     return _paged(rows.order_by("-deleted_at", "-pk"), page, size, lambda obj: {
         "id": obj.pk, "name": entity_label(obj), "deleted_on": obj.deleted_at, "deleted_by": _label(obj.deleted_by)})
+
+
+# Each source of the Order list's amounts, and the page's name for it.
+_SOURCES = {"min_stock": "for_stock", "assemblies": "for_assembly"}
+
+
+def _bought(row, total):
+    return {"supplier_name": row["supplier"] or None, "supplier_code": row["code"] or None,
+            "unit_price": row["unit_price"], "total": total, "lead_time_days": row["lead"]}
+
+
+# Rows without a supplier go last.
+def _order_list(request, model):
+    params = request.GET.dict()
+    page, size = _pages(params)
+    source = params.pop("source", "")
+    if source and source not in _SOURCES:
+        raise Refused(("source", _("Enter one of: %(opts)s.") % {"opts": ", ".join(_SOURCES)}))
+    _no_more(params)
+    picked = [_SOURCES[source]] if source else _SOURCES.values()
+    rows = pages._order_rows(pages._order_needs(pages._build_stock()), {*ItemBlueprint.Tracking.values, *picked})
+    rows.sort(key=lambda r: (not r["supplier"], r["supplier"].lower(), r["blueprint"].name.lower()))
+    return _paged(rows, page, size, lambda r: {
+        "item_blueprint_name": r["blueprint"].name, "kind": r["blueprint"].tracking, "unit": r["unit"] or None,
+        "in_stock": r["stock"], "on_order": r["on_order"], "to_order": r["to_order"],
+        "source": {name: r["split"][key] for name, key in _SOURCES.items() if key in r["split"]},
+        **_bought(r, r["total"])})
+
+
+# ---------------------------------------------------------------------------
+# History
+# ---------------------------------------------------------------------------
+
+# One record's, or everything's without one: the route opens that to an admin alone.
+def _history(request, model, pk=None):
+    params = request.GET.dict()
+    page, size = _pages(params)
+    _no_more(params)
+    if model:
+        rows = ActivityLog.objects.filter(entity_type=model, entity_id=_host(model, pk).pk)
+    else:
+        # Security: an admin's token may still be kept out of an area.
+        closed = [name for name, area in perms.AREA_BY_MODEL.items() if not request.user.can_view(area)]
+        rows = ActivityLog.objects.exclude(entity_type__in=closed)
+    paths = {name: path for path, name, _route in pages.ENTITY_PAGES}
+    bare = pages._bare_sentences()
+
+    def show(row):
+        # No links: the sentence is for a program.
+        row.entity_url, row.target_url, row.ref_urls = "", "", {}
+
+        # What has no list is the system's own, whose stored label is a fixed word and not a name.
+        path = paths.get(row.entity_type)
+        whose = {} if model else {"entity": path or "system", "entity_id": row.entity_id if path else None,
+                                  "name": row.entity_label if path else None}
+        return {"id": row.pk, **whose, "action": row.verb, "description": pages._history_description(row, bare),
+                "created_on": row.created_at, "created_by": row.actor_email or None}
+
+    return _paged(rows, page, size, show)
 
 
 # ---------------------------------------------------------------------------
@@ -789,6 +927,21 @@ def _remove_material(request, model, pk, row):
     return HttpResponse(status=204)
 
 
+# As the Available to build tab: an unknown lead time is null, and so is the count of a blueprint that asks for nothing.
+def _available(request, model, pk):
+    params = request.GET.dict()
+    n = _whole(params, "quantity", 1, pages._MAX_MAKE_N)
+    _no_more(params)
+    rows, totals = pages._costing_rows(get_object_or_404(AssemblyBlueprint, pk=pk), n)
+    return _answer({
+        "quantity": n, "available_to_build": totals["buildable"] if rows else None,
+        "cost_per_build": totals["cost_one"], "total_cost": totals["total_cost"], "all_priced": totals["cost_complete"],
+        "lead_time_days": None if totals["any_short"] and not totals["lead_days"] else totals["lead_days"],
+        "blueprints": [{
+            "item_blueprint_name": r["blueprint"].name, "unit": r["unit"] or None, "needed": r["needed"],
+            "in_stock": r["stock"], "missing": r["missing"], **_bought(r, r["line_cost"])} for r in rows]})
+
+
 def _lines(request, model, pk, status=200):
     return _answer([{
         "id": r["line"].pk, "name": r["line"].label, "stock": r["stock"], "quantity": r["line"].qty,
@@ -943,6 +1096,30 @@ def _drop_thumbnail(request, model, pk):
     return HttpResponse(status=204)
 
 
+def _default_thumbnail(request, model):
+    image = DefaultThumbnail.image_for(model)
+    if not image:
+        raise Http404
+    return media.serve_file(image.name, os.path.basename(image.name))
+
+
+def _save_default_thumbnail(model, data, files=None):
+    form = pages._default_thumbnail_form(model, data, files)
+    if not form.is_valid():
+        raise Refused(*[("file", message) for found in form.errors.values() for message in found])
+    form.save()
+
+
+def _put_default_thumbnail(request, model):
+    _save_default_thumbnail(model, {}, MultiValueDict({"image": [_upload(request)]}))
+    return _answer({"thumbnail": request.build_absolute_uri(request.path)})
+
+
+def _drop_default_thumbnail(request, model):
+    _save_default_thumbnail(model, {"image-clear": "on"})
+    return HttpResponse(status=204)
+
+
 # ---------------------------------------------------------------------------
 # Addresses
 # ---------------------------------------------------------------------------
@@ -967,6 +1144,7 @@ _TABS = {
             "item_blueprint_name", "amount"))),
         ("blueprint_row", "blueprints/<int:row>/", _address(PATCH=_edit_material, DELETE=_remove_material, body=(
             "amount",))),
+        ("available_to_build", "available-to-build/", _address(GET=_available)),
         ("custom_fields", "custom-fields/", _FIELD_TAB)],
     "invoice": [
         ("lines", "lines/", _address(GET=_lines, POST=_add_line, body=_LINE_BODY)),
@@ -979,21 +1157,28 @@ _TABS = {
 _RECORDS, _ONE = _address(GET=_list, POST=_create), _address(GET=_record, PATCH=_edit, DELETE=_delete)
 _BACK = _address(POST=_restore)
 _PICTURE = _address(GET=_thumbnail, POST=_put_thumbnail, DELETE=_drop_thumbnail, body=("file",))
+_DEFAULT_PICTURE = _address(GET=_default_thumbnail, POST=_put_default_thumbnail, DELETE=_drop_default_thumbnail,
+                            body=("file",))
+_PAST = _address(GET=_history)
 
 
 # (route name, address, model, view), read by api_urls.py and the index.
 def _addresses(path, model, name):
     found = [("list", "", _RECORDS)]
     if model in pages._SCHEMA_ENTITIES:
-        found.append(("custom_fields", "custom-fields/", _FIELD_TAB))
+        found += [("custom_fields", "custom-fields/", _FIELD_TAB),
+                  ("default_thumbnail", "default-thumbnail/", _DEFAULT_PICTURE)]
     found += [(key, "<int:pk>/" + rest, view) for key, rest, view in [
-        ("record", "", _ONE), ("restore", "restore/", _BACK), ("thumbnail", "thumbnail/", _PICTURE),
-        ("files", "files/", _files), ("file", "files/<int:row>/", _file),
+        ("record", "", _ONE), ("restore", "restore/", _BACK), ("history", "history/", _PAST),
+        ("thumbnail", "thumbnail/", _PICTURE), ("files", "files/", _files), ("file", "files/<int:row>/", _file),
         ("gallery", "gallery/", _gallery), ("image", "gallery/<int:row>/", _image), *_TABS.get(model, [])]]
     return [(f"api_{name}_{key}", f"{path}/{rest}", model, view) for key, rest, view in found]
 
 
-ADDRESSES = [address for page in LISTS for address in _addresses(*page)]
+# The Order list belongs to item blueprints, and so do its permission and its place in the index.
+ADDRESSES = [address for page in LISTS for address in _addresses(*page)] + [
+    ("api_order_list", "order-list/", "itemblueprint", _address(GET=_order_list)),
+    ("api_history", "history/", None, _PAST)]
 
 
 # ---------------------------------------------------------------------------
@@ -1028,7 +1213,9 @@ def _index(request):
             continue
         lists[path] = {
             "permission": level.name.lower(),
-            "query": ["q", "page", "size", *(["deleted"] if request.user.is_superuser else []), *_filters(model)],
+            "query": ["q", "page", "size", "sort", *(["deleted"] if request.user.is_superuser else []), *_filters(model),
+                      *[f"{name}_{end}" for name in _dates(model) for end in ("from", "to")]],
+            "sort": list(_sorts(model)),
             "fields": _describe(model),
             "addresses": [{
                 "address": root + route.replace("<int:pk>", "{id}").replace("<int:row>", "{row}"),
@@ -1036,7 +1223,8 @@ def _index(request):
             } for _route, route, owner, view in ADDRESSES if owner == model],
         }
     return _answer({"version": settings.APP_VERSION, "docs": DOCS_URL + "api/", "user": request.user.email,
-                    "admin": request.user.is_superuser, "lists": lists})
+                    "admin": request.user.is_superuser, "lists": lists,
+                    **({"history": root + "history/"} if request.user.is_superuser else {})})
 
 
 index = _address(GET=_index)

@@ -182,6 +182,7 @@ ROUTE_PREFIXES = [
     ("label_design", ADMIN),
     ("label_preview", ADMIN),
     ("activity_feed", ADMIN),
+    ("api_history", ADMIN),
     ("user_", ADMIN),
     ("trash_", ADMIN),
     ("individual_item_", ("items",)),

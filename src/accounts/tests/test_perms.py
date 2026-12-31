@@ -65,6 +65,8 @@ AREA_BY_PATH = [
     ("/inventory/partners/", "partners"),
     ("/inventory/locations/", "locations"),
     *[(f"/api/v1/{path}/", perms.AREA_BY_MODEL.get(model)) for path, model, _name in api.LISTS],
+    ("/api/v1/order-list/", "item_blueprints"),
+    ("/api/v1/history/", ADMIN),
     ("/m/items/", "items"),
     ("/m/assemblies/", "assemblies"),
     ("/m/invoices/", "invoices"),

@@ -475,7 +475,7 @@ class ImageMixin(ImageDerivativesMixin, models.Model):
 # Rows still showing the old default follow a change, and so do rows with no picture at all.
 # ---------------------------------------------------------------------------
 
-# Keyed as the list's Import button is: (model, rows of that list).
+# Keyed by the model's name: (model, rows of that list).
 DEFAULT_THUMBNAIL_LISTS = {
     "category": ("inventory.Category", {}),
     "partner": ("inventory.Partner", {}),

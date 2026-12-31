@@ -116,7 +116,6 @@ urlpatterns = [
     # Users, in this namespace because the table helpers they use are.
     path("users/", views.user_list, name="user_list"),
     path("users/new/", views.user_create, name="user_create"),
-    path("users/import/", views.import_csv, {"kind": "user"}, name="user_import"),
     path("users/default-thumbnail/", views.default_thumbnail, {"kind": "user"}, name="user_thumbnail"),
     path("users/<int:pk>/", views.user_preview, name="user_preview"),
     path("users/<int:pk>/edit/", views.user_edit, name="user_edit"),

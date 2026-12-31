@@ -14,10 +14,12 @@ A token has the current [permissions](../inventory/users.md#permissions) of its 
 | Create, edit | **Create/Edit** |
 | Delete a record | **Create/Edit/Delete** |
 | Create items for an assembly or from an invoice | Also **Create/Edit** on **Items** |
+| Read the order list | **View only** on **Items - Blueprints** |
 | List deleted records | Admin |
+| Read the history of everything | Admin |
 | Restore a deleted record | Admin, and **Create/Edit/Delete** |
 
-User accounts, system settings, backups and label design are not available through the API.
+User accounts, system settings, backups, label design and label printing are not available through the API.
 
 ## Values { #values }
 

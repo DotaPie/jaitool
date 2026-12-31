@@ -9,6 +9,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import User
+from core.models import DEFAULT_THUMBNAIL_LISTS
 from inventory import views
 from inventory.models import (Assembly, AssemblyBlueprint, BlueprintMaterial, BlueprintSupplier, Category,
                               Invoice, InvoiceLine, Item, ItemBlueprint, Location, Maintenance, Partner,
@@ -70,6 +71,7 @@ class PageTests(TestCase):
     def urls(self):
         urls = [reverse(name) for name in PAGES]
         urls += [reverse("inventory:field_schema", args=[entity]) for entity in views._SCHEMA_ENTITIES]
+        urls += [reverse(f"inventory:{kind}_thumbnail") for kind in DEFAULT_THUMBNAIL_LISTS]
         for _path, model, name in views.ENTITY_PAGES:
             pk = self.rows[model].pk
             urls += [reverse(f"inventory:{name}_{page}", args=[pk])
